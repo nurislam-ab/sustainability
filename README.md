@@ -53,13 +53,13 @@ The result of the project is an end-user friendly cloud-based platform. Based on
 
 ### Branches
 
-- dev branch: all the commits should be done into this branch during the sprint. After testing all the features developed and the state of previously implemented features, the PR should be sent to the main branch
+- dev branch: all the commits should be done into this branch during the sprint. After testing all of the features developed and the state of previously implemented features, the PR should be sent to the main branch
 - main branch: main production branch.
 
 ### Commit organisation
 
-- Please try to follow commit conventin, it could help better to track what is every commit about and to organise the work
-- Please try to make only one respoonsiblity for each commit, meaning, it shouldn't be a commit with several features or multiple fixes not related to each other
+- Please try to follow commit convention, it could help better to track what is every commit about and to organise the work
+- Please try to make only one responsibility for each commit, meaning, it shouldn't be a commit with several features or multiple fixes not related to each other
 - Please write meaningful commits so that everyone could understand what has been done at this commit
 
 Quick instructions on the convention:
