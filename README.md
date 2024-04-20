@@ -98,6 +98,16 @@ refactor: Reimplemented UserAuthentication component making it an independent co
 refactor: Added rate limiting for login attempts to mitigate brute force attacks
 ```
 
+## Mongo DB Atlas Connection
+
+- username: nurislom.abdurasulov@campus.lmu.de
+- password: QLKtP-J+nqvA\*2C
+- URL: https://cloud.mongodb.com/v2/66225548880a46347db17a1a#/overview
+
+Currently, it has a sample data.
+
+NOTICE: please add/whitelist your IP address to access the DB. If your IP address is not listed, it will notify your there and you just need to click the button/link there which says "Add your IP address" or something like that.
+
 ## Getting Started
 
 To get a local copy up and running follow these simple example steps.
