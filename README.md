@@ -98,15 +98,7 @@ refactor: Reimplemented UserAuthentication component making it an independent co
 refactor: Added rate limiting for login attempts to mitigate brute force attacks
 ```
 
-## Mongo DB Atlas Connection
-
-- username: nurislom.abdurasulov@campus.lmu.de
-- password: QLKtP-J+nqvA\*2C
-- URL: https://cloud.mongodb.com/v2/66225548880a46347db17a1a#/overview
-
-Currently, it has a sample data.
-
-NOTICE: please add/whitelist your IP address to access the DB. If your IP address is not listed, it will notify your there and you just need to click the button/link there which says "Add your IP address" or something like that.
+## Database
 
 ## Getting Started
 
@@ -185,22 +177,22 @@ See the section about [deployment](https://facebook.github.io/create-react-app/d
 👩‍💻 **Yutzu Chen**
 
 - Github: [@yutzu-chen](https://github.com/yutzu-chen)
-- Linkedin: []()
+- Linkedin: [yutzuchen](https://www.linkedin.com/in/yutzuchen/)
 
 👨‍💻 **Anton Peters**
 
 - Github: [@APeters2807](https://github.com/APeters2807)
-- Linkedin: []()
+- Linkedin: [anton-peters-294878229](https://www.linkedin.com/in/anton-peters-294878229/)
 
 👨‍💻 **Felix Bohlen**
 
-- Github: [@]()
-- Linkedin: []()
+- Github: [@FX-139](https://github.com/FX-139)
+- Linkedin: [felix-bohlen](https://www.linkedin.com/in/felix-bohlen/)
 
 👨‍💻 **Michael Mauẞ**
 
 - Github: [@michaelmgh](https://github.com/michaelmgh)
-- Linkedin: []()
+- Linkedin: [michael-mauss-b7b991239](https://www.linkedin.com/in/michael-mauss-b7b991239/)
 
 👨‍💻 **Nurislam Abdurasulov**
 
