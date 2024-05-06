@@ -1,6 +1,6 @@
-// database.js
-require("dotenv").config();
-const mariadb = require("mariadb");
+import mariadb from "mariadb";
+import dotenv from "dotenv";
+dotenv.config({ path: "../.env" }); // Adjust if your .env file is located elsewhere
 
 const pool = mariadb.createPool({
   host: process.env.DB_HOST,
@@ -10,4 +10,4 @@ const pool = mariadb.createPool({
   connectionLimit: 5,
 });
 
-module.exports = pool;
+export default pool;
