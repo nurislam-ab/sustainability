@@ -1,15 +1,47 @@
+// Import necessary modules
 import express from "express";
+import dotenv from "dotenv";
 import cors from "cors";
-import records from "./routes/record.js";
+import sequelize from "./config/database.js";
+import router from "./routes/index.js"; // an index.js in routes directory that imports all route files
 
-const PORT = process.env.PORT || 5050;
+// Load environment variables
+dotenv.config();
+
+// Initialize Express app
 const app = express();
 
-app.use(cors());
-app.use(express.json());
-app.use("/record", records);
+// Set the port
+const PORT = process.env.PORT || 3000;
 
-// start the Express server
-app.listen(PORT, () => {
-  console.log(`Server listening on port ${PORT}`);
+// Apply middleware
+app.use(cors()); // Enables CORS
+app.use(express.json()); // Parses incoming JSON requests and puts the parsed data in req.body
+
+// Initialize database
+sequelize
+  .sync({ alter: true }) // Use { alter: true } to update the schema in a non-destructive way
+  .then(() => {
+    console.log("Database connected and synced");
+    // Start the server only if the database is connected and synced
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch((err) => {
+    console.error("Failed to sync database: ", err);
+  });
+
+// Setup routes
+app.use("/api", router); // This assumes all endpoints are prefixed with /api
+
+// Basic route for testing server is working
+app.get("/", (req, res) => {
+  res.send("Hello World!");
+});
+
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).send("Something broke!");
 });
