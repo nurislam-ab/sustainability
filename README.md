@@ -67,35 +67,35 @@ Quick instructions on the convention:
 - feat: introduces a new feature, e.g.:
 
 ```
-feat: Developed user authentication via email
+feat: Authentication - Developed user authentication via email
 ```
 
 - fix: patches a bug in the codebase, e.g.:
 
 ```
-fix: Fixed user authentication via email
+fix: Authentication - Fixed user authentication via email
 ```
 
 - docs: changes in the doc files, e.g.:
 
 ```
-docs: Corrected spelling of README
+docs: README - Corrected spelling of README
 ```
 
 - style: implementations and changes in the style, e.g.:
 
 ```
-style: Implemented styles for the User Authentication form
+style: Authentication - Implemented styles for the User Authentication form
 ```
 
 - refactor: code and performance optimisation changes, e.g.:
 
 ```
-refactor: Reimplemented UserAuthentication component making it an independent component in a separate file
+refactor: Authentication - Reimplemented UserAuthentication component making it an independent component in a separate file
 ```
 
 ```
-refactor: Added rate limiting for login attempts to mitigate brute force attacks
+refactor: Authentication: Login - Added rate limiting for login attempts to mitigate brute force attacks
 ```
 
 ## Database
