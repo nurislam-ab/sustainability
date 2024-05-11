@@ -1,5 +1,5 @@
 // controllers/material_category_controller.js
-import MaterialCategory from '../models/MaterialCategory.js';
+import MaterialCategory from "../models/MaterialCategory.js";
 
 export const createMaterialCategory = async (req, res) => {
   try {

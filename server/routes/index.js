@@ -21,9 +21,9 @@ router.put("/products/:id", updateProductComponent);
 router.delete("/products/:id", deleteProductComponent);
 
 // Material Category routes
-router.post("/api/material-categories", createMaterialCategory);
-router.get("/api/material-categories", getAllMaterialCategories);
-router.put("/api/material-categories/:id", updateMaterialCategory);
-router.delete("/api/material-categories/:id", deleteMaterialCategory);
+router.post("/material-categories", createMaterialCategory);
+router.get("/material-categories", getAllMaterialCategories);
+router.put("/material-categories/:id", updateMaterialCategory);
+router.delete("/material-categories/:id", deleteMaterialCategory);
 
 export default router;
