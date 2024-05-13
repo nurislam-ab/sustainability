@@ -5,6 +5,7 @@ import MaterialsCategories from './components/MaterialsCategories';
 function App() {
   return (
     <div className="App">
+      <MaterialsCategories />
       <header className="App-header">
         <img src={logo} className="App-logo" alt="logo" />
         <p>
@@ -19,7 +20,7 @@ function App() {
           Learn React
         </a>
       </header>
-      <MaterialsCategories />
+      
     </div>
   );
 }
