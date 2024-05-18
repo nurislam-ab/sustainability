@@ -20,6 +20,12 @@ import {
   deleteProductCategory,
 } from "../controllers/product_category_controller.js";
 
+import {  
+  createCompanyProfile,
+  getAllCompanyProfiles,
+  updateCompanyProfile,
+  deleteCompanyProfile,
+} from "../controllers/company_controller.js";
 
 const router = express.Router();
 
@@ -41,6 +47,13 @@ router.get("/product-categories", getAllProductCategories);
 router.get("/product-categories/:id", getProductCategoryById);
 router.put("/product-categories/:id", updateProductCategory);
 router.delete("/product-categories/:id", deleteProductCategory);
+
+
+// Company routes
+router.post("/company-profiles", createCompanyProfile);
+router.get("/company-profiles", getAllCompanyProfiles);
+router.put("/company-profiles/:id", updateCompanyProfile);
+router.delete("/company-profiles/:id", deleteCompanyProfile);
 
 
 export default router;
