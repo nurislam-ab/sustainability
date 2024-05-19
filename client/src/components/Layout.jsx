@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import React, { useState } from 'react';
 import { Layout, Menu, Breadcrumb, Dropdown, Typography } from 'antd';
 import { HomeOutlined, AppstoreOutlined, FileTextOutlined, QuestionCircleOutlined, SettingOutlined, DownOutlined } from '@ant-design/icons';
@@ -5,18 +6,19 @@ import { HomeOutlined, AppstoreOutlined, FileTextOutlined, QuestionCircleOutline
 const { Header, Footer, Sider, Content } = Layout;
 const { Text } = Typography;
 
-function getItem(label, key, icon) {
-  return {
-    key,
-    icon,
-    label,
-  };
-}
+function getItem(label, key, icon, path) {
+    return {
+      key,
+      icon,
+      label,
+      path,
+    };
+  }
 
 const mainItems = [
-  getItem('Product', '1', <HomeOutlined />),
+  getItem('Product', '1', <HomeOutlined />, '/products'),
   getItem('Simulation', '2', <AppstoreOutlined />),
-  getItem('Material', '3', <HomeOutlined />),
+  getItem('Material', '3', <HomeOutlined />, '/materials'),
 ];
 
 const secondaryItems = [
@@ -46,14 +48,18 @@ function CustomLayout({ children }) {
           <Menu theme="light" defaultSelectedKeys={['3']} mode="inline" style={{ backgroundColor: '#F5F5F5' }}>
             {mainItems.map(item => (
               <Menu.Item key={item.key} icon={item.icon}>
+              <Link to={item.path}>
                 {item.label}
-              </Menu.Item>
+              </Link>
+            </Menu.Item>
             ))}
             <div style={{ borderBottom: '1px solid #d9d9d9', margin: '16px 0' }}></div>
             {secondaryItems.map(item => (
               <Menu.Item key={item.key} icon={item.icon}>
+              <Link to={item.path}>
                 {item.label}
-              </Menu.Item>
+              </Link>
+            </Menu.Item>
             ))}
           </Menu>
         </div>
@@ -80,7 +86,7 @@ function CustomLayout({ children }) {
             {children} {/* Hier wird der spezifische Inhalt jeder Seite gerendert */}
           </div>
         </Content>
-        <Footer style={{ margin: '0 16px', textAlign: 'center', background: '#fff' }}>
+        <Footer style={{ margin: '0', textAlign: 'center', background: '#fff' }}>
           Ant Design ©{new Date().getFullYear()} Created by Ant UED
         </Footer>
       </Layout>
