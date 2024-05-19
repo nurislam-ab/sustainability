@@ -13,6 +13,13 @@ import {
 } from "../controllers/material_category_controller.js";
 
 import {
+  createMaterial,
+  getAllMaterials,
+  updateMaterial,
+  deleteMaterial,
+} from "../controllers/material_controller.js";
+
+import {
   getAllProductCategories,
   createProductCategory,
   getProductCategoryById,
@@ -40,6 +47,12 @@ router.post("/material-categories", createMaterialCategory);
 router.get("/material-categories", getAllMaterialCategories);
 router.put("/material-categories/:id", updateMaterialCategory);
 router.delete("/material-categories/:id", deleteMaterialCategory);
+
+// Material routes
+router.post("/materials", createMaterial);
+router.get("/materials", getAllMaterials);
+router.put("/materials/:id", updateMaterial);
+router.delete("/materials/:id", deleteMaterial);
 
 // Product Category routes
 router.post("/product-categories", createProductCategory);
