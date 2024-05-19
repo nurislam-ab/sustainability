@@ -1,57 +1,86 @@
 import React, { useState } from 'react';
-import { Layout, Menu, Breadcrumb } from 'antd';
-import { DesktopOutlined, FileOutlined, PieChartOutlined, TeamOutlined, UserOutlined } from '@ant-design/icons';
+import { Layout, Menu, Breadcrumb, Dropdown, Typography } from 'antd';
+import { HomeOutlined, AppstoreOutlined, FileTextOutlined, QuestionCircleOutlined, SettingOutlined, DownOutlined } from '@ant-design/icons';
 
 const { Header, Footer, Sider, Content } = Layout;
+const { Text } = Typography;
 
-function getItem(label, key, icon, children) {
+function getItem(label, key, icon) {
   return {
     key,
     icon,
-    children,
     label,
   };
 }
 
-const items = [
-  getItem('Option 1', '1', <PieChartOutlined />),
-  getItem('Option 2', '2', <DesktopOutlined />),
-  getItem('User', 'sub1', <UserOutlined />, [
-    getItem('Tom', '3'),
-    getItem('Bill', '4'),
-    getItem('Alex', '5'),
-  ]),
-  getItem('Team', 'sub2', <TeamOutlined />, [getItem('Team 1', '6'), getItem('Team 2', '8')]),
-  getItem('Files', '9', <FileOutlined />),
+const mainItems = [
+  getItem('Product', '1', <HomeOutlined />),
+  getItem('Simulation', '2', <AppstoreOutlined />),
+  getItem('Material', '3', <HomeOutlined />),
 ];
+
+const secondaryItems = [
+  getItem('Help & Support', '4', <QuestionCircleOutlined />),
+  getItem('Settings', '5', <SettingOutlined />)
+];
+
+const bottomItem = getItem('Name', '6', <HomeOutlined />);
+
+const companyMenu = (
+  <Menu>
+    <Menu.Item key="1">Company 1</Menu.Item>
+    <Menu.Item key="2">Company 2</Menu.Item>
+  </Menu>
+);
 
 function CustomLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
-      <Sider collapsible collapsed={collapsed} onCollapse={(value) => setCollapsed(value)}>
-        <div className="demo-logo-vertical" />
-        <Menu theme="dark" defaultSelectedKeys={['1']} mode="inline">
-          {items.map(item => (
-            <Menu.Item key={item.key} icon={item.icon}>
-              {item.label}
-            </Menu.Item>
-          ))}
+      <Sider collapsible collapsed={collapsed} onCollapse={(value) => setCollapsed(value)} theme="light" style={{ backgroundColor: '#F5F5F5', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div>
+          <div style={{ height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: '#001529', color: '#fff', fontSize: '24px' }}>
+            Telusio
+          </div>
+          <Menu theme="light" defaultSelectedKeys={['3']} mode="inline" style={{ backgroundColor: '#F5F5F5' }}>
+            {mainItems.map(item => (
+              <Menu.Item key={item.key} icon={item.icon}>
+                {item.label}
+              </Menu.Item>
+            ))}
+            <div style={{ borderBottom: '1px solid #d9d9d9', margin: '16px 0' }}></div>
+            {secondaryItems.map(item => (
+              <Menu.Item key={item.key} icon={item.icon}>
+                {item.label}
+              </Menu.Item>
+            ))}
+          </Menu>
+        </div>
+        <Menu theme="light" mode="inline" style={{ backgroundColor: '#F5F5F5' }}>
+          <Menu.Item key={bottomItem.key} icon={bottomItem.icon}>
+            {bottomItem.label}
+          </Menu.Item>
         </Menu>
       </Sider>
       <Layout>
-        <Header style={{ padding: 0, background: '#001529' }} />
-        <Content style={{ margin: '0 16px' }}>
-          <Breadcrumb style={{ margin: '16px 0' }}>
-            <Breadcrumb.Item>User</Breadcrumb.Item>
-            <Breadcrumb.Item>Bill</Breadcrumb.Item>
+        <Header style={{ padding:'0 50px', background: '#fff', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingLeft: '16px', paddingRight: '16px' }}>
+          <Dropdown overlay={companyMenu}>
+            <Text strong style={{ fontSize: '16px', cursor: 'pointer' }}>
+              Company name <DownOutlined />
+            </Text>
+          </Dropdown>
+          <Breadcrumb>
+            <Breadcrumb.Item>Simulation</Breadcrumb.Item>
+            <Breadcrumb.Item>Overview</Breadcrumb.Item>
           </Breadcrumb>
+        </Header>
+        <Content style={{ padding: '0 50px', background: '#fff' }}>
           <div style={{ padding: 24, minHeight: 360, background: '#fff' }}>
             {children} {/* Hier wird der spezifische Inhalt jeder Seite gerendert */}
           </div>
         </Content>
-        <Footer style={{ textAlign: 'center' }}>
+        <Footer style={{ margin: '0 16px', textAlign: 'center', background: '#fff' }}>
           Ant Design ©{new Date().getFullYear()} Created by Ant UED
         </Footer>
       </Layout>
