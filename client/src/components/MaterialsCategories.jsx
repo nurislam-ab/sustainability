@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Button, Input } from 'antd';
+import CustomLayout from './Layout';
 
 function MaterialsCategories() {
   const [categories, setCategories] = useState([]);
@@ -116,22 +117,24 @@ function MaterialsCategories() {
   ];
 
   return (
-    <div>
-      <label>Add New Category</label>
-      <Input
-        placeholder="Category Name"
-        value={newCategory.Category_Name}
-        onChange={(e) => setNewCategory({ ...newCategory, Category_Name: e.target.value })}
-      />
-      <label>Description</label>
-      <Input
-        placeholder="Description"
-        value={newCategory.Description}
-        onChange={(e) => setNewCategory({ ...newCategory, Description: e.target.value })}
-      />
-      <Button onClick={addCategory}>Add Category</Button>
-      <Table columns={columns} dataSource={categories} rowKey="Category_ID" />
-    </div>
+    <CustomLayout>
+      <div>
+        <label>Add New Category</label>
+        <Input
+          placeholder="Category Name"
+          value={newCategory.Category_Name}
+          onChange={(e) => setNewCategory({ ...newCategory, Category_Name: e.target.value })}
+        />
+        <label>Description</label>
+        <Input
+          placeholder="Description"
+          value={newCategory.Description}
+          onChange={(e) => setNewCategory({ ...newCategory, Description: e.target.value })}
+        />
+        <Button onClick={addCategory}>Add Category</Button>
+        <Table columns={columns} dataSource={categories} rowKey="Category_ID" />
+      </div>
+    </CustomLayout >
   );
 };
 
