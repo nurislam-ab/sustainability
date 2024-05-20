@@ -46,7 +46,6 @@ import {
 
 import uploadImage from "../config/upload.js";
 import { importProductsController } from "../controllers/import_controller.js";
-// import { importProductsAndComponents } from "../controllers/import_controller.js";
 
 const router = express.Router();
 
@@ -90,7 +89,6 @@ router.put("/components/:id", updateComponent);
 router.delete("/components/:id", deleteComponent);
 router.get("/components/children/:parentId", getChildren);
 router.post("/products/:productId/components", handleSaveComponents);
-// router.post("/import", upload.array("files"), importProductsAndComponents);
 
 router.post("/import", upload.single("file"), importProductsController);
 
