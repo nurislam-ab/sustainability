@@ -1,6 +1,8 @@
 // Import necessary modules
 import express from "express";
 import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
 import cors from "cors";
 import sequelize from "./config/database.js";
 import router from "./routes/index.js"; // an index.js in routes directory that imports all route files
@@ -11,8 +13,13 @@ dotenv.config();
 // Initialize Express app
 const app = express();
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+// Serve static files from the uploads folder
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
 // Set the port
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 // Apply middleware
 app.use(cors()); // Enables CORS
