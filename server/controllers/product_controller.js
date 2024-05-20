@@ -1,78 +1,184 @@
-// controllers/productComponentsController.js
-import ProductComponents from "../models/ProductComponents.js";
+// import Product from "../models/Product.js";
+// import ProductCategory from "../models/ProductCategory.js";
+// import Material from "../models/Material.js";
+// import Component from "../models/Component.js";
+import {
+  Product,
+  ProductCategory,
+  Material,
+  Component,
+} from "../models/index.js";
 
-export const createProductComponent = async (req, res) => {
+export const getProductById = async (req, res) => {
+  const { id } = req.params;
+
   try {
-    const {
-      parent_id,
-      level,
-      product_name,
-      quantity,
+    const product = await Product.findByPk(id, {
+      include: [
+        { model: ProductCategory, as: "productCategory", attributes: ["name"] },
+        { model: Material, as: "productMaterial", attributes: ["name"] },
+        {
+          model: Component,
+          as: "components",
+          include: [{ model: Component, as: "children" }],
+        },
+      ],
+    });
+    if (product) {
+      res.json(product);
+    } else {
+      res.status(404).send("Product not found");
+    }
+  } catch (err) {
+    console.error("Error fetching product:", err);
+    res.status(500).send("Server error");
+  }
+};
+
+export const getProductComponents = async (req, res) => {
+  const { productId } = req.params;
+
+  try {
+    const components = await Component.findAll({
+      where: { product_id: productId },
+      include: [
+        { model: Material, as: "componentMaterial", attributes: ["name"] },
+        { model: Component, as: "children" },
+      ],
+    });
+    res.json(components);
+  } catch (err) {
+    console.error("Error fetching components:", err);
+    res.status(500).send("Server error");
+  }
+};
+
+export const createProduct = async (req, res) => {
+  const {
+    name,
+    category_id,
+    weight,
+    quantity,
+    total_quantity_mcf,
+    is_lowest_hierarchy = false,
+    material_id,
+  } = req.body;
+  const image = req.file ? req.file.path : null;
+
+  try {
+    const newProduct = await Product.create({
+      name,
+      category_id,
       weight,
-      material_id,
+      quantity,
+      image,
       total_quantity_mcf,
       is_lowest_hierarchy,
-      image,
-      productCategory_id,
-    } = req.body;
-    const newProductComponent = await ProductComponents.create({
-      parent_id,
-      level,
-      product_name,
-      quantity,
-      weight,
       material_id,
+    });
+    res.status(201).json(newProduct);
+  } catch (err) {
+    console.error("Error creating product:", err);
+    res.status(500).send("Server error");
+  }
+};
+
+export const createComponent = async (req, res) => {
+  const {
+    product_id,
+    parent_id,
+    name,
+    material_id,
+    weight,
+    quantity,
+    total_quantity_mcf,
+    is_lowest_hierarchy,
+    level,
+  } = req.body;
+
+  try {
+    const newComponent = await Component.create({
+      product_id,
+      parent_id,
+      name,
+      material_id,
+      weight,
+      quantity,
       total_quantity_mcf,
       is_lowest_hierarchy,
-      image,
-      productCategory_id,
+      level,
     });
-    res.status(201).json(newProductComponent);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.status(201).json(newComponent);
+  } catch (err) {
+    console.error("Error creating component:", err);
+    res.status(500).send("Server error");
   }
 };
 
-export const getAllProductComponents = async (req, res) => {
-  try {
-    const productComponents = await ProductComponents.findAll();
-    res.json(productComponents);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+export const updateProduct = async (req, res) => {
+  const { id } = req.params;
+  const {
+    name,
+    category_id,
+    weight,
+    quantity,
+    total_quantity_mcf,
+    is_lowest_hierarchy,
+    material_id,
+  } = req.body;
+  const image = req.file ? req.file.path : null;
 
-export const updateProductComponent = async (req, res) => {
   try {
-    const { id } = req.params;
-    const updatedData = req.body;
-    const component = await ProductComponents.findByPk(id);
-    if (component) {
-      await component.update(updatedData);
-      res.json({
-        message: "Product Component updated successfully",
-        component,
-      });
+    const product = await Product.findByPk(id);
+    if (product) {
+      product.name = name;
+      product.category_id = category_id;
+      product.weight = weight;
+      product.quantity = quantity;
+      product.image = image || product.image;
+      product.total_quantity_mcf = total_quantity_mcf;
+      product.is_lowest_hierarchy = is_lowest_hierarchy;
+      product.material_id = material_id;
+      await product.save();
+      res.json(product);
     } else {
-      res.status(404).json({ message: "Product Component not found" });
+      res.status(404).send("Product not found");
     }
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch (err) {
+    console.error("Error updating product:", err);
+    res.status(500).send("Server error");
   }
 };
 
-export const deleteProductComponent = async (req, res) => {
+export const deleteProduct = async (req, res) => {
+  const { id } = req.params;
+
   try {
-    const { id } = req.params;
-    const deleted = await ProductComponents.destroy({
-      where: { id },
+    const product = await Product.findByPk(id);
+    if (product) {
+      await product.destroy();
+      res.sendStatus(204);
+    } else {
+      res.status(404).send("Product not found");
+    }
+  } catch (err) {
+    console.error("Error deleting product:", err);
+    res.status(500).send("Server error");
+  }
+};
+
+// Get all products
+export const getProducts = async (req, res) => {
+  try {
+    const products = await Product.findAll({
+      include: [
+        { model: ProductCategory, as: "productCategory", attributes: ["name"] },
+        { model: Material, as: "productMaterial", attributes: ["name"] },
+      ],
     });
-    if (deleted) {
-      res.json({ message: "Product Component deleted successfully" });
-    } else {
-      res.status(404).json({ message: "Product Component not found" });
-    }
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    res.json(products);
+  } catch (err) {
+    console.error("Error fetching products:", err);
+    res.status(500).send("Server error");
   }
 };

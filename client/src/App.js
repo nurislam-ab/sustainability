@@ -1,28 +1,23 @@
-import logo from './logo.svg';
-import './App.css';
-import MaterialsCategories from './components/MaterialsCategories';
-import Products from './Products';
-import BackendError from './ErrorTreating/BackendError';
-import FrontendError from './ErrorTreating/FrontendError';
+import React, { useState } from "react";
+import { Layout } from "antd";
+import CategoryList from "./components/CategoryList";
+import CategoryView from "./components/CategoryView";
 
+// import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
+// import { Container } from "react-bootstrap";
+// import Header from "./components/Header";
+// import Footer from "./components/Footer";
+// import HomeScreen from "./screens/HomeScreen";
+// import ProductScreen from "./screens/ProductScreen";
+const { Header, Content } = Layout;
 
-import { Route, Routes } from "react-router-dom";
+const App = () => {
+  const [selectedCategory, setSelectedCategory] = useState(null);
 
-
-function App() {
   return (
     <div className="App">
-      <Routes>
-        <Route path="/products" element={<Products />} />
-        <Route path="/materials" element={<MaterialsCategories />} />
-        
-        <Route path="/backendError" element={<BackendError />} />
-        <Route path="/:id" element={<FrontendError />} />
-        <Route path="/products/:id" element={<FrontendError />} />
-        <Route path="/" element={<FrontendError />} />
-      </Routes>
-
-      {/* <header className="App-header">
+      {/* <MaterialsCategories />
+      <header className="App-header">
         <img src={logo} className="App-logo" alt="logo" />
         <p>
           Edit <code>src/App.js</code> and save to reload.
@@ -35,10 +30,27 @@ function App() {
         >
           Learn React
         </a>
-      </header> */}
-      
+      </header>
+      <ImportComponentForm /> */}
     </div>
+    // <Layout>
+    //   <Header>
+    //     <div style={{ color: "white", fontSize: "20px" }}>
+    //       Product Categories
+    //     </div>
+    //   </Header>
+    //   <Content style={{ padding: "20px" }}>
+    //     {!selectedCategory ? (
+    //       <CategoryList onSelectCategory={setSelectedCategory} />
+    //     ) : (
+    //       <CategoryView
+    //         categoryId={selectedCategory.id}
+    //         onBack={() => setSelectedCategory(null)}
+    //       />
+    //     )}
+    //   </Content>
+    // </Layout>
   );
-}
+};
 
 export default App;

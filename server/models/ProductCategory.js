@@ -1,24 +1,23 @@
-import Sequelize from 'sequelize';
-import sequelize from '../config/database.js';
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
 
-const ProductCategory = sequelize.define('ProductCategory', {
-    Category_ID: {
-        type: Sequelize.INTEGER,
-        autoIncrement: true,
-        primaryKey: true
+const ProductCategory = sequelize.define(
+  "ProductCategory",
+  {
+    id: {
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      primaryKey: true,
     },
-    Category_Name: {
-        type: Sequelize.STRING,
-        unique: true,
-        allowNull: false
+    name: {
+      type: DataTypes.STRING,
+      allowNull: false,
     },
-    Description: {
-        type: Sequelize.TEXT
-    }
-}, {
-    // Optionen
-    timestamps: false, // Deaktiviert createdAt und updatedAt Spalten
-    tableName: 'ProductCategories' // Gibt den Tabellennamen explizit an
-});
+  },
+  {
+    tableName: "ProductCategories",
+    timestamps: false,
+  }
+);
 
 export default ProductCategory;

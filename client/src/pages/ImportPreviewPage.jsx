@@ -1,0 +1,73 @@
+import React, { useState } from "react";
+import axios from "axios";
+import { Upload, Button, message } from "antd";
+import { UploadOutlined } from "@ant-design/icons";
+
+const ImportPage = () => {
+  const [fileList, setFileList] = useState([]);
+  const [uploading, setUploading] = useState(false);
+
+  const handleUpload = async () => {
+    const formData = new FormData();
+    fileList.forEach((file) => {
+      formData.append("file", file); // Ensure 'file' is the field name
+    });
+
+    setUploading(true);
+
+    try {
+      const response = await axios.post(
+        "http://localhost:3001/api/import",
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      message.success("Import successful!");
+      console.log("Import Response:", response.data);
+    } catch (error) {
+      message.error("Import failed.");
+      console.error("Import Error:", error);
+    } finally {
+      setUploading(false);
+      setFileList([]);
+    }
+  };
+
+  const uploadProps = {
+    onRemove: (file) => {
+      setFileList((prevFileList) => {
+        const index = prevFileList.indexOf(file);
+        const newFileList = prevFileList.slice();
+        newFileList.splice(index, 1);
+        return newFileList;
+      });
+    },
+    beforeUpload: (file) => {
+      setFileList([file]);
+      return false;
+    },
+    fileList,
+  };
+
+  return (
+    <div>
+      <Upload {...uploadProps}>
+        <Button icon={<UploadOutlined />}>Select ZIP File</Button>
+      </Upload>
+      <Button
+        type="primary"
+        onClick={handleUpload}
+        disabled={fileList.length === 0}
+        loading={uploading}
+        style={{ marginTop: 16 }}
+      >
+        {uploading ? "Uploading" : "Start Import"}
+      </Button>
+    </div>
+  );
+};
+
+export default ImportPage;

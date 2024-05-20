@@ -1,30 +1,36 @@
-// server/models/Material.js
 import { DataTypes } from "sequelize";
 import sequelize from "../config/database.js";
+import MaterialCategory from "./MaterialCategory.js";
 
 const Material = sequelize.define(
   "Material",
   {
-    Material_ID: {
+    id: {
       type: DataTypes.INTEGER,
-      primaryKey: true,
       autoIncrement: true,
+      primaryKey: true,
     },
-    Material_Name: {
-      type: DataTypes.STRING(100),
+    name: {
+      type: DataTypes.STRING,
       allowNull: false,
-      unique: true,
     },
-    Description: {
-      type: DataTypes.TEXT,
-      allowNull: true,
+    category_id: {
+      type: DataTypes.INTEGER,
+      references: {
+        model: MaterialCategory,
+        key: "id",
+      },
     },
-    // Add other fields as necessary
   },
   {
     tableName: "Materials",
-    timestamps: false, // Assuming no need to track createdAt or updatedAt
+    timestamps: false,
   }
 );
+
+// Material.belongsTo(MaterialCategory, {
+//   foreignKey: "category_id",
+//   as: "category",
+// });
 
 export default Material;

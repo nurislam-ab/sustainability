@@ -1,9 +1,16 @@
 // Import necessary modules
 import express from "express";
 import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
 import cors from "cors";
 import sequelize from "./config/database.js";
 import router from "./routes/index.js"; // an index.js in routes directory that imports all route files
+import swaggerUi from "swagger-ui-express";
+import swaggerSpec from "./swaggerConfig.js";
+import productRoutes from "./routes/productRoutes.js";
+import componentRoutes from "./routes/componentRoutes.js";
+import materialRoutes from "./routes/materialRoutes.js";
 
 // Load environment variables
 dotenv.config();
@@ -11,8 +18,19 @@ dotenv.config();
 // Initialize Express app
 const app = express();
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+// Serve static files from the uploads folder
+app.use("/uploads", express.static(path.join(__dirname, "uploads")));
+
+app.use("/api/products", productRoutes);
+app.use("/api/components", componentRoutes);
+app.use("/api/materials", materialRoutes);
+// Swagger setup
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
 // Set the port
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
 
 // Apply middleware
 app.use(cors()); // Enables CORS

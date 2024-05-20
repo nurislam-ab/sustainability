@@ -1,53 +1,96 @@
-// server/controllers/material_controller.js
-import Material from "../models/Material.js";
+// import Material from "../models/Material.js";
+// import MaterialCategory from "../models/MaterialCategory.js";
 
+import { Material, MaterialCategory } from "../models/index.js";
+
+// Create a new material
 export const createMaterial = async (req, res) => {
+  const { name, category_id } = req.body;
+
   try {
-    const material = await Material.create(req.body);
-    res.status(201).json(material);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    const newMaterial = await Material.create({ name, category_id });
+    res.status(201).json(newMaterial);
+  } catch (err) {
+    console.error("Error creating material:", err);
+    res.status(500).send("Server error");
   }
 };
 
-export const getAllMaterials = async (req, res) => {
+// Get all materials
+export const getMaterials = async (req, res) => {
   try {
-    const materials = await Material.findAll();
+    const materials = await Material.findAll({
+      include: {
+        model: MaterialCategory,
+        as: "materialCategory",
+        attributes: ["name"],
+      },
+    });
     res.json(materials);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch (err) {
+    console.error("Error fetching materials:", err);
+    res.status(500).send("Server error");
   }
 };
 
+// Get a single material by ID
+export const getMaterialById = async (req, res) => {
+  const { id } = req.params;
+
+  try {
+    const material = await Material.findByPk(id, {
+      include: {
+        model: MaterialCategory,
+        as: "materialCategory",
+        attributes: ["name"],
+      },
+    });
+    if (material) {
+      res.json(material);
+    } else {
+      res.status(404).send("Material not found");
+    }
+  } catch (err) {
+    console.error("Error fetching material:", err);
+    res.status(500).send("Server error");
+  }
+};
+
+// Update a material
 export const updateMaterial = async (req, res) => {
+  const { id } = req.params;
+  const { name, category_id } = req.body;
+
   try {
-    const { id } = req.params;
-    const [updated] = await Material.update(req.body, {
-      where: { Material_ID: id },
-    });
-    if (updated) {
-      const updatedMaterial = await Material.findOne({ where: { Material_ID: id } });
-      res.json({ material: updatedMaterial });
+    const material = await Material.findByPk(id);
+    if (material) {
+      material.name = name;
+      material.category_id = category_id;
+      await material.save();
+      res.json(material);
     } else {
-      res.status(404).json({ message: "Material not found" });
+      res.status(404).send("Material not found");
     }
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch (err) {
+    console.error("Error updating material:", err);
+    res.status(500).send("Server error");
   }
 };
 
+// Delete a material
 export const deleteMaterial = async (req, res) => {
+  const { id } = req.params;
+
   try {
-    const { id } = req.params;
-    const deleted = await Material.destroy({
-      where: { Material_ID: id },
-    });
-    if (deleted) {
-      res.json({ message: "Material deleted successfully" });
+    const material = await Material.findByPk(id);
+    if (material) {
+      await material.destroy();
+      res.sendStatus(204);
     } else {
-      res.status(404).json({ message: "Material not found" });
+      res.status(404).send("Material not found");
     }
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+  } catch (err) {
+    console.error("Error deleting material:", err);
+    res.status(500).send("Server error");
   }
 };
