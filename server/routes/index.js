@@ -1,46 +1,97 @@
 import express from "express";
-import {
-  createProductComponent,
-  getAllProductComponents,
-  updateProductComponent,
-  deleteProductComponent,
-} from "../controllers/product_controller.js";
-import {
-  createMaterialCategory,
-  getAllMaterialCategories,
-  updateMaterialCategory,
-  deleteMaterialCategory,
-} from "../controllers/material_category_controller.js";
+import multer from "multer";
 
 import {
-  getAllProductCategories,
+  createProduct,
+  getProducts,
+  getProductById,
+  updateProduct,
+  deleteProduct,
+  getProductComponents,
+} from "../controllers/product_controller.js";
+
+import {
   createProductCategory,
+  getProductCategories,
   getProductCategoryById,
   updateProductCategory,
   deleteProductCategory,
 } from "../controllers/product_category_controller.js";
 
+import {
+  createMaterialCategory,
+  getMaterialCategories,
+  getMaterialCategoryById,
+  updateMaterialCategory,
+  deleteMaterialCategory,
+} from "../controllers/material_category_controller.js";
+
+import {
+  createMaterial,
+  getMaterials,
+  getMaterialById,
+  updateMaterial,
+  deleteMaterial,
+} from "../controllers/material_controller.js";
+
+import {
+  createComponent,
+  getComponents,
+  getComponentById,
+  updateComponent,
+  deleteComponent,
+  getChildren,
+  handleSaveComponents,
+} from "../controllers/component_controller.js";
+
+import uploadImage from "../config/upload.js";
+import { importProductsController } from "../controllers/import_controller.js";
+// import { importProductsAndComponents } from "../controllers/import_controller.js";
 
 const router = express.Router();
 
+const storage = multer.memoryStorage();
+const upload = multer({ storage });
+
 // Product routes
-router.post("/products", createProductComponent);
-router.get("/products", getAllProductComponents);
-router.put("/products/:id", updateProductComponent);
-router.delete("/products/:id", deleteProductComponent);
+router.post("/products", uploadImage.single("image"), createProduct);
+router.get("/products", getProducts);
+router.get("/products/:id", getProductById);
+router.get("/products/:productId/components", getProductComponents);
+router.put("/products/:id", upload.single("image"), updateProduct);
+router.delete("/products/:id", deleteProduct);
 
-// Material Category routes
-router.post("/material-categories", createMaterialCategory);
-router.get("/material-categories", getAllMaterialCategories);
-router.put("/material-categories/:id", updateMaterialCategory);
-router.delete("/material-categories/:id", deleteMaterialCategory);
-
-// Product Category routes
+// Product Category Routes
 router.post("/product-categories", createProductCategory);
-router.get("/product-categories", getAllProductCategories);
+router.get("/product-categories", getProductCategories);
 router.get("/product-categories/:id", getProductCategoryById);
 router.put("/product-categories/:id", updateProductCategory);
 router.delete("/product-categories/:id", deleteProductCategory);
 
+// Material Category Routes
+router.post("/material-categories", createMaterialCategory);
+router.get("/material-categories", getMaterialCategories);
+router.get("/material-categories/:id", getMaterialCategoryById);
+router.put("/material-categories/:id", updateMaterialCategory);
+router.delete("/material-categories/:id", deleteMaterialCategory);
+
+// Material Routes
+router.post("/materials", createMaterial);
+router.get("/materials", getMaterials);
+router.get("/materials/:id", getMaterialById);
+router.put("/materials/:id", updateMaterial);
+router.delete("/materials/:id", deleteMaterial);
+
+// Component Routes
+router.post("/components", createComponent);
+router.get("/components", getComponents);
+router.get("/components/:id", getComponentById);
+router.put("/components/:id", updateComponent);
+router.delete("/components/:id", deleteComponent);
+router.get("/components/children/:parentId", getChildren);
+router.post("/products/:productId/components", handleSaveComponents);
+// router.post("/import", upload.array("files"), importProductsAndComponents);
+
+router.post("/import", upload.single("file"), importProductsController);
 
 export default router;
