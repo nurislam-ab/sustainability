@@ -6,7 +6,6 @@ import reportWebVitals from "./reportWebVitals";
 import store from "./store";
 import { Provider } from "react-redux";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import ProductsPage from "./pages/ProductsHierarchyPage";
 import ProductListPage from "./pages/ProductsListPage";
 import ProductAddPage from "./pages/ProductAddPage";
 import CategoryPage from "./pages/CategoryPage";
