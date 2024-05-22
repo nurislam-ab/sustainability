@@ -46,6 +46,7 @@ import {
 
 import uploadImage from "../config/upload.js";
 import { importProductsController } from "../controllers/import_controller.js";
+import { importProduct } from "../controllers/import_product_controller.js";
 
 const router = express.Router();
 
@@ -53,6 +54,7 @@ const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
 // Product routes
+router.post("/products/import", upload.single("file"), importProduct);
 router.post("/products", uploadImage.single("image"), createProduct);
 router.get("/products", getProducts);
 router.get("/products/:id", getProductById);

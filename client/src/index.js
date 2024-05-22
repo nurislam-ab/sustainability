@@ -16,6 +16,7 @@ import { Layout, Menu } from "antd";
 import { Content, Footer, Header } from "antd/es/layout/layout";
 import ImportPreviewPage from "./pages/ImportPreviewPage";
 import Sidebar from "./components/Sidebar";
+import ProductImportPage from "./pages/ProductImportPage";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
@@ -52,6 +53,10 @@ root.render(
                     element={<ProductDetailsPage />}
                   />
                   <Route path="/products/new" element={<ProductAddPage />} />
+                  <Route
+                    path="/products/import"
+                    element={<ProductImportPage />}
+                  />
                   <Route path="/products-list" element={<ProductListPage />} />
                   <Route path="/import" element={<ImportPreviewPage />} />
                 </Routes>
