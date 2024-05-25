@@ -5,10 +5,14 @@ import { Material, MaterialCategory } from "../models/index.js";
 
 // Create a new material
 export const createMaterial = async (req, res) => {
-  const { name, category_id } = req.body;
+  const { name, factor_value, category_id } = req.body;
 
   try {
-    const newMaterial = await Material.create({ name, category_id });
+    const newMaterial = await Material.create({
+      name,
+      factor_value,
+      category_id,
+    });
     res.status(201).json(newMaterial);
   } catch (err) {
     console.error("Error creating material:", err);
@@ -59,13 +63,14 @@ export const getMaterialById = async (req, res) => {
 // Update a material
 export const updateMaterial = async (req, res) => {
   const { id } = req.params;
-  const { name, category_id } = req.body;
+  const { name, factor_value, category_id } = req.body;
 
   try {
     const material = await Material.findByPk(id);
     if (material) {
       material.name = name;
       material.category_id = category_id;
+      material.factor_value = factor_value;
       await material.save();
       res.json(material);
     } else {

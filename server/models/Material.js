@@ -14,6 +14,10 @@ const Material = sequelize.define(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    factor_value: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+    },
     category_id: {
       type: DataTypes.INTEGER,
       references: {
