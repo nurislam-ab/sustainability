@@ -1,56 +1,63 @@
 import React, { useState } from "react";
-import { Layout } from "antd";
+
+import { Layout, Menu } from "antd";
+import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
+
+import { Footer, Header } from "antd/es/layout/layout";
+
+import HelpPage from "./pages/HelpPage";
+import AdminContext from "./AdminContext";
+import SettingsPage from "./pages/Settings";
+import { AdminProvider } from "./AdminContext";
+import CategoryPage from "./pages/CategoryPage";
+import MaterialsPage from "./pages/MaterialsPage";
+import ProductAddPage from "./pages/ProductAddPage";
 import CategoryList from "./components/CategoryList";
 import CategoryView from "./components/CategoryView";
+import CustomLayout from "./components/CustomLayout";
+import ProductListPage from "./pages/ProductsListPage";
+import ImportPreviewPage from "./pages/ImportPreviewPage";
+import ProductImportPage from "./pages/ProductImportPage";
+import ProductDetailsPage from "./pages/ProductDetailsPage";
+import MaterialCategoryPage from "./pages/MaterialCategoryPage";
 
-// import { BrowserRouter as Router, Route, Switch } from "react-router-dom";
-// import { Container } from "react-bootstrap";
-// import Header from "./components/Header";
-// import Footer from "./components/Footer";
-// import HomeScreen from "./screens/HomeScreen";
-// import ProductScreen from "./screens/ProductScreen";
-const { Header, Content } = Layout;
+const { Content } = Layout;
 
-const App = () => {
-  const [selectedCategory, setSelectedCategory] = useState(null);
+function App() {
 
   return (
-    <div className="App">
-      {/* <MaterialsCategories />
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-      <ImportComponentForm /> */}
-    </div>
-    // <Layout>
-    //   <Header>
-    //     <div style={{ color: "white", fontSize: "20px" }}>
-    //       Product Categories
-    //     </div>
-    //   </Header>
-    //   <Content style={{ padding: "20px" }}>
-    //     {!selectedCategory ? (
-    //       <CategoryList onSelectCategory={setSelectedCategory} />
-    //     ) : (
-    //       <CategoryView
-    //         categoryId={selectedCategory.id}
-    //         onBack={() => setSelectedCategory(null)}
-    //       />
-    //     )}
-    //   </Content>
-    // </Layout>
+    <AdminProvider>
+      <Router>
+        <CustomLayout>
+          <Content style={{ margin: "24px 16px 0", overflow: "initial" }}>
+            <div className="site-layout-content">
+              <Routes>
+                <Route exact path="/" element={<App />} />
+                <Route path="/categories" element={<CategoryPage />} />
+                <Route
+                  path="/material-categories"
+                  element={<MaterialCategoryPage />}
+                />
+                <Route path="/materials" element={<MaterialsPage />} />
+                <Route path="/products" element={<ProductListPage />} />
+                <Route path="/products/testm" element={<ProductImportPage />} />
+                <Route path="/products/:id" element={<ProductDetailsPage />} />
+                <Route path="/products/new" element={<ProductAddPage />} />
+                <Route
+                  path="/products/import"
+                  element={<ProductImportPage />}
+                />
+                <Route path="/import" element={<ImportPreviewPage />} />
+
+                <Route path="/help" element={<HelpPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+              </Routes>
+            </div>
+          </Content>
+        </CustomLayout>
+      </Router>
+    </AdminProvider>
   );
-};
+}
 
 export default App;
