@@ -1,6 +1,6 @@
 // src/components/MaterialModal.js
 import React, { useEffect, useState } from "react";
-import { Modal, Form, Input, Select, message } from "antd";
+import { Modal, Form, Input, Select, message, InputNumber } from "antd";
 import axios from "axios";
 
 const { Option } = Select;
@@ -15,6 +15,7 @@ const MaterialModal = ({ visible, onClose, material }) => {
       form.setFieldsValue({
         name: material.name,
         category_id: material.category_id,
+        factor_value: material.factor_value,
       });
     } else {
       form.resetFields();
@@ -67,6 +68,13 @@ const MaterialModal = ({ visible, onClose, material }) => {
           ]}
         >
           <Input />
+        </Form.Item>
+        <Form.Item
+          name="factor_value"
+          label="factor_value"
+          rules={[{ required: true }]}
+        >
+          <InputNumber />
         </Form.Item>
         <Form.Item
           name="category_id"
