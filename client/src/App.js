@@ -20,6 +20,7 @@ import ImportPreviewPage from "./pages/ImportPreviewPage";
 import ProductImportPage from "./pages/ProductImportPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage";
 import MaterialCategoryPage from "./pages/MaterialCategoryPage";
+import SimulationComponentPage from "./pages/SimulationComponentPage";
 
 const { Content } = Layout;
 
@@ -42,12 +43,12 @@ function App() {
                 <Route path="/products" element={<ProductListPage />} />
                 <Route path="/products/testm" element={<ProductImportPage />} />
                 <Route path="/products/:id" element={<ProductDetailsPage />} />
-                <Route path="/products/new" element={<ProductAddPage />} />
                 <Route
                   path="/products/import"
                   element={<ProductImportPage />}
                 />
                 <Route path="/import" element={<ImportPreviewPage />} />
+                <Route path ="/simulation" element={<SimulationComponentPage />} />
 
                 <Route path="/help" element={<HelpPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
