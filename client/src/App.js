@@ -20,12 +20,14 @@ import ImportPreviewPage from "./pages/ImportPreviewPage";
 import ProductImportPage from "./pages/ProductImportPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage";
 import MaterialCategoryPage from "./pages/MaterialCategoryPage";
+import Simulation1 from "./pages/SimulationPage";
+import Simulation2 from "./pages/SimulationStackedBar";
+import Simulation3 from "./pages/SimulationWaterfall";
 import SimulationComponentPage from "./pages/SimulationComponentPage";
 
 const { Content } = Layout;
 
 function App() {
-
   return (
     <AdminProvider>
       <Router>
@@ -52,6 +54,9 @@ function App() {
 
                 <Route path="/help" element={<HelpPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
+                <Route path="/simulation1" element={<Simulation1 />} />
+                <Route path="/simulation2" element={<Simulation2 />} />
+                <Route path="/simulation3" element={<Simulation3 />} />
               </Routes>
             </div>
           </Content>
