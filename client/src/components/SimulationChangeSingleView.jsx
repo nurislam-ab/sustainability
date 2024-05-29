@@ -1,35 +1,194 @@
-import React from 'react';
+import React, { useState, useEffect } from "react";
+import { Table, Typography, Select, Button, Card, Row, Col, message } from "antd";
+import SimulationPcfOverviewCard from "../components/SimulationPcfOverviewCard";
 
-const SimulationChangeSingleView = () => {
-    const data = [
-        { id: 1, name: 'Component A', change: '+10%' },
-        { id: 2, name: 'Component B', change: '-5%' },
-        { id: 3, name: 'Component C', change: '+2%' },
-    ];
+const { Option } = Select;
+const { Title, Text } = Typography;
 
-    return (
-        <div>
-            <h1>Simulation Change By Component</h1>
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Change</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {data.map((item) => (
-                        <tr key={item.id}>
-                            <td>{item.id}</td>
-                            <td>{item.name}</td>
-                            <td>{item.change}</td>
-                        </tr>
-                    ))}
-                </tbody>
-            </table>
-        </div>
+const SimulationChangeSingleView = ({
+  product,
+  selectedComponents,
+  selectedMaterials,
+}) => {
+  const [components, setComponents] = useState(selectedComponents);
+  const [materials] = useState(selectedMaterials);
+
+  useEffect(() => {
+    calculateMCF(selectedComponents);
+  }, []);
+
+  const handleMaterialChange = (value, record) => {
+    const selectedMaterial = materials.find(
+      (material) => material.name === value
     );
+    if (!selectedMaterial) {
+      message.error("Selected material not found");
+      return;
+    }
+    const newComponents = components.map((item) => {
+      if (item.id === record.id) {
+        return {
+          ...item,
+          material: selectedMaterial.name,
+          mcf: selectedMaterial.mcf,
+        };
+      }
+      return item;
+    });
+    setComponents(newComponents);
+    calculateMCF(newComponents);
+  };
+
+  const calculateMCF = (components) => {
+    // Group components by material
+    const groupedComponents = components.reduce((groups, component) => {
+      const key = component.material;
+      if (!groups[key]) {
+        groups[key] = [];
+      }
+      groups[key].push(component);
+      return groups;
+    }, {});
+
+    // Calculate total MCF for each group
+    const totalMCFs = {};
+    for (const material in groupedComponents) {
+      totalMCFs[material] = groupedComponents[material].reduce(
+        (total, comp) => total + (comp.mcf * comp.quantity || 1),
+        0
+      );
+    }
+  };
+
+  // Define the table columns
+  const columns = [
+    {
+      title: "Component",
+      dataIndex: "name",
+      key: "name",
+    },
+    {
+      title: "Material",
+      dataIndex: "material",
+      key: "material",
+      render: (text, record) => (
+        <Select
+          value={text}
+          style={{ width: 120 }}
+          onChange={(value) => handleMaterialChange(value, record)}
+          disabled={record.is_lowest_hierarchy !== "1"}
+        >
+          {materials.map((material) => (
+            <Option key={material.id} value={material.name}>
+              {material.name}
+            </Option>
+          ))}
+        </Select>
+      ),
+    },
+    {
+      title: "McF (kg CO₂e)",
+      dataIndex: "mcf",
+      key: "mcf",
+      render: (text, record) => <span>{text} kg CO₂e</span>,
+    },
+    {
+      title: "Action",
+      key: "action",
+      render: (text, record) =>
+        record.is_lowest_hierarchy === "1" ? (
+          <Button onClick={() => console.log("Adjust clicked")}>Adjust</Button>
+        ) : null,
+    },
+  ];
+
+  // Function to recursively format components into a nested structure
+  const formatComponents = (components) => {
+    const map = new Map();
+    const roots = [];
+    components.forEach((comp) => {
+      map.set(comp.id, { ...comp, children: [] });
+    });
+    components.forEach((comp) => {
+      if (comp.parent_id) {
+        map.get(comp.parent_id).children.push(map.get(comp.id));
+      } else {
+        roots.push(map.get(comp.id));
+      }
+    });
+    return roots;
+  };
+
+  // Format components into a hierarchical structure
+  const data = formatComponents(components);
+
+  return (
+    <div>
+      <Row gutter={24} style={{ width: "100%", margin: "0px" }}>
+        {/* Left panel */}
+        <Col
+          span={12}
+          style={{
+            padding: "0px",
+            boxShadow: "0px 4px 10px rgba(0,0,0,0.1)",
+            borderRadius: "8px",
+          }}
+        >
+          <Card bordered={false} style={{ height: "100%" }}>
+            <SimulationPcfOverviewCard
+              product={product}
+              selectedComponents={components}
+            />
+            <Table
+              columns={columns}
+              dataSource={data}
+              pagination={false}
+              expandable={{
+                expandRowByClick: true,
+              }}
+            />
+          </Card>
+        </Col>
+        {/* Right panel */}
+        <Col
+          span={12}
+          style={{
+            padding: "0px",
+            boxShadow: "0px 4px 10px rgba(0,0,0,0.1)",
+            borderRadius: "8px",
+          }}
+        >
+          <Card bordered={false} style={{ height: "100%" }}>
+            <SimulationPcfOverviewCard
+              product={product}
+              selectedComponents={components}
+            />
+            <Table
+              columns={columns}
+              dataSource={data}
+              pagination={false}
+              expandable={{
+                expandRowByClick: true,
+              }}
+            />
+            <Button
+              type="primary"
+              danger
+              ghost
+              style={{
+                bottom: "0",
+                left: "50%",
+                transform: "translateX(-50%)",
+                marginTop: "20px",
+              }}
+            >
+              Delete simulation
+            </Button>
+          </Card>
+        </Col>
+      </Row>
+    </div>
+  );
 };
 
 export default SimulationChangeSingleView;
