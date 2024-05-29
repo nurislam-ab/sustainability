@@ -17,7 +17,7 @@ const ProductListPage = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [sortOrder, setSortOrder] = useState("name_asc");
   const [dateRange, setDateRange] = useState([]);
-  const history = useNavigate();
+  const navigate = useNavigate();
 
   console.log("Products", products);
 
@@ -163,7 +163,7 @@ const ProductListPage = () => {
             <Card
               hoverable
               cover={<img alt={product.name} src={product.image} />}
-              onClick={() => history.push(`/products/${product.id}`)}
+              onClick={() => navigate(`/products/${product.id}`)}
             >
               <Card.Meta
                 title={product.name}
