@@ -19,6 +19,8 @@ const ProductListPage = () => {
   const [dateRange, setDateRange] = useState([]);
   const history = useNavigate();
 
+  console.log("Products", products);
+
   useEffect(() => {
     fetchProducts();
     fetchCategories();
@@ -165,7 +167,9 @@ const ProductListPage = () => {
             >
               <Card.Meta
                 title={product.name}
-                description={<Tag>{product.productCategory.name}</Tag>}
+                description={
+                  <Tag>{product.productCategory?.name ?? "No category"}</Tag>
+                }
               />
             </Card>
           </Col>
