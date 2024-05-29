@@ -1,0 +1,45 @@
+/* Container padding */
+.simulation-container {
+    padding: 20px;
+}
+
+/* Flexbox for simulation content */
+.simulation-content {
+    display: flex;
+}
+
+/* Panel styles */
+.selection-panel, .simulation-panel {
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    background-color: #fff;
+}
+
+/* Radio button card styles */
+.simulation-radio {
+    display: block;
+    padding: 10px;
+    border: 1px solid #e8e8e8;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    cursor: pointer;
+}
+
+/* Hover effect for radio button cards */
+.simulation-radio:hover {
+    border-color: #1890ff;
+}
+
+/* Description text for radio buttons */
+.radio-description {
+    color: #999;
+    margin: 0;
+}
+
+/* Selected card border color */
+.selected {
+    border-color: #1890ff !important;
+}

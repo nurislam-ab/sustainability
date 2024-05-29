@@ -23,7 +23,8 @@ import MaterialCategoryPage from "./pages/MaterialCategoryPage";
 import Simulation1 from "./pages/SimulationPage";
 import Simulation2 from "./pages/SimulationStackedBar";
 import Simulation3 from "./pages/SimulationWaterfall";
-import SimulationComponentPage from "./pages/SimulationComponentPage";
+import Simulation4 from "./pages/SimulationStart";
+
 
 const { Content } = Layout;
 
@@ -50,13 +51,14 @@ function App() {
                   element={<ProductImportPage />}
                 />
                 <Route path="/import" element={<ImportPreviewPage />} />
-                <Route path ="/simulation" element={<SimulationComponentPage />} />
+            
 
                 <Route path="/help" element={<HelpPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
                 <Route path="/simulation1" element={<Simulation1 />} />
                 <Route path="/simulation2" element={<Simulation2 />} />
                 <Route path="/simulation3" element={<Simulation3 />} />
+                <Route path="/simulation4" element={<Simulation4 />} />
               </Routes>
             </div>
           </Content>
