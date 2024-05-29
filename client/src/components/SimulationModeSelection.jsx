@@ -1,0 +1,91 @@
+import React from 'react';
+import { Select, Button, Typography, Radio, Card, Row, Col } from "antd";
+import "../css/SimulationPage.css";
+const { Option } = Select;
+const { Title, Paragraph } = Typography;
+
+const SimulationModeSelection = ({
+    products,
+    selectedProduct,
+    setSelectedProduct,
+    simulationMode,
+    setSimulationMode,
+    showContent,
+    setShowContent,
+}) => {
+    return (
+        <div className="simulation-container">
+            {!showContent ? (
+                <Row className="simulation-content" gutter={16}>
+                    <Col span={12}>
+                        <div className="selection-panel">
+                            <Title level={4}>Choose a product</Title>
+                            <Paragraph>
+                                Here you can choose a product and select simulation mode to adjust the material and see the simulated product carbon footprint.
+                            </Paragraph>
+                            <Select
+                                placeholder="Choose a product"
+                                style={{ width: '100%', marginBottom: 20 }}
+                                onChange={(value) => setSelectedProduct(products.find((p) => p.id === value))}
+                            >
+                                {products.map((product) => (
+                                    <Option key={product.id} value={product.id}>
+                                        {product.name}
+                                    </Option>
+                                ))}
+                            </Select>
+                            <Radio.Group
+                                onChange={(e) => setSimulationMode(e.target.value)}
+                                style={{ width: '100%' }}
+                            >
+                                <Card
+                                    hoverable
+                                    className={`simulation-radio ${simulationMode === 'overall' ? 'selected' : ''}`}
+                                    onClick={() => setSimulationMode("overall")}
+                                >
+                                    <Radio value="overall">
+                                        <span>Change overall material</span>
+                                        <Paragraph className="radio-description">
+                                            You can change all materials used in different components at once.
+                                        </Paragraph>
+                                    </Radio>
+                                </Card>
+                                <Card
+                                    hoverable
+                                    className={`simulation-radio ${simulationMode === 'single' ? 'selected' : ''}`}
+                                    onClick={() => setSimulationMode("single")}
+                                >
+                                    <Radio value="single">
+                                        <span>Change single material</span>
+                                        <Paragraph className="radio-description">
+                                            You can change a single material in every component one by one.
+                                        </Paragraph>
+                                    </Radio>
+                                </Card>
+                            </Radio.Group>
+                            <Button
+                                type="primary"
+                                style={{ width: '100%', marginTop: 20 }}
+                                disabled={!selectedProduct || !simulationMode}
+                                onClick={() => setShowContent(true)}
+                            >
+                                Start simulation
+                            </Button>
+                        </div>
+                    </Col>
+                    <Col span={12}>
+                        <div className="simulation-panel">
+                            <Title level={4}>Simulation</Title>
+                            <Paragraph>Choose a product first!</Paragraph>
+                        </div>
+                    </Col>
+                </Row>
+            ) : (
+                // Conditional rendering logic will be handled in the parent component
+                null
+            )}
+        </div>
+    );
+};
+
+export default SimulationModeSelection;
