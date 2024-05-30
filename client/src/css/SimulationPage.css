@@ -72,3 +72,103 @@
     transform: translateX(-50%);
     margin-top: 20px;
 }
+
+.tree-container {
+    border: 1px solid #d9d9d9;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.tree-header {
+    display: flex;
+    background-color: #002766;
+    color: white;
+    padding: 10px;
+    font-weight: bold;
+}
+
+.header-cell {
+    flex: 1;
+    text-align: center;
+}
+
+.tree-node {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    border-bottom: 1px solid #f0f0f0;
+    width: 100%;
+}
+
+.tree-node-title {
+    flex: 1;
+    text-align: left;
+    padding-left: 10px;
+}
+
+.tree-node-material,
+.tree-node-mcf {
+    flex: 1;
+    text-align: center;
+}
+
+.tree-node-action {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.adjust-button {
+    background-color: #0052cc;
+    color: white;
+    border: none;
+    margin-left: 8px;
+}
+
+.adjust-button:hover {
+    background-color: #0041b3;
+}
+
+.ant-tree-node-content-wrapper {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    padding-right: 16px; /* Ensure there is padding for the custom switcher */
+}
+
+.ant-tree-switcher {
+    display: none; /* Hide the default switcher */
+}
+
+.custom-tree-switcher {
+    padding: 4px 8px; /* Increase clickable surface */
+    cursor: pointer;
+}
+
+.tree-table .ant-tree-treenode {
+    flex-direction: row;
+    width: 100%;
+}
+
+.tree-node-title {
+    flex-basis: 25%;
+    padding-right: 3em; /* Ensure spacing between columns */
+}
+
+.tree-node-material {
+    flex-basis: 25%;
+    padding-right: 3em; /* Ensure spacing between columns */
+}
+
+.tree-node-mcf {
+    flex-basis: 25%;
+    padding-right: 3em; /* Ensure spacing between columns */
+}
+
+.tree-node-action {
+    flex-basis: 25%;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
