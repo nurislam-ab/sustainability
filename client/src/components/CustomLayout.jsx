@@ -3,7 +3,20 @@ import React, { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Breadcrumb, Divider, Dropdown, Layout, Menu, Typography } from "antd";
 
-import { AppstoreOutlined, BarsOutlined, DatabaseOutlined, DownOutlined, FileTextOutlined, HomeOutlined, ImportOutlined, ProductOutlined, ProfileOutlined, QuestionCircleOutlined, SettingOutlined, ShoppingCartOutlined } from "@ant-design/icons";
+import {
+  AppstoreOutlined,
+  BarsOutlined,
+  DatabaseOutlined,
+  DownOutlined,
+  FileTextOutlined,
+  HomeOutlined,
+  ImportOutlined,
+  ProductOutlined,
+  ProfileOutlined,
+  QuestionCircleOutlined,
+  SettingOutlined,
+  ShoppingCartOutlined,
+} from "@ant-design/icons";
 
 import { AdminContext } from "../AdminContext";
 import TelusioLogo from "../actions/Telusio.svg";
@@ -49,7 +62,7 @@ const LogoText = () => {
   return (
     <Link to="/products">
       <div className="logo">
-        <img src={TelusioLogo} alt="Telusio Logo" />
+        {/* <img src={TelusioLogo} alt="Telusio Logo" /> */}
       </div>
     </Link>
   );
@@ -57,7 +70,7 @@ const LogoText = () => {
 
 function CustomLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [ isAdmin ] = useContext(AdminContext);
+  const [isAdmin] = useContext(AdminContext);
   const location = useLocation();
   const pathSnippets = location.pathname.split("/").filter((i) => i);
 
