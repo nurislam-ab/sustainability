@@ -23,9 +23,11 @@ Product.belongsTo(Material, {
 Product.hasMany(Component, { foreignKey: "product_id", as: "components" });
 
 Simulation.belongsTo(Product, { foreignKey: "product_id", as: "product" });
-Simulation.belongsTo(Component, { foreignKey: "component_id", as: "component" });
+Simulation.belongsTo(Component, {
+  foreignKey: "component_id",
+  as: "component",
+});
 Simulation.belongsTo(Material, { foreignKey: "material_id", as: "material" });
-
 
 Material.belongsTo(MaterialCategory, {
   foreignKey: "category_id",
@@ -39,6 +41,5 @@ Component.belongsTo(Material, {
 });
 Component.belongsTo(Component, { foreignKey: "parent_id", as: "parent" });
 Component.hasMany(Component, { foreignKey: "parent_id", as: "children" });
-
 
 export { ProductCategory, MaterialCategory, Material, Product, Component };

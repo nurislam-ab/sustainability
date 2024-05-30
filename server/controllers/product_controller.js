@@ -212,7 +212,7 @@ export const getProductComponents = async (req, res) => {
     let topLevelComponents = await Component.findAll({
       where: { product_id: productId, parent_id: null },
       include: [
-        { model: Material, as: "componentMaterial", attributes: ["name"] },
+        { model: Material, as: "componentMaterial" },
         { model: Component, as: "children", hierarchy: true },
       ],
     });
@@ -228,5 +228,69 @@ export const getProductComponents = async (req, res) => {
     res.status(500).send({
       message: "Failed to retrieve components for the product.",
     });
+  }
+};
+
+export const getProductMaterials = async (req, res) => {
+  const { productId } = req.params;
+
+  try {
+    const productWithMaterials = await Product.findByPk(productId, {
+      include: {
+        model: Component,
+        as: "components", // Make sure the alias matches what you've defined in your associations
+        include: {
+          model: Material,
+          as: "componentMaterial", // Again, ensure this matches your alias in associations
+        },
+      },
+    });
+
+    if (!productWithMaterials) {
+      return { error: "Product not found" };
+    }
+
+    // Extracting materials from the components
+    const materials = productWithMaterials.components.map((component) => {
+      return component.material; // Assuming each component has one material associated
+    });
+
+    res.json(materials);
+  } catch (error) {
+    console.error("Error fetching materials:", error);
+    res.status(500).send({
+      message: "Failed to retrieve materials for the product.",
+    });
+  }
+};
+
+export const getComponentsGroupedByMaterial = async (req, res) => {
+  const { productId } = req.params;
+
+  try {
+    const productComponents = await Component.findAll({
+      where: { product_id: productId },
+      include: [
+        { model: Material, as: "componentMaterial", attributes: ["name"] },
+      ],
+    });
+
+    const groupedByMaterial = productComponents.reduce((acc, component) => {
+      // Using the material name or ID as the key
+      const key = component.Material.id; // or component.Material.name if you prefer
+      if (!acc[key]) {
+        acc[key] = {
+          material: component.Material,
+          components: [],
+        };
+      }
+      acc[key].components.push(component);
+      return acc;
+    }, {});
+
+    res.json(groupedByMaterial);
+  } catch (error) {
+    console.error("Error fetching components grouped by materials:", error);
+    throw new Error("Failed to retrieve components due to a server error.");
   }
 };

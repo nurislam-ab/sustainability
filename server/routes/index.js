@@ -8,6 +8,8 @@ import {
   updateProduct,
   deleteProduct,
   getProductComponents,
+  getProductMaterials,
+  getComponentsGroupedByMaterial,
 } from "../controllers/product_controller.js";
 
 import {
@@ -59,6 +61,11 @@ router.post("/products", uploadImage.single("image"), createProduct);
 router.get("/products", getProducts);
 router.get("/products/:id", getProductById);
 router.get("/products/:productId/components", getProductComponents);
+router.get("/products/:productId/component-m", getProductMaterials);
+router.get(
+  "/products/:productId/component-materials",
+  getComponentsGroupedByMaterial
+);
 router.put("/products/:id", upload.single("image"), updateProduct);
 router.delete("/products/:id", deleteProduct);
 
