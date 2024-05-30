@@ -1,21 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Tree, Button, message, Row, Col, Layout } from 'antd';
+import { Tree, Button, message, Row, Col, Layout, Card } from 'antd';
 import { DownOutlined, UpOutlined, MinusOutlined } from '@ant-design/icons';
+import { Typography } from 'antd';
+
 import '../css/SimulationPage.css'; // Ensure this path matches your project structure
 import SimulationHeader from './SimulationHeader';
 import SimulationChart from './SimulationChart'; // Ensure this path matches your project structure
+import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
+import ModalChooseMaterial from './ModalChooseMaterial';
 
 const { Header, Content } = Layout;
+const { Title } = Typography;
 
 const ComponentTree = ({ product }) => {
     const [components, setComponents] = useState([]);
     const [expandedKeys, setExpandedKeys] = useState([]);
     const [selectedView, setSelectedView] = useState("tableView");
+    const [isChooseModalOpen, setChooseModalOpen] = useState(false);
+    const [materials, setMaterials] = useState([]);
 
     useEffect(() => {
-        fetchProductComponents(product.id);
-    }, [product.id]);
+        fetchProductComponents(product.id, product.name);
+    }, [product.id, product.name]);
 
     const fetchProductComponents = async (productId) => {
         try {
@@ -37,7 +44,7 @@ const ComponentTree = ({ product }) => {
     };
 
     const handleAdjustClick = () => {
-        message.success('Adjustment successful');
+        setChooseModalOpen(true);
     };
 
     const renderSwitcherIcon = (expanded) => {
@@ -104,8 +111,34 @@ const ComponentTree = ({ product }) => {
             <Content>
                 {selectedView === "tableView" ? (
                     <div>
+
                         <Row gutter={16}>
                             <Col span={12}>
+                                <Card   style={{ marginBottom: 20 }}>
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        padding: "10px 0"
+                                    }}
+                                >
+                                    <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
+                                    <Button
+                                        style={{
+                                            backgroundColor: "#fff",
+                                            color: "#002766",
+                                            borderColor: "#002766",
+                                            borderRadius: "4px",
+                                        }}
+                                    >
+                                        Change product
+                                    </Button>
+                                </div>
+                                <SimulationPcfOverviewCard
+                                    product={product}
+                                    selectedComponents={components}
+                                />
                                 <div className="tree-container">
                                     <div className="tree-header">
                                         <div className="header-cell">Part Name</div>
@@ -123,8 +156,37 @@ const ComponentTree = ({ product }) => {
                                         onExpand={onExpand}
                                     />
                                 </div>
+                                </Card>
                             </Col>
+                            
                             <Col span={12}>
+                                <Card   style={{ marginBottom: 20 }}>
+                                <div
+                                    style={{
+                                        display: "flex",
+                                        justifyContent: "space-between",
+                                        alignItems: "center",
+                                        padding: "10px 0"
+                                    }}
+                                >
+                                    <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
+                                    <Button
+                                        style={{
+                                            backgroundColor: "#4c6ef5",
+                                            color: "#fff",
+                                            borderColor: "#4c6ef5",
+                                            borderRadius: "4px",
+                
+                                            fontSize: "16px"
+                                        }}
+                                    >
+                                        Save Simulation
+                                    </Button>
+                                </div>
+                                <SimulationPcfOverviewCard
+                                    product={product}
+                                    selectedComponents={components}
+                                />
                                 <div className="tree-container">
                                     <div className="tree-header">
                                         <div className="header-cell">Part Name</div>
@@ -142,6 +204,7 @@ const ComponentTree = ({ product }) => {
                                         onExpand={onExpand}
                                     />
                                 </div>
+                                </Card>
                             </Col>
                         </Row>
                     </div>
@@ -149,6 +212,12 @@ const ComponentTree = ({ product }) => {
                     <SimulationChart />
                 )}
             </Content>
+            <ModalChooseMaterial
+                isOpen={isChooseModalOpen}
+                onClose={() => setChooseModalOpen(false)}
+                materials={materials}
+                onSelectMaterial={(material) => console.log('Selected Material:', material)}
+            />
         </Layout>
     );
 };

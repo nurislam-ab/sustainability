@@ -1,16 +1,12 @@
 import React, { useState, useEffect } from "react";
 import {
   Select,
-  Button,
+
   Card,
-  Table,
+ 
   Typography,
-  message,
-  Radio,
-  Col,
-  Row,
+
 } from "antd";
-import { ArrowUpOutlined, ArrowDownOutlined } from "@ant-design/icons";
 
 const { Option } = Select;
 const { Title, Text } = Typography;
@@ -33,7 +29,7 @@ const SimulationPcfOverviewCard = ({ product, selectedComponents }) => {
   };
 
   return (
-    <Card title={selectedProduct.name} style={{ marginBottom: 20 }}>
+    <Card style={{ marginBottom: 20 }}>
       <Title level={4}>Overview</Title>
       <p>Product Carbon Footprint: {calculatePCF()} kg CO₂e</p>
       <p>
