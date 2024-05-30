@@ -8,8 +8,7 @@ import {
   updateProduct,
   deleteProduct,
   getProductComponents,
-  getProductMaterials,
-  getComponentsGroupedByMaterial,
+  getComponentsGroupedByMaterials,
 } from "../controllers/product_controller.js";
 
 import {
@@ -64,15 +63,14 @@ const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
 // Product routes
-router.post("/products/import", upload.single("file"), importProduct);
+// router.post("/products/import", upload.single("file"), importProduct);
 router.post("/products", uploadImage.single("image"), createProduct);
 router.get("/products", getProducts);
 router.get("/products/:id", getProductById);
 router.get("/products/:productId/components", getProductComponents);
-router.get("/products/:productId/component-m", getProductMaterials);
 router.get(
   "/products/:productId/component-materials",
-  getComponentsGroupedByMaterial
+  getComponentsGroupedByMaterials
 );
 router.put("/products/:id", upload.single("image"), updateProduct);
 router.delete("/products/:id", deleteProduct);
@@ -113,7 +111,6 @@ router.get("/simulations/:id", getSimulationById);
 router.post("/simulations", createSimulation);
 router.put("/simulations/:id", updateSimulation);
 router.delete("/simulations/:id", deleteSimulation);
-
 
 router.post("/import", upload.single("file"), importProductsController);
 

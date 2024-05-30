@@ -49,7 +49,7 @@ export const getComponents = async (req, res) => {
     const components = await Component.findAll({
       include: [
         { model: Product, as: "product", attributes: ["name"] },
-        { model: Material, as: "componentMaterial", attributes: ["name"] },
+        { model: Material, as: "componentMaterial" },
       ],
     });
     res.json(components);

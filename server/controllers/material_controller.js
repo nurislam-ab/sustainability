@@ -27,7 +27,6 @@ export const getMaterials = async (req, res) => {
       include: {
         model: MaterialCategory,
         as: "materialCategory",
-        attributes: ["name"],
       },
     });
     res.json(materials);
@@ -45,8 +44,7 @@ export const getMaterialById = async (req, res) => {
     const material = await Material.findByPk(id, {
       include: {
         model: MaterialCategory,
-        as: "materialCategory",
-        attributes: ["name"],
+        as: "materialCategory"
       },
     });
     if (material) {
