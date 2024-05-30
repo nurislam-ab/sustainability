@@ -35,23 +35,23 @@ export const getProductById = async (req, res) => {
   }
 };
 
-export const getProductComponents = async (req, res) => {
-  const { productId } = req.params;
+// export const getProductComponents = async (req, res) => {
+//   const { productId } = req.params;
 
-  try {
-    const components = await Component.findAll({
-      where: { product_id: productId },
-      include: [
-        { model: Material, as: "componentMaterial", attributes: ["name"] },
-        { model: Component, as: "children" },
-      ],
-    });
-    res.json(components);
-  } catch (err) {
-    console.error("Error fetching components:", err);
-    res.status(500).send("Server error");
-  }
-};
+//   try {
+//     const components = await Component.findAll({
+//       where: { product_id: productId },
+//       include: [
+//         { model: Material, as: "componentMaterial", attributes: ["name"] },
+//         { model: Component, as: "children", hierarchy: true },
+//       ],
+//     });
+//     res.json(components);
+//   } catch (err) {
+//     console.error("Error fetching components:", err);
+//     res.status(500).send("Server error");
+//   }
+// };
 
 export const createProduct = async (req, res) => {
   const {
@@ -180,5 +180,53 @@ export const getProducts = async (req, res) => {
   } catch (err) {
     console.error("Error fetching products:", err);
     res.status(500).send("Server error");
+  }
+};
+
+async function fetchHierarchy(componentIds) {
+  const components = await Component.findAll({
+    where: { id: componentIds },
+    include: [
+      {
+        model: Component,
+        as: "children",
+        // Recursively include children
+        include: [
+          {
+            model: Component,
+            as: "children",
+          },
+        ],
+      },
+    ],
+  });
+
+  return components;
+}
+
+export const getProductComponents = async (req, res) => {
+  const { productId } = req.params;
+
+  try {
+    // First, get top-level components
+    let topLevelComponents = await Component.findAll({
+      where: { product_id: productId, parent_id: null },
+      include: [
+        { model: Material, as: "componentMaterial", attributes: ["name"] },
+        { model: Component, as: "children", hierarchy: true },
+      ],
+    });
+
+    // If deeper hierarchy is needed, fetch recursively
+    let allComponents = await fetchHierarchy(
+      topLevelComponents.map((comp) => comp.id)
+    );
+
+    res.json(allComponents);
+  } catch (error) {
+    console.error("Error fetching product components:", error);
+    res.status(500).send({
+      message: "Failed to retrieve components for the product.",
+    });
   }
 };
