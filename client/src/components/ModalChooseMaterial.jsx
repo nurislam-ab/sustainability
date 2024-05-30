@@ -4,11 +4,27 @@ import { useEffect } from 'react';
 import axios from 'axios';
 
 
-const ModalChooseMaterial = ({ isOpen, onClose, materials, onSelectMaterial }) => {
+const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial }) => {
   const [selectedMaterial, setSelectedMaterial] = useState(null);
+  const [materials, setMaterial] = useState(null);
 
 const [loading, setLoading] = useState(false); 
+useEffect(() => {
+  
+  fetchMaterial();
 
+}, [materials]);
+
+const fetchMaterial = async () => {
+  try {
+    const response = await axios.get(
+      "http://localhost:3001/api/materials"
+    );
+    setMaterial(response.data);
+  } catch (error) {
+    message.error("Failed to fetch materials");
+  }
+};
 const handleConfirm = () => {
     onSelectMaterial(selectedMaterial);
     onClose();

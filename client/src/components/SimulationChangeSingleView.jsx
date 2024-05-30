@@ -21,8 +21,8 @@ const ComponentTree = ({ product }) => {
     const [materials, setMaterials] = useState([]);
 
     useEffect(() => {
-        fetchProductComponents(product.id, product.name);
-    }, [product.id, product.name]);
+        fetchProductComponents(product.id);
+    }, [product.id]);
 
     const fetchProductComponents = async (productId) => {
         try {
@@ -32,7 +32,6 @@ const ComponentTree = ({ product }) => {
                 key: component.id,
             }));
             setComponents(fetchedComponents);
-            setExpandedKeys(fetchedComponents.map(component => component.key));
             console.log("Components:", fetchedComponents);
         } catch (error) {
             message.error("Failed to fetch product components");
@@ -114,96 +113,93 @@ const ComponentTree = ({ product }) => {
 
                         <Row gutter={16}>
                             <Col span={12}>
-                                <Card   style={{ marginBottom: 20 }}>
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        justifyContent: "space-between",
-                                        alignItems: "center",
-                                        padding: "10px 0"
-                                    }}
-                                >
-                                    <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
-                                    <Button
+                                <Card style={{ marginBottom: 20 }}>
+                                    <div
                                         style={{
-                                            backgroundColor: "#fff",
-                                            color: "#002766",
-                                            borderColor: "#002766",
-                                            borderRadius: "4px",
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                            alignItems: "center",
+                                            padding: "10px 0"
                                         }}
                                     >
-                                        Change product
-                                    </Button>
-                                </div>
-                                <SimulationPcfOverviewCard
-                                    product={product}
-                                    selectedComponents={components}
-                                />
-                                <div className="tree-container">
-                                    <div className="tree-header">
-                                        <div className="header-cell">Part Name</div>
-                                        <div className="header-cell">Material</div>
-                                        <div className="header-cell">Mcf (kg CO₂e)</div>
-                                        <div className="header-cell">Action</div>
+                                        <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
+                                        <Button
+                                            style={{
+                                                backgroundColor: "#fff",
+                                                color: "#002766",
+                                                borderColor: "#002766",
+                                                borderRadius: "4px",
+                                            }}
+                                        >
+                                            Change product
+                                        </Button>
                                     </div>
-                                    <Tree
-                                        className="tree-table"
-                                        showLine
-                                        defaultExpandAll
-                                        switcherIcon={<span />}
-                                        treeData={treeDataLeft}
-                                        expandedKeys={expandedKeys}
-                                        onExpand={onExpand}
+                                    <SimulationPcfOverviewCard
+                                        product={product}
+                                        selectedComponents={components}
                                     />
-                                </div>
+                                    <div className="tree-container">
+                                        <div className="tree-header">
+                                            <div className="header-cell">Part Name</div>
+                                            <div className="header-cell">Material</div>
+                                            <div className="header-cell">Mcf (kg CO₂e)</div>
+                                            <div className="header-cell">Action</div>
+                                        </div>
+                                        <Tree
+                                            className="tree-table"
+                                            showLine
+                                            switcherIcon={<span />}
+                                            treeData={treeDataLeft}
+                                            expandedKeys={expandedKeys}
+                                            onExpand={onExpand}
+                                        />
+                                    </div>
                                 </Card>
                             </Col>
-                            
+
                             <Col span={12}>
-                                <Card   style={{ marginBottom: 20 }}>
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        justifyContent: "space-between",
-                                        alignItems: "center",
-                                        padding: "10px 0"
-                                    }}
-                                >
-                                    <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
-                                    <Button
+                                <Card style={{ marginBottom: 20 }}>
+                                    <div
                                         style={{
-                                            backgroundColor: "#4c6ef5",
-                                            color: "#fff",
-                                            borderColor: "#4c6ef5",
-                                            borderRadius: "4px",
-                
-                                            fontSize: "16px"
+                                            display: "flex",
+                                            justifyContent: "space-between",
+                                            alignItems: "center",
+                                            padding: "10px 0"
                                         }}
                                     >
-                                        Save Simulation
-                                    </Button>
-                                </div>
-                                <SimulationPcfOverviewCard
-                                    product={product}
-                                    selectedComponents={components}
-                                />
-                                <div className="tree-container">
-                                    <div className="tree-header">
-                                        <div className="header-cell">Part Name</div>
-                                        <div className="header-cell">Material</div>
-                                        <div className="header-cell">Mcf (kg CO₂e)</div>
-                                        <div className="header-cell">Change</div>
+                                        <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
+                                        <Button
+                                            style={{
+                                                backgroundColor: "#4c6ef5",
+                                                color: "#fff",
+                                                borderColor: "#4c6ef5",
+                                                borderRadius: "4px",
+                                                fontSize: "16px"
+                                            }}
+                                        >
+                                            Save Simulation
+                                        </Button>
                                     </div>
-                                    <Tree
-                                        className="tree-table"
-                                        showLine
-                                        defaultExpandAll
-                                        switcherIcon={<span />}
-                                        treeData={treeDataRight}
-                                        expandedKeys={expandedKeys}
-                                        onExpand={onExpand}
+                                    <SimulationPcfOverviewCard
+                                        product={product}
+                                        selectedComponents={components}
                                     />
-                                </div>
+                                    <div className="tree-container">
+                                        <div className="tree-header">
+                                            <div className="header-cell">Part Name</div>
+                                            <div className="header-cell">Material</div>
+                                            <div className="header-cell">Mcf (kg CO₂e)</div>
+                                            <div className="header-cell">Change</div>
+                                        </div>
+                                        <Tree
+                                            className="tree-table"
+                                            showLine
+                                            switcherIcon={<span />}
+                                            treeData={treeDataRight}
+                                            expandedKeys={expandedKeys}
+                                            onExpand={onExpand}
+                                        />
+                                    </div>
                                 </Card>
                             </Col>
                         </Row>
