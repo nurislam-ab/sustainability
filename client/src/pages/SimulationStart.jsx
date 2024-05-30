@@ -1,7 +1,7 @@
 import React, { Component, useState } from "react";
 import { Layout, Typography } from "antd";
 import SimulationChangeOverallView from "../components/SimulationChangeOverallView";
-import ComponentTree from "../components/SimulationChangeSingleView";
+import SimulationChangeSingleView from "../components/SimulationChangeSingleView";
 import SimulationModeSelection from "../components/SimulationModeSelection";
 import "../css/SimulationPage.css";
 
@@ -9,9 +9,9 @@ const { Title } = Typography;
 const { Header, Content } = Layout;
 
 const SimulationSelection = () => {
-  const [products] = useState(null);
-  const [components] = useState(null);
-  const [materials] = useState(null);
+  const [products] = useState([]);
+  const [components] = useState([]);
+  const [materials] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [simulationMode, setSimulationMode] = useState(null);
   const [showContent, setShowContent] = useState(false);
