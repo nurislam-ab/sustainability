@@ -1,18 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { Tree, Button, message, Row, Col, Layout, Radio } from 'antd';
-import { DownOutlined, UpOutlined } from '@ant-design/icons';
+import { Tree, Button, message, Row, Col, Layout } from 'antd';
+import { DownOutlined, UpOutlined, MinusOutlined } from '@ant-design/icons';
 import '../css/SimulationPage.css'; // Ensure this path matches your project structure
-import SimulationChart from './SimulationChart';
-import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
-import ModalChooseMaterial from './ModalChooseMaterial';
+import SimulationHeader from './SimulationHeader';
+import SimulationChart from './SimulationChart'; // Ensure this path matches your project structure
+
 const { Header, Content } = Layout;
+
 const ComponentTree = ({ product }) => {
     const [components, setComponents] = useState([]);
     const [expandedKeys, setExpandedKeys] = useState([]);
-    const [showGraph, setShowGraph] = useState(false);
-    const [isChooseModalOpen, setChooseModalOpen] = useState(false);
-    const [materials, setMaterials] = useState([]);
+    const [selectedView, setSelectedView] = useState("tableView");
 
     useEffect(() => {
         fetchProductComponents(product.id);
@@ -38,14 +37,14 @@ const ComponentTree = ({ product }) => {
     };
 
     const handleAdjustClick = () => {
-        setChooseModalOpen(true);
+        message.success('Adjustment successful');
     };
 
     const renderSwitcherIcon = (expanded) => {
         return expanded ? <UpOutlined /> : <DownOutlined />;
     };
 
-    const parseTreeData = (node) => {
+    const parseTreeData = (node, showAdjustButton = true) => {
         return {
             title: (
                 <div className="tree-node">
@@ -69,7 +68,7 @@ const ComponentTree = ({ product }) => {
                                 {renderSwitcherIcon(expandedKeys.includes(node.id))}
                             </span>
                         )}
-                        {node.is_lowest_hierarchy && (
+                        {node.is_lowest_hierarchy && showAdjustButton && (
                             <Button
                                 size="small"
                                 className="adjust-button"
@@ -81,102 +80,75 @@ const ComponentTree = ({ product }) => {
                                 Adjust
                             </Button>
                         )}
+                        {node.is_lowest_hierarchy && !showAdjustButton && (
+                            <MinusOutlined />
+                        )}
                     </div>
                 </div>
             ),
             key: node.id,
-            children: node.children ? node.children.map(parseTreeData) : []
+            children: node.children ? node.children.map(child => parseTreeData(child, showAdjustButton)) : []
         };
     };
 
-    const treeData = components.length > 0 ? components.map(parseTreeData) : [];
+    const treeDataLeft = components.length > 0 ? components.map(node => parseTreeData(node, true)) : [];
+    const treeDataRight = components.length > 0 ? components.map(node => parseTreeData(node, false)) : [];
 
     return (
         <Layout>
-
-            <Radio.Group
-                onChange={(e) => {
-                    const value = e.target.value;
-                    if (value === "adjustMaterial") {
-                        setShowGraph(false);
-                    } else if (value === "showGraph") {
-                        setShowGraph(true);
-                    }
-                }}
-                defaultValue="adjustMaterial"
-            >
-                <Radio.Button value="adjustMaterial">
-                    Adjust material
-                </Radio.Button>
-                <Radio.Button value="showGraph">
-                    Show graph
-                </Radio.Button>
-            </Radio.Group>
-            {showGraph ? (
-                <SimulationChart />
-            ) : (
-                <div>
-                    <Row gutter={16}>
-
-                        <Col span={12}>
-
-                            <SimulationPcfOverviewCard
-                                product={product}
-                                selectedComponents={components}
-
-                            />
-                            <div className="tree-container">
-                                <div className="tree-header">
-                                    <div className="header-cell">Part Name</div>
-                                    <div className="header-cell">Material</div>
-                                    <div className="header-cell">Mcf (kg CO₂e)</div>
-                                    <div className="header-cell">Action</div>
-                                </div>
-                                <Tree
-                                    className="tree-table"
-                                    showLine
-                                    defaultExpandAll
-                                    switcherIcon={<span />}
-                                    treeData={treeData}
-                                    expandedKeys={expandedKeys}
-                                    onExpand={onExpand}
-                                />
-                            </div>
-                        </Col>
-                        <Col span={12}>
-
-                            <SimulationPcfOverviewCard
-                                product={product}
-                                selectedComponents={components}
-                            />
-
-                            <div className="tree-container">
-                                <div className="tree-header">
-                                    <div className="header-cell">Part Name</div>
-                                    <div className="header-cell">Material</div>
-                                    <div className="header-cell">Mcf (kg CO₂e)</div>
-                                    <div className="header-cell">Change</div>
-                                </div>
-                                <Tree
-                                    className="tree-table"
-                                    showLine
-                                    defaultExpandAll
-                                    switcherIcon={<span />}
-                                    treeData={treeData}
-                                    expandedKeys={expandedKeys}
-                                    onExpand={onExpand}
-                                />
-                            </div>
-                        </Col>
-                    </Row>
-                </div>
-            )}
-            <ModalChooseMaterial
-                isOpen={isChooseModalOpen}
-                onClose={() => setChooseModalOpen(false)}
-                materials={materials}
-                onSelectMaterial={(material) => console.log('Selected Material:', material)}
+            <SimulationHeader
+                selectedView={selectedView}
+                setSelectedView={setSelectedView}
             />
+
+            <Content>
+                {selectedView === "tableView" ? (
+                    <div>
+                        <Row gutter={16}>
+                            <Col span={12}>
+                                <div className="tree-container">
+                                    <div className="tree-header">
+                                        <div className="header-cell">Part Name</div>
+                                        <div className="header-cell">Material</div>
+                                        <div className="header-cell">Mcf (kg CO₂e)</div>
+                                        <div className="header-cell">Action</div>
+                                    </div>
+                                    <Tree
+                                        className="tree-table"
+                                        showLine
+                                        defaultExpandAll
+                                        switcherIcon={<span />}
+                                        treeData={treeDataLeft}
+                                        expandedKeys={expandedKeys}
+                                        onExpand={onExpand}
+                                    />
+                                </div>
+                            </Col>
+                            <Col span={12}>
+                                <div className="tree-container">
+                                    <div className="tree-header">
+                                        <div className="header-cell">Part Name</div>
+                                        <div className="header-cell">Material</div>
+                                        <div className="header-cell">Mcf (kg CO₂e)</div>
+                                        <div className="header-cell">Change</div>
+                                    </div>
+                                    <Tree
+                                        className="tree-table"
+                                        showLine
+                                        defaultExpandAll
+                                        switcherIcon={<span />}
+                                        treeData={treeDataRight}
+                                        expandedKeys={expandedKeys}
+                                        onExpand={onExpand}
+                                    />
+                                </div>
+                            </Col>
+                        </Row>
+                    </div>
+                ) : (
+                    <SimulationChart />
+                )}
+            </Content>
         </Layout>
     );
 };

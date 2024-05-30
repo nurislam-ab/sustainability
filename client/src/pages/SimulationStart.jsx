@@ -4,26 +4,28 @@ import SimulationChangeOverallView from "../components/SimulationChangeOverallVi
 import SimulationChangeSingleView from "../components/SimulationChangeSingleView";
 import SimulationModeSelection from "../components/SimulationModeSelection";
 import "../css/SimulationPage.css";
+import SimulationHeader from "../components/SimulationHeader";
 
 const { Title } = Typography;
 const { Header, Content } = Layout;
 
 const SimulationSelection = () => {
   const [products] = useState([]);
-  const [components] = useState([]);
-  const [materials] = useState([]);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [simulationMode, setSimulationMode] = useState(null);
   const [showContent, setShowContent] = useState(false);
 
   return (
     <Layout>
-      <Header>
-        <Title style={{ color: "white", fontSize: "20px" }} level={2}>
-          New simulation
-        </Title>
-      </Header>
+      
+        {!showContent && (
+          <Header>
+          <Title level={1}>New Simulation</Title>
+          </Header>
+        )}
+      
       <Content style={{ padding: "20px" }}>
+
         <SimulationModeSelection
           products={products}
           selectedProduct={selectedProduct}
@@ -37,14 +39,11 @@ const SimulationSelection = () => {
           (simulationMode === "overall" ? (
             <SimulationChangeOverallView
               product={selectedProduct}
-              selectedComponents={components}
-              selectedMaterials={materials}
+
             />
           ) : (
             <SimulationChangeSingleView
               product={selectedProduct}
-              selectedComponents={components}
-              selectedMaterials={materials}
             />
           ))}
       </Content>
