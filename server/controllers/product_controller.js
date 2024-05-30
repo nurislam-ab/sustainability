@@ -1,7 +1,3 @@
-// import Product from "../models/Product.js";
-// import ProductCategory from "../models/ProductCategory.js";
-// import Material from "../models/Material.js";
-// import Component from "../models/Component.js";
 import {
   Product,
   ProductCategory,
@@ -20,7 +16,10 @@ export const getProductById = async (req, res) => {
         {
           model: Component,
           as: "components",
-          include: [{ model: Component, as: "children" }],
+          include: [
+            { model: Component, as: "children" },
+            { model: Material, as: "componentMaterial" },
+          ],
         },
       ],
     });
@@ -195,9 +194,12 @@ async function fetchHierarchy(componentIds) {
           {
             model: Component,
             as: "children",
+            include: [{ model: Material, as: "componentMaterial" }],
           },
+          { model: Material, as: "componentMaterial" },
         ],
       },
+      { model: Material, as: "componentMaterial" },
     ],
   });
 
@@ -270,14 +272,12 @@ export const getComponentsGroupedByMaterial = async (req, res) => {
   try {
     const productComponents = await Component.findAll({
       where: { product_id: productId },
-      include: [
-        { model: Material, as: "componentMaterial", attributes: ["name"] },
-      ],
+      include: [{ model: Material, as: "componentMaterial" }],
     });
 
     const groupedByMaterial = productComponents.reduce((acc, component) => {
       // Using the material name or ID as the key
-      const key = component.Material.id; // or component.Material.name if you prefer
+      const key = component.componentMaterial.id; // or component.Material.name if you prefer
       if (!acc[key]) {
         acc[key] = {
           material: component.Material,
