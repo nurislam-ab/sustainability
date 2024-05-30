@@ -29,4 +29,6 @@ const sequelize = new Sequelize(
   }
 );
 
+// const Hierarchy = initHierarchy(sequelize);
+
 export default sequelize;
