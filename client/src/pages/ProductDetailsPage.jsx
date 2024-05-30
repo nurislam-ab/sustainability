@@ -45,7 +45,7 @@ const ProductDetailsPage = () => {
               <Input value={product.name} disabled />
             </Form.Item>
             <Form.Item label="Product Category">
-              <Input value={product.productCategory.name} disabled />
+              <Input value={product.productCategory?.name ?? "No category"} disabled />
             </Form.Item>
             <Form.Item label="Weight">
               <InputNumber value={product.weight} disabled />

@@ -3,20 +3,7 @@ import React, { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Breadcrumb, Divider, Dropdown, Layout, Menu, Typography } from "antd";
 
-import {
-  AppstoreOutlined,
-  BarsOutlined,
-  DatabaseOutlined,
-  DownOutlined,
-  FileTextOutlined,
-  HomeOutlined,
-  ImportOutlined,
-  ProductOutlined,
-  ProfileOutlined,
-  QuestionCircleOutlined,
-  SettingOutlined,
-  ShoppingCartOutlined,
-} from "@ant-design/icons";
+import { AppstoreOutlined, BarsOutlined, DatabaseOutlined, DownOutlined, FileTextOutlined, HomeOutlined, ImportOutlined, PlayCircleOutlined, PlusOutlined, ProductOutlined, ProfileOutlined, QuestionCircleOutlined, SettingOutlined, ShoppingCartOutlined } from "@ant-design/icons";
 
 import { AdminContext } from "../AdminContext";
 import TelusioLogo from "../actions/Telusio.svg";
@@ -28,8 +15,9 @@ const { SubMenu } = Menu;
 
 const breadcrumbNameMap = {
   "/products": "Products",
+  "/products/new": "Add Product",
   "/categories": "Product Categories",
-  "/products/simulation": "Simulation",
+  "/simulation": "Simulation",
   "/materials": "Materials",
   "/material-categories": "Material Categories",
   "/import": "Import",
@@ -62,7 +50,7 @@ const LogoText = () => {
   return (
     <Link to="/products">
       <div className="logo">
-        {/* <img src={TelusioLogo} alt="Telusio Logo" /> */}
+        <img src={TelusioLogo} alt="Telusio Logo" />
       </div>
     </Link>
   );
@@ -70,7 +58,7 @@ const LogoText = () => {
 
 function CustomLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [isAdmin] = useContext(AdminContext);
+  const [ isAdmin ] = useContext(AdminContext);
   const location = useLocation();
   const pathSnippets = location.pathname.split("/").filter((i) => i);
 
@@ -90,7 +78,9 @@ function CustomLayout({ children }) {
         collapsed={collapsed}
         onCollapse={(value) => setCollapsed(value)}
         theme="light"
-        style={{ backgroundColor: "#F5F5F5" }}
+        style={{ backgroundColor: "#F5F5F5", height: '100vh', 
+        position: 'sticky', top: 0}}
+        
       >
         <LogoText />
         <Menu
@@ -100,6 +90,10 @@ function CustomLayout({ children }) {
           defaultSelectedKeys={["1"]}
           style={{ backgroundColor: "#F5F5F5" }}
         >
+          <Menu.Item key="0" icon={<PlayCircleOutlined />}>
+          <Link to="/simulation">Simulation</Link>
+          </Menu.Item>
+
           <SubMenu key="sub10" icon={<HomeOutlined />} title="Products">
             <Menu.Item key="11" icon={<ProfileOutlined />}>
               <Link to="/products">Products Overview</Link>
@@ -107,8 +101,8 @@ function CustomLayout({ children }) {
             <Menu.Item key="12" icon={<ProductOutlined />}>
               <Link to="/categories">Product Categories</Link>
             </Menu.Item>
-            <Menu.Item key="13" icon={<ShoppingCartOutlined />}>
-              <Link to="/products/simulation">Simulation</Link>
+            <Menu.Item key="13" icon={<PlusOutlined />}>
+              <Link to="/products/new">Add Product</Link>
             </Menu.Item>
           </SubMenu>
 
