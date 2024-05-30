@@ -70,11 +70,14 @@ const SimulationOverviewPage = () => {
     }
 
     result.sort((a, b) => {
+      const nameA = a.product.name || ""; // Ensure name is defined
+      const nameB = b.product.name || ""; // Ensure name is defined
+
       switch (sortOrder) {
         case "name_asc":
-          return a.product.name.localeCompare(b.product.name);
+          return nameA.localeCompare(nameB);
         case "name_desc":
-          return b.product.name.localeCompare(a.product.name);
+          return nameB.localeCompare(nameA);
         case "date_created_asc":
           return new Date(a.createdAt) - new Date(b.createdAt);
         case "date_created_desc":
