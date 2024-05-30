@@ -92,6 +92,14 @@ router.delete("/components/:id", deleteComponent);
 router.get("/components/children/:parentId", getChildren);
 router.post("/products/:productId/components", handleSaveComponents);
 
+// Simulation routes
+router.get("/simulations", getSimulations);
+router.get("/simulations/:id", getSimulationById);
+router.post("/simulations", createSimulation);
+router.put("/simulations/:id", updateSimulation);
+router.delete("/simulations/:id", deleteSimulation);
+
+
 router.post("/import", upload.single("file"), importProductsController);
 
 export default router;

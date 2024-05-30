@@ -1,0 +1,187 @@
+// src/pages/SimulationOverviewPage.jsx
+import React, { useState, useEffect } from "react";
+import { Card, Input, Select, Tag, Row, Col, Button, DatePicker } from "antd";
+import { useNavigate } from "react-router-dom";
+import axios from "axios";
+import moment from "moment";
+
+const { Search } = Input;
+const { Option } = Select;
+const { RangePicker } = DatePicker;
+
+const SimulationOverviewPage = () => {
+  const [simulations, setSimulations] = useState([]);
+  const [filteredSimulations, setFilteredSimulations] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [sortOrder, setSortOrder] = useState("name_asc");
+  const [dateRange, setDateRange] = useState([]);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    fetchSimulations();
+    fetchCategories();
+  }, []);
+
+  useEffect(() => {
+    filterAndSortSimulations();
+  }, [searchTerm, selectedCategory, sortOrder, dateRange, simulations]);
+
+  const fetchSimulations = async () => {
+    try {
+      const response = await axios.get("http://localhost:3001/api/simulations");
+      setSimulations(response.data);
+      setFilteredSimulations(response.data);
+    } catch (error) {
+      console.error("Failed to fetch simulations", error);
+    }
+  };
+
+  const fetchCategories = async () => {
+    try {
+      const response = await axios.get("http://localhost:3001/api/product-categories");
+      setCategories(response.data);
+    } catch (error) {
+      console.error("Failed to fetch categories", error);
+    }
+  };
+
+  const filterAndSortSimulations = () => {
+    let result = [...simulations];
+
+    if (searchTerm) {
+      result = result.filter((simulation) =>
+        simulation.product.name.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    if (selectedCategory) {
+      result = result.filter(
+        (simulation) => simulation.product.category_id === selectedCategory
+      );
+    }
+
+    if (dateRange.length === 2) {
+      const [start, end] = dateRange;
+      result = result.filter((simulation) =>
+        moment(simulation.createdAt).isBetween(start, end, "day", "[]")
+      );
+    }
+
+    result.sort((a, b) => {
+      switch (sortOrder) {
+        case "name_asc":
+          return a.product.name.localeCompare(b.product.name);
+        case "name_desc":
+          return b.product.name.localeCompare(a.product.name);
+        case "date_created_asc":
+          return new Date(a.createdAt) - new Date(b.createdAt);
+        case "date_created_desc":
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        case "date_modified_asc":
+          return new Date(a.updatedAt) - new Date(b.updatedAt);
+        case "date_modified_desc":
+          return new Date(b.updatedAt) - new Date(a.updatedAt);
+        default:
+          return 0;
+      }
+    });
+
+    setFilteredSimulations(result);
+  };
+
+  const handleSearch = (value) => {
+    setSearchTerm(value);
+  };
+
+  const handleCategoryChange = (value) => {
+    setSelectedCategory(value);
+  };
+
+  const handleSortOrderChange = (value) => {
+    setSortOrder(value);
+  };
+
+  const handleDateRangeChange = (dates) => {
+    setDateRange(dates);
+  };
+
+  return (
+    <div>
+      <Row justify="space-between" align="middle" className="header-row">
+        <h1>Eco Product Simulation</h1>
+        <Button type="primary" onClick={() => navigate("/simulations/create")}>
+          Add Simulation
+        </Button>
+      </Row>
+      <Row gutter={16} style={{ marginBottom: 16 }}>
+        <Col span={6}>
+          <Search
+            placeholder="Search simulations"
+            onSearch={handleSearch}
+            enterButton
+          />
+        </Col>
+        <Col span={6}>
+          <Select
+            placeholder="Filter by category"
+            onChange={handleCategoryChange}
+            style={{ width: "100%" }}
+          >
+            <Option value={null}>All Categories</Option>
+            {categories.map((category) => (
+              <Option key={category.id} value={category.id}>
+                {category.name}
+              </Option>
+            ))}
+          </Select>
+        </Col>
+        <Col span={6}>
+          <Select
+            placeholder="Sort by"
+            onChange={handleSortOrderChange}
+            style={{ width: "100%" }}
+            defaultValue="name_asc"
+          >
+            <Option value="name_asc">Name Ascending</Option>
+            <Option value="name_desc">Name Descending</Option>
+            <Option value="date_created_asc">Date Created Ascending</Option>
+            <Option value="date_created_desc">Date Created Descending</Option>
+            <Option value="date_modified_asc">Date Modified Ascending</Option>
+            <Option value="date_modified_desc">Date Modified Descending</Option>
+          </Select>
+        </Col>
+        <Col span={6}>
+          <RangePicker
+            onChange={handleDateRangeChange}
+            style={{ width: "100%" }}
+          />
+        </Col>
+      </Row>
+      <Row gutter={16}>
+        {filteredSimulations.map((simulation) => (
+          <Col span={8} key={simulation.id}>
+            <Card
+              hoverable
+              cover={<img alt={simulation.product.name} src={simulation.product.image} />}
+              onClick={() => navigate(`/simulations/${simulation.id}`)}
+            >
+              <Card.Meta
+                title={simulation.product.name}
+                description={
+                  <>
+                    <Tag>{simulation.product.productCategory?.name ?? "No category"}</Tag>
+                    <Button onClick={() => navigate(`/simulations/${simulation.id}/edit`)}>Edit Simulation</Button>
+                  </>
+                }
+              />
+            </Card>
+          </Col>
+        ))}
+      </Row>
+    </div>
+  );
+};
+
+export default SimulationOverviewPage;

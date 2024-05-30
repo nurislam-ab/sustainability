@@ -41,4 +41,4 @@ Component.belongsTo(Component, { foreignKey: "parent_id", as: "parent" });
 Component.hasMany(Component, { foreignKey: "parent_id", as: "children" });
 
 
-export { ProductCategory, MaterialCategory, Material, Product, Component };
+export { ProductCategory, MaterialCategory, Material, Product, Component, Simulation };
