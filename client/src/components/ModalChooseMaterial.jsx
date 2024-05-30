@@ -46,9 +46,3 @@ const handleConfirm = () => {
 export default ModalChooseMaterial;
 
 
-<ModalChooseMaterial 
-        isOpen={isChooseModalOpen} 
-        onClose={() => setChooseModalOpen(false)} 
-        materials={materials} 
-        onSelectMaterial={(material) => console.log('Selected Material:', material)}
-      />

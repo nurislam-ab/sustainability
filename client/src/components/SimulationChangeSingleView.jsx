@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Tree, Button, message, Row, Col, Layout, Radio } from 'antd';
-import { DownOutlined, RightOutlined } from '@ant-design/icons';
+import { DownOutlined, UpOutlined } from '@ant-design/icons';
 import '../css/SimulationPage.css'; // Ensure this path matches your project structure
 import SimulationChart from './SimulationChart';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
+import ModalChooseMaterial from './ModalChooseMaterial';
 const { Header, Content } = Layout;
 const ComponentTree = ({ product }) => {
     const [components, setComponents] = useState([]);
     const [expandedKeys, setExpandedKeys] = useState([]);
     const [showGraph, setShowGraph] = useState(false);
+    const [isChooseModalOpen, setChooseModalOpen] = useState(false);
+    const [materials, setMaterials] = useState([]);
 
     useEffect(() => {
         fetchProductComponents(product.id);
@@ -34,8 +37,12 @@ const ComponentTree = ({ product }) => {
         setExpandedKeys(keys);
     };
 
+    const handleAdjustClick = () => {
+        setChooseModalOpen(true);
+    };
+
     const renderSwitcherIcon = (expanded) => {
-        return expanded ? <DownOutlined /> : <RightOutlined />;
+        return expanded ? <UpOutlined /> : <DownOutlined />;
     };
 
     const parseTreeData = (node) => {
@@ -63,7 +70,16 @@ const ComponentTree = ({ product }) => {
                             </span>
                         )}
                         {node.is_lowest_hierarchy && (
-                            <Button size="small" className="adjust-button">Adjust</Button>
+                            <Button
+                                size="small"
+                                className="adjust-button"
+                                onClick={(e) => {
+                                    e.stopPropagation(); // Prevent the tree node from collapsing/expanding
+                                    handleAdjustClick();
+                                }}
+                            >
+                                Adjust
+                            </Button>
                         )}
                     </div>
                 </div>
@@ -155,6 +171,12 @@ const ComponentTree = ({ product }) => {
                     </Row>
                 </div>
             )}
+            <ModalChooseMaterial
+                isOpen={isChooseModalOpen}
+                onClose={() => setChooseModalOpen(false)}
+                materials={materials}
+                onSelectMaterial={(material) => console.log('Selected Material:', material)}
+            />
         </Layout>
     );
 };
