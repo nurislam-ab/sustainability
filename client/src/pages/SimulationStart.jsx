@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { Component, useState } from "react";
 import { Layout, Typography } from "antd";
 import SimulationChangeOverallView from "../components/SimulationChangeOverallView";
-import SimulationChangeSingleView from "../components/SimulationChangeSingleView";
+import ComponentTree from "../components/SimulationChangeSingleView";
 import SimulationModeSelection from "../components/SimulationModeSelection";
 import "../css/SimulationPage.css";
 
@@ -36,7 +36,7 @@ const SimulationSelection = () => {
     const [selectedProduct, setSelectedProduct] = useState(null);
     const [simulationMode, setSimulationMode] = useState(null);
     const [showContent, setShowContent] = useState(false);
-
+    console.log(selectedProduct)
     return (
         <Layout>
             <Header>
@@ -56,14 +56,12 @@ const SimulationSelection = () => {
                     simulationMode === 'overall' ? (
                         <SimulationChangeOverallView
                             product={selectedProduct}
-                            selectedComponents={components}
-                            selectedMaterials={materials}
                         />
                     ) : (
-                        <SimulationChangeSingleView
+                        <ComponentTree
                             product={selectedProduct}
-                            selectedComponents={components}
-                            selectedMaterials={materials}
+                
+                            
                         />
                     )
                 )}
