@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Table, Typography, Select, Button, Card, Row, Col, message, Layout, Radio } from "antd";
+import axios from "axios";
 import SimulationPcfOverviewCard from "../components/SimulationPcfOverviewCard";
 import SimulationChart from "./SimulationChart";
 
@@ -7,19 +8,40 @@ const { Option } = Select;
 const { Title, Text } = Typography;
 const { Header, Content } = Layout;
 
+const sampleMaterials = [
+    { id: 1, name: "-ST52-3", mcf: 34.44 },
+    { id: 2, name: "Rubber A", mcf: 22.12 },
+    { id: 3, name: "Recycled Rubber", mcf: 18.75 },
+    { id: 4, name: "Another Rubber", mcf: 29.64 },
+];
+
 const SimulationChangeSingleView = ({
     product,
     selectedComponents,
     selectedMaterials,
 }) => {
-    const [components, setComponents] = useState(selectedComponents);
+    const [components, setComponents] = useState([]);
     const [materials] = useState(selectedMaterials);
-
     const [showGraph, setShowGraph] = useState(false);
 
     useEffect(() => {
-        calculateMCF(selectedComponents);
-    }, []);
+        fetchProductComponents(product.id);
+    }, [product.id]);
+
+    const fetchProductComponents = async () => {
+        try {
+            const response = await axios.get(`http://localhost:3001/api/products/${product.id}/components`);
+            const fetchedComponents = response.data.map((component) => ({
+                ...component,
+                material: component.componentMaterial ? component.componentMaterial.name : null,
+                mcf: component.componentMaterial ? component.componentMaterial.mcf : null,
+            }));
+            setComponents(fetchedComponents);
+            calculateMCF(fetchedComponents);
+        } catch (error) {
+            message.error("Failed to fetch product components");
+        }
+    };
 
     const handleMaterialChange = (value, record) => {
         const selectedMaterial = materials.find(
@@ -80,7 +102,7 @@ const SimulationChangeSingleView = ({
                     value={text}
                     style={{ width: 120 }}
                     onChange={(value) => handleMaterialChange(value, record)}
-                    disabled={record.is_lowest_hierarchy !== "1"}
+                    disabled={record.is_lowest_hierarchy !== true}
                 >
                     {materials.map((material) => (
                         <Option key={material.id} value={material.name}>
@@ -94,13 +116,13 @@ const SimulationChangeSingleView = ({
             title: "McF (kg CO₂e)",
             dataIndex: "mcf",
             key: "mcf",
-            render: (text, record) => <span>{text} kg CO₂e</span>,
+            render: (text) => <span>{text} kg CO₂e</span>,
         },
         {
             title: "Action",
             key: "action",
             render: (text, record) =>
-                record.is_lowest_hierarchy === "1" ? (
+                record.is_lowest_hierarchy === true ? (
                     <Button onClick={() => console.log("Adjust clicked")}>Adjust</Button>
                 ) : null,
         },
@@ -173,6 +195,7 @@ const SimulationChangeSingleView = ({
                                     pagination={false}
                                     expandable={{
                                         expandRowByClick: true,
+                                        rowExpandable: (record) => record.children.length > 0,
                                     }}
                                 />
                             </Card>
@@ -197,6 +220,7 @@ const SimulationChangeSingleView = ({
                                     pagination={false}
                                     expandable={{
                                         expandRowByClick: true,
+                                        rowExpandable: (record) => record.children.length > 0,
                                     }}
                                 />
                                 <Button
@@ -219,7 +243,6 @@ const SimulationChangeSingleView = ({
             </Content>
         </Layout>
     );
-
 };
 
 export default SimulationChangeSingleView;

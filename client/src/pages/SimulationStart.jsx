@@ -30,7 +30,7 @@ const sampleMaterials = [
 ];
 
 const SimulationSelection = () => {
-    const [products] = useState(sampleProducts);
+    const [products] = useState();
     const [components] = useState(sampleComponents);
     const [materials] = useState(sampleMaterials);
     const [selectedProduct, setSelectedProduct] = useState(null);

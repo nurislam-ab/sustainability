@@ -1,11 +1,12 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import axios from 'axios';
 import { Select, Button, Typography, Radio, Card, Row, Col } from "antd";
 import "../css/SimulationPage.css";
+
 const { Option } = Select;
 const { Title, Paragraph } = Typography;
 
 const SimulationModeSelection = ({
-    products,
     selectedProduct,
     setSelectedProduct,
     simulationMode,
@@ -13,6 +14,23 @@ const SimulationModeSelection = ({
     showContent,
     setShowContent,
 }) => {
+    const [products, setProducts] = useState([]);
+    const [filteredProducts, setFilteredProducts] = useState([]);
+
+    useEffect(() => {
+        fetchProducts();
+    }, []);
+
+    const fetchProducts = async () => {
+        try {
+            const response = await axios.get("http://localhost:3001/api/products");
+            setProducts(response.data);
+            setFilteredProducts(response.data);
+        } catch (error) {
+            console.error("Failed to fetch products", error);
+        }
+    };
+
     return (
         <div className="simulation-container">
             {!showContent ? (
@@ -28,7 +46,7 @@ const SimulationModeSelection = ({
                                 style={{ width: '100%', marginBottom: 20 }}
                                 onChange={(value) => setSelectedProduct(products.find((p) => p.id === value))}
                             >
-                                {products.map((product) => (
+                                {filteredProducts.map((product) => (
                                     <Option key={product.id} value={product.id}>
                                         {product.name}
                                     </Option>
