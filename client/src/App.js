@@ -26,6 +26,7 @@ import Simulation3 from "./pages/SimulationWaterfall";
 import Simulation4 from "./pages/SimulationStart";
 
 import "./css/index.css";
+import SimulationOverviewPage from "./pages/SimulationOverviewPage";
 
 
 const { Content } = Layout;
@@ -60,6 +61,7 @@ function App() {
                 <Route path="/simulation2" element={<Simulation2 />} />
                 <Route path="/simulation3" element={<Simulation3 />} />
                 <Route path="/simulation4" element={<Simulation4 />} />
+                <Route path="/simulations" element={<SimulationOverviewPage />} />
               </Routes>
             </div>
           </Content>
