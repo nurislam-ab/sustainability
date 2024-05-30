@@ -8,8 +8,6 @@ import App from "./App";
 import store from "./store";
 import reportWebVitals from "./reportWebVitals";
 
-import "./css/index.css";
-
 const container = document.getElementById('root');
 const root = createRoot(container);
 

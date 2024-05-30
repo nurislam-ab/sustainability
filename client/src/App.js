@@ -25,6 +25,9 @@ import Simulation2 from "./pages/SimulationStackedBar";
 import Simulation3 from "./pages/SimulationWaterfall";
 import Simulation4 from "./pages/SimulationStart";
 
+import "./css/index.css";
+
+
 const { Content } = Layout;
 
 function App() {
@@ -35,7 +38,6 @@ function App() {
           <Content style={{ margin: "24px 16px 0", overflow: "initial" }}>
             <div className="site-layout-content">
               <Routes>
-                {/* <Route exact path="/" element={<App />} /> */}
                 <Route path="/categories" element={<CategoryPage />} />
                 <Route
                   path="/material-categories"
@@ -45,6 +47,7 @@ function App() {
                 <Route path="/products" element={<ProductListPage />} />
                 <Route path="/products/testm" element={<ProductImportPage />} />
                 <Route path="/products/:id" element={<ProductDetailsPage />} />
+                <Route path="/products/new" element={<ProductAddPage />} />
                 <Route
                   path="/products/import"
                   element={<ProductImportPage />}
