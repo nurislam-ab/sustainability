@@ -24,9 +24,9 @@ import Simulation1 from "./pages/SimulationPage";
 import Simulation2 from "./pages/SimulationStackedBar";
 import Simulation3 from "./pages/SimulationWaterfall";
 import Simulation4 from "./pages/SimulationStart";
+import SimulationOverviewPage from "./pages/SimulationOverviewPage";
 
 import "./css/index.css";
-import SimulationOverviewPage from "./pages/SimulationOverviewPage";
 
 
 const { Content } = Layout;

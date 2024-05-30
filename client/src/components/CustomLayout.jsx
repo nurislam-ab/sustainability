@@ -91,7 +91,7 @@ function CustomLayout({ children }) {
           style={{ backgroundColor: "#F5F5F5" }}
         >
           <Menu.Item key="0" icon={<PlayCircleOutlined />}>
-          <Link to="/simulation">Simulation</Link>
+          <Link to="/simulations">Simulation</Link>
           </Menu.Item>
 
           <SubMenu key="sub10" icon={<HomeOutlined />} title="Products">
