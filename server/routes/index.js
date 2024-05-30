@@ -46,6 +46,14 @@ import {
   handleSaveComponents,
 } from "../controllers/component_controller.js";
 
+import {
+  getSimulations,
+  getSimulationById,
+  createSimulation,
+  updateSimulation,
+  deleteSimulation,
+} from "../controllers/simulation_controller.js";
+
 import uploadImage from "../config/upload.js";
 import { importProductsController } from "../controllers/import_controller.js";
 import { importProduct } from "../controllers/import_product_controller.js";
