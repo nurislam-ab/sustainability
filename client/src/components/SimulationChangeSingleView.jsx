@@ -19,6 +19,8 @@ const ComponentTree = ({ product }) => {
     const [selectedView, setSelectedView] = useState("tableView");
     const [isChooseModalOpen, setChooseModalOpen] = useState(false);
     const [materials, setMaterials] = useState([]);
+    const [selectedNode, setSelectedNode] = useState(null);
+    const [adjustedComponents, setAdjustedComponents] = useState({});
 
     useEffect(() => {
         fetchProductComponents(product.id);
@@ -32,7 +34,6 @@ const ComponentTree = ({ product }) => {
                 key: component.id,
             }));
             setComponents(fetchedComponents);
-            console.log("Components:", fetchedComponents);
         } catch (error) {
             message.error("Failed to fetch product components");
         }
@@ -42,8 +43,23 @@ const ComponentTree = ({ product }) => {
         setExpandedKeys(keys);
     };
 
-    const handleAdjustClick = () => {
+    const handleAdjustClick = (node) => {
+        setSelectedNode(node);
         setChooseModalOpen(true);
+    };
+
+    const handleMaterialSelect = (material) => {
+        if (selectedNode) {
+            setAdjustedComponents(prevState => ({
+                ...prevState,
+                [selectedNode.id]: {
+                    ...selectedNode,
+                    material_id: material.name,
+                    total_quantity_mcf: material.mcf,
+                },
+            }));
+            setChooseModalOpen(false);
+        }
     };
 
     const renderSwitcherIcon = (expanded) => {
@@ -51,12 +67,17 @@ const ComponentTree = ({ product }) => {
     };
 
     const parseTreeData = (node, showAdjustButton = true) => {
+        const adjustedNode = adjustedComponents[node.id] || node;
+        const originalNode = node;
+        const isIncreased = adjustedNode.total_quantity_mcf > originalNode.total_quantity_mcf;
+        const mcfClassName = isIncreased ? 'mcf-increased' : adjustedNode.total_quantity_mcf < originalNode.total_quantity_mcf ? 'mcf-decreased' : '';
+
         return {
             title: (
                 <div className="tree-node">
-                    <div className="tree-node-title">{node.name}</div>
-                    <div className="tree-node-material">{node.material_id}</div>
-                    <div className="tree-node-mcf">{node.total_quantity_mcf}</div>
+                    <div className="tree-node-title">{adjustedNode.name || <MinusOutlined />}</div>
+                    <div className="tree-node-material">{adjustedNode.material_id || <MinusOutlined />}</div>
+                    <div className={`tree-node-mcf ${mcfClassName}`}>{adjustedNode.total_quantity_mcf || <MinusOutlined />}</div>
                     <div className="tree-node-action">
                         {node.children && node.children.length > 0 && (
                             <span
@@ -80,7 +101,7 @@ const ComponentTree = ({ product }) => {
                                 className="adjust-button"
                                 onClick={(e) => {
                                     e.stopPropagation(); // Prevent the tree node from collapsing/expanding
-                                    handleAdjustClick();
+                                    handleAdjustClick(node);
                                 }}
                             >
                                 Adjust
@@ -123,13 +144,16 @@ const ComponentTree = ({ product }) => {
                                         }}
                                     >
                                         <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
-                                        <Button
+                                        <Button 
+                                        onClick={() => window.location.reload()}
+                                        type="primary"
                                             style={{
                                                 backgroundColor: "#fff",
                                                 color: "#002766",
                                                 borderColor: "#002766",
                                                 borderRadius: "4px",
                                             }}
+                                            
                                         >
                                             Change product
                                         </Button>
@@ -212,7 +236,7 @@ const ComponentTree = ({ product }) => {
                 isOpen={isChooseModalOpen}
                 onClose={() => setChooseModalOpen(false)}
                 materials={materials}
-                onSelectMaterial={(material) => console.log('Selected Material:', material)}
+                onSelectMaterial={handleMaterialSelect}
             />
         </Layout>
     );

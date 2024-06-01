@@ -100,34 +100,32 @@
     width: 100%;
 }
 
-.tree-node-title {
+.tree-node-title,
+.tree-node-material,
+.tree-node-mcf,
+.tree-node-action {
     flex: 1;
-    text-align: left;
+    text-align: center; /* Center align the content for better presentation */
+    box-sizing: content-box; /* Include padding and border in the element's total width and height */
+    padding-left: 10%; /* Add padding for spacing */
+    padding-right: 10%;     
+}
+
+/* Add specific styling if needed for better appearance */
+.tree-node-title {
+    text-align: left; /* Align text to left */
     padding-left: 10px;
 }
 
-.tree-node-material,
-.tree-node-mcf {
-    flex: 1;
-    text-align: center;
-}
-
-.tree-node-action {
-    flex: 1;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-}
-
 .adjust-button {
-    background-color: #0052cc;
+    background-color: #002766;;
     color: white;
     border: none;
     margin-left: 8px;
 }
 
 .adjust-button:hover {
-    background-color: #0041b3;
+    background-color: #002766;;
 }
 
 .ant-tree-node-content-wrapper {
@@ -142,7 +140,7 @@
 }
 
 .custom-tree-switcher {
-    padding: 4px 8px; /* Increase clickable surface */
+    padding: 8px 8px; /* Increase clickable surface */
     cursor: pointer;
 }
 
@@ -151,24 +149,10 @@
     width: 100%;
 }
 
-.tree-node-title {
-    flex-basis: 25%;
-    padding-right: 3em; /* Ensure spacing between columns */
+.mcf-increased {
+    color: red;
 }
 
-.tree-node-material {
-    flex-basis: 25%;
-    padding-right: 3em; /* Ensure spacing between columns */
-}
-
-.tree-node-mcf {
-    flex-basis: 25%;
-    padding-right: 3em; /* Ensure spacing between columns */
-}
-
-.tree-node-action {
-    flex-basis: 25%;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
+.mcf-decreased {
+    color: green;
 }
