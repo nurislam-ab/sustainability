@@ -146,7 +146,7 @@ function CustomLayout({ children }) {
               </Text>
             </Dropdown>
           ) : (
-            <div>test</div>
+            <div></div>
           )}
           <Breadcrumb>
             <Breadcrumb.Item key="home">
