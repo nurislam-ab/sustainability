@@ -114,7 +114,7 @@ const SimulationOverviewPage = () => {
     <div>
       <Row justify="space-between" align="middle" className="header-row">
         <h1>Eco Product Simulation</h1>
-        <Button type="primary" onClick={() => navigate("/simulations/create")}>
+        <Button type="primary" onClick={() => navigate("/simulation4")}>
           Add Simulation
         </Button>
       </Row>
