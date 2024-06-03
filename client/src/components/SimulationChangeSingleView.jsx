@@ -21,10 +21,17 @@ const ComponentTree = ({ product }) => {
     const [materials, setMaterials] = useState([]);
     const [selectedNode, setSelectedNode] = useState(null);
     const [adjustedComponents, setAdjustedComponents] = useState({});
+    const [totalMCFOriginal, setTotalMCFOriginal] = useState(0);
+    const [totalMCFAdjusted, setTotalMCFAdjusted] = useState(0);
+    const [originalMCFPerKg, setOriginalMCFPerKg] = useState(0);
 
     useEffect(() => {
         fetchProductComponents(product.id);
     }, [product.id]);
+
+    useEffect(() => {
+        calculateTotalMCF();
+    }, [components, adjustedComponents]);
 
     const fetchProductComponents = async (productId) => {
         try {
@@ -50,34 +57,67 @@ const ComponentTree = ({ product }) => {
 
     const handleMaterialSelect = (material) => {
         if (selectedNode) {
+            const newMCF = calculateNewMCF(selectedNode, material);
             setAdjustedComponents(prevState => ({
                 ...prevState,
                 [selectedNode.id]: {
                     ...selectedNode,
                     material_id: material.name,
-                    total_quantity_mcf: material.mcf,
+                    factor_value: material.factor_value,
+                    total_quantity_mcf: newMCF,
                 },
             }));
             setChooseModalOpen(false);
         }
     };
 
+    const calculateNewMCF = (component, material) => {
+        const weight = component.weight;
+        const factorValue = material.factor_value;
+        return weight * factorValue;
+    };
+
+    const calculateTotalMCF = () => {
+        let totalOriginal = 0;
+        let totalAdjusted = 0;
+
+        const sumMCF = (node) => {
+            if (node.is_lowest_hierarchy) {
+                totalOriginal += node.total_quantity_mcf || 0;
+                const adjustedNode = adjustedComponents[node.id];
+                totalAdjusted += adjustedNode ? adjustedNode.total_quantity_mcf : node.total_quantity_mcf || 0;
+            }
+            if (node.children) {
+                node.children.forEach(sumMCF);
+            }
+        };
+
+        components.forEach(sumMCF);
+
+        setTotalMCFOriginal(totalOriginal);
+        setTotalMCFAdjusted(totalAdjusted);
+
+        const originalMCFPerKg = (totalOriginal / product.weight).toFixed(2);
+        setOriginalMCFPerKg(originalMCFPerKg);
+    };
+
     const renderSwitcherIcon = (expanded) => {
         return expanded ? <UpOutlined /> : <DownOutlined />;
     };
 
-    const parseTreeData = (node, showAdjustButton = true) => {
-        const adjustedNode = adjustedComponents[node.id] || node;
+    const parseTreeData = (node, showAdjustButton = true, isRightTable = false) => {
+        const adjustedNode = isRightTable ? adjustedComponents[node.id] || node : node;
         const originalNode = node;
         const isIncreased = adjustedNode.total_quantity_mcf > originalNode.total_quantity_mcf;
         const mcfClassName = isIncreased ? 'mcf-increased' : adjustedNode.total_quantity_mcf < originalNode.total_quantity_mcf ? 'mcf-decreased' : '';
+        const materialClassName = isIncreased ? 'material-increased' : adjustedNode.total_quantity_mcf < originalNode.total_quantity_mcf ? 'material-decreased' : '';
 
         return {
             title: (
                 <div className="tree-node">
                     <div className="tree-node-title">{adjustedNode.name || <MinusOutlined />}</div>
-                    <div className="tree-node-material">{adjustedNode.material_id || <MinusOutlined />}</div>
-                    <div className={`tree-node-mcf ${mcfClassName}`}>{adjustedNode.total_quantity_mcf || <MinusOutlined />}</div>
+                    <div className={`tree-node-material ${isRightTable ? materialClassName : ''}`}>{adjustedNode.material_id || <MinusOutlined />}</div>
+                    <div className={`tree-node-mcf ${isRightTable ? mcfClassName : ''}`}>{adjustedNode.total_quantity_mcf || <MinusOutlined />}</div>
                     <div className="tree-node-action">
                         {node.children && node.children.length > 0 && (
                             <span
@@ -114,12 +154,12 @@ const ComponentTree = ({ product }) => {
                 </div>
             ),
             key: node.id,
-            children: node.children ? node.children.map(child => parseTreeData(child, showAdjustButton)) : []
+            children: node.children ? node.children.map(child => parseTreeData(child, showAdjustButton, isRightTable)) : []
         };
     };
 
-    const treeDataLeft = components.length > 0 ? components.map(node => parseTreeData(node, true)) : [];
-    const treeDataRight = components.length > 0 ? components.map(node => parseTreeData(node, false)) : [];
+    const treeDataLeft = components.length > 0 ? components.map(node => parseTreeData(node, true, false)) : [];
+    const treeDataRight = components.length > 0 ? components.map(node => parseTreeData(node, false, true)) : [];
 
     return (
         <Layout>
@@ -131,7 +171,6 @@ const ComponentTree = ({ product }) => {
             <Content>
                 {selectedView === "tableView" ? (
                     <div>
-
                         <Row gutter={16}>
                             <Col span={12}>
                                 <Card style={{ marginBottom: 20 }}>
@@ -160,7 +199,7 @@ const ComponentTree = ({ product }) => {
                                     </div>
                                     <SimulationPcfOverviewCard
                                         product={product}
-                                        selectedComponents={components}
+                                        totalMCF={totalMCFOriginal}
                                     />
                                     <div className="tree-container">
                                         <div className="tree-header">
@@ -206,7 +245,9 @@ const ComponentTree = ({ product }) => {
                                     </div>
                                     <SimulationPcfOverviewCard
                                         product={product}
-                                        selectedComponents={components}
+                                        totalMCF={totalMCFAdjusted}
+                                        isAdjusted={true}
+                                        originalMCFPerKg={originalMCFPerKg}
                                     />
                                     <div className="tree-container">
                                         <div className="tree-header">

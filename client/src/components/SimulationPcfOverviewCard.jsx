@@ -1,40 +1,31 @@
-import React, { useState, useEffect } from "react";
-import {
-  Select,
+import React, { useEffect, useState } from "react";
+import { Card, Typography } from "antd";
+import '../css/SimulationPage.css';
 
-  Card,
- 
-  Typography,
+const { Title } = Typography;
 
-} from "antd";
-
-const { Option } = Select;
-const { Title, Text } = Typography;
-
-const SimulationPcfOverviewCard = ({ product, selectedComponents }) => {
-  const [components, setComponents] = useState(selectedComponents);
+const SimulationPcfOverviewCard = ({ product, totalMCF, isAdjusted, originalMCFPerKg }) => {
   const [selectedProduct, setSelectedProduct] = useState(product);
 
   useEffect(() => {
-    // Uncomment these functions and use them once the API is ready
-    // fetchComponentData();
-    // fetchMaterialData();
-  }, []);
+    setSelectedProduct(product);
+  }, [product]);
 
-  const calculatePCF = () => {
-    return components.reduce(
-      (total, comp) => total + (comp.mcf * comp.quantity || 1),
-      0
-    );
+  const calculatePCFPerKg = (totalMCF) => {
+    return (totalMCF / selectedProduct.weight).toFixed(2);
   };
+
+  const pcfPerKg = calculatePCFPerKg(totalMCF);
+  const isIncreased = isAdjusted && pcfPerKg > originalMCFPerKg;
 
   return (
     <Card style={{ marginBottom: 20 }}>
       <Title level={4}>Overview</Title>
-      <p>Product Carbon Footprint: {calculatePCF()} kg CO₂e</p>
-      <p>
-        Product Carbon Footprint per kg:{" "}
-        {(calculatePCF() / selectedProduct.weight).toFixed(2)} kg CO₂e
+      <p className={isAdjusted ? (isIncreased ? 'mcf-increased' : 'mcf-decreased') : ''}>
+        Product Carbon Footprint: {totalMCF.toFixed(2)} kg CO₂e
+      </p>
+      <p className={isAdjusted ? (isIncreased ? 'mcf-increased' : 'mcf-decreased') : ''}>
+        Product Carbon Footprint per kg: {pcfPerKg} kg CO₂e
       </p>
     </Card>
   );

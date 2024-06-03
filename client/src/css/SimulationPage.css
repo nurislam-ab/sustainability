@@ -156,3 +156,11 @@
 .mcf-decreased {
     color: green;
 }
+
+.material-increased {
+    color: red;
+}
+
+.material-decreased {
+    color: green;
+}
