@@ -9,9 +9,9 @@ const __dirname = dirname(__filename);
 const swaggerDefinition = {
   openapi: "3.0.0",
   info: {
-    title: "Your API Title",
+    title: "Telusio & MMT API",
     version: "1.0.0",
-    description: "API documentation for your project",
+    description: "API documentation for Ecodesign project",
   },
   servers: [
     {

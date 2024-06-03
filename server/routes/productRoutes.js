@@ -4,7 +4,7 @@ const router = express.Router();
 
 /**
  * @swagger
- * /products:
+ * /api/products:
  *   get:
  *     summary: Retrieve a list of products
  *     responses:
@@ -24,13 +24,13 @@ const router = express.Router();
  *                     type: string
  *                     example: Product 1
  */
-router.get("/products", (req, res) => {
+router.get("/api/products", (req, res) => {
   // Logic to get products
 });
 
 /**
  * @swagger
- * /products/{id}:
+ * /api/products/{id}:
  *   get:
  *     summary: Retrieve a single product by ID
  *     parameters:
@@ -55,13 +55,13 @@ router.get("/products", (req, res) => {
  *                   type: string
  *                   example: Product 1
  */
-router.get("/products/:id", (req, res) => {
+router.get("/api/products/:id", (req, res) => {
   // Logic to get a product by ID
 });
 
 /**
  * @swagger
- * /products:
+ * /api/products:
  *   post:
  *     summary: Create a new product
  *     requestBody:
@@ -87,13 +87,13 @@ router.get("/products/:id", (req, res) => {
  *       201:
  *         description: Product created successfully
  */
-router.post("/products", (req, res) => {
+router.post("/api/products", (req, res) => {
   // Logic to create a new product
 });
 
 /**
  * @swagger
- * /products/{id}:
+ * /api/products/{id}:
  *   put:
  *     summary: Update a product by ID
  *     parameters:
@@ -126,13 +126,13 @@ router.post("/products", (req, res) => {
  *       200:
  *         description: Product updated successfully
  */
-router.put("/products/:id", (req, res) => {
+router.put("/api/products/:id", (req, res) => {
   // Logic to update a product by ID
 });
 
 /**
  * @swagger
- * /products/{id}:
+ * /api/products/{id}:
  *   delete:
  *     summary: Delete a product by ID
  *     parameters:
@@ -146,7 +146,7 @@ router.put("/products/:id", (req, res) => {
  *       204:
  *         description: Product deleted successfully
  */
-router.delete("/products/:id", (req, res) => {
+router.delete("/api/products/:id", (req, res) => {
   // Logic to delete a product by ID
 });
 
