@@ -23,7 +23,7 @@ const router = express.Router();
  *                     type: string
  *                     example: Component 1
  */
-router.get("/components", (req, res) => {
+router.get("api/components", (req, res) => {
   // Logic to get components
 });
 
