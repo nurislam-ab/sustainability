@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Card, Typography } from "antd";
-import '../css/SimulationPage.css';
 
 const { Title } = Typography;
 
@@ -16,15 +15,19 @@ const SimulationPcfOverviewCard = ({ product, totalMCF, isAdjusted, originalMCFP
   };
 
   const pcfPerKg = calculatePCFPerKg(totalMCF);
-  const isIncreased = isAdjusted && pcfPerKg > originalMCFPerKg;
+  const isIncreased = isAdjusted && parseFloat(pcfPerKg) > parseFloat(originalMCFPerKg);
+  const isDecreased = isAdjusted && parseFloat(pcfPerKg) < parseFloat(originalMCFPerKg);
+
+  const pcfClassName = isIncreased ? 'mcf-increased' : isDecreased ? 'mcf-decreased' : '';
+  const pcfPerKgClassName = isIncreased ? 'mcf-increased' : isDecreased ? 'mcf-decreased' : '';
 
   return (
     <Card style={{ marginBottom: 20 }}>
       <Title level={4}>Overview</Title>
-      <p className={isAdjusted ? (isIncreased ? 'mcf-increased' : 'mcf-decreased') : ''}>
+      <p className={isAdjusted ? pcfClassName : ''}>
         Product Carbon Footprint: {totalMCF.toFixed(2)} kg CO₂e
       </p>
-      <p className={isAdjusted ? (isIncreased ? 'mcf-increased' : 'mcf-decreased') : ''}>
+      <p className={isAdjusted ? pcfPerKgClassName : ''}>
         Product Carbon Footprint per kg: {pcfPerKg} kg CO₂e
       </p>
     </Card>
