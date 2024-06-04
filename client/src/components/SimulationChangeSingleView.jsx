@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Tree, Button, message, Row, Col, Layout, Card } from 'antd';
-import { DownOutlined, UpOutlined, MinusOutlined } from '@ant-design/icons';
+import { DownOutlined, UpOutlined, MinusOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
 import { Typography } from 'antd';
 
 import '../css/SimulationPage.css'; // Ensure this path matches your project structure
@@ -10,7 +10,7 @@ import SimulationChart from './SimulationChart'; // Ensure this path matches you
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
 
-const { Header, Content } = Layout;
+const { Content } = Layout;
 const { Title } = Typography;
 
 const ComponentTree = ({ product }) => {
@@ -18,12 +18,11 @@ const ComponentTree = ({ product }) => {
     const [expandedKeys, setExpandedKeys] = useState([]);
     const [selectedView, setSelectedView] = useState("tableView");
     const [isChooseModalOpen, setChooseModalOpen] = useState(false);
-    const [materials, setMaterials] = useState([]);
+    
     const [selectedNode, setSelectedNode] = useState(null);
     const [adjustedComponents, setAdjustedComponents] = useState({});
     const [totalMCFOriginal, setTotalMCFOriginal] = useState(0);
     const [totalMCFAdjusted, setTotalMCFAdjusted] = useState(0);
-    const [originalMCFPerKg, setOriginalMCFPerKg] = useState(0);
 
     useEffect(() => {
         fetchProductComponents(product.id);
@@ -96,9 +95,10 @@ const ComponentTree = ({ product }) => {
 
         setTotalMCFOriginal(totalOriginal);
         setTotalMCFAdjusted(totalAdjusted);
+    };
 
-        const originalMCFPerKg = (totalOriginal / product.weight).toFixed(2);
-        setOriginalMCFPerKg(originalMCFPerKg);
+    const calculatePercentageChange = (newMCF, oldMCF) => {
+        return (((newMCF - oldMCF) / oldMCF) * 100).toFixed(2);
     };
 
     const renderSwitcherIcon = (expanded) => {
@@ -109,8 +109,14 @@ const ComponentTree = ({ product }) => {
         const adjustedNode = isRightTable ? adjustedComponents[node.id] || node : node;
         const originalNode = node;
         const isIncreased = adjustedNode.total_quantity_mcf > originalNode.total_quantity_mcf;
-        const mcfClassName = isIncreased ? 'mcf-increased' : adjustedNode.total_quantity_mcf < originalNode.total_quantity_mcf ? 'mcf-decreased' : '';
-        const materialClassName = isIncreased ? 'material-increased' : adjustedNode.total_quantity_mcf < originalNode.total_quantity_mcf ? 'material-decreased' : '';
+        const isDecreased = adjustedNode.total_quantity_mcf < originalNode.total_quantity_mcf;
+        const mcfClassName = isIncreased ? 'mcf-increased' : isDecreased ? 'mcf-decreased' : '';
+        const materialClassName = isIncreased ? 'material-increased' : isDecreased ? 'material-decreased' : '';
+
+        const percentageChange = isRightTable && (isIncreased || isDecreased) 
+            ? calculatePercentageChange(adjustedNode.total_quantity_mcf, originalNode.total_quantity_mcf) 
+            : null;
+        const arrowIcon = isIncreased ? <ArrowUpOutlined /> : isDecreased ? <ArrowDownOutlined /> : null;
 
         return {
             title: (
@@ -149,6 +155,11 @@ const ComponentTree = ({ product }) => {
                         )}
                         {node.is_lowest_hierarchy && !showAdjustButton && (
                             <MinusOutlined />
+                        )}
+                        {percentageChange && (
+                            <div className={mcfClassName} style={{ marginLeft: '10px' }}>
+                                {percentageChange}% {arrowIcon}
+                            </div>
                         )}
                     </div>
                 </div>
@@ -276,7 +287,6 @@ const ComponentTree = ({ product }) => {
             <ModalChooseMaterial
                 isOpen={isChooseModalOpen}
                 onClose={() => setChooseModalOpen(false)}
-                materials={materials}
                 onSelectMaterial={handleMaterialSelect}
             />
         </Layout>
