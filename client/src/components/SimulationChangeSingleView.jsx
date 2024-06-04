@@ -247,7 +247,7 @@ const ComponentTree = ({ product }) => {
                                         product={product}
                                         totalMCF={totalMCFAdjusted}
                                         isAdjusted={true}
-                                        originalMCFPerKg={originalMCFPerKg}
+                                        originalTotalMCF={totalMCFOriginal}
                                     />
                                     <div className="tree-container">
                                         <div className="tree-header">

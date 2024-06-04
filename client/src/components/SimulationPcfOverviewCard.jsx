@@ -3,7 +3,7 @@ import { Card, Typography } from "antd";
 
 const { Title } = Typography;
 
-const SimulationPcfOverviewCard = ({ product, totalMCF, isAdjusted, originalMCFPerKg }) => {
+const SimulationPcfOverviewCard = ({ product, totalMCF, isAdjusted, originalTotalMCF }) => {
   const [selectedProduct, setSelectedProduct] = useState(product);
 
   useEffect(() => {
@@ -15,8 +15,8 @@ const SimulationPcfOverviewCard = ({ product, totalMCF, isAdjusted, originalMCFP
   };
 
   const pcfPerKg = calculatePCFPerKg(totalMCF);
-  const isIncreased = isAdjusted && parseFloat(pcfPerKg) > parseFloat(originalMCFPerKg);
-  const isDecreased = isAdjusted && parseFloat(pcfPerKg) < parseFloat(originalMCFPerKg);
+  const isIncreased = isAdjusted && totalMCF > originalTotalMCF;
+  const isDecreased = isAdjusted && totalMCF < originalTotalMCF;
 
   const pcfClassName = isIncreased ? 'mcf-increased' : isDecreased ? 'mcf-decreased' : '';
   const pcfPerKgClassName = isIncreased ? 'mcf-increased' : isDecreased ? 'mcf-decreased' : '';
