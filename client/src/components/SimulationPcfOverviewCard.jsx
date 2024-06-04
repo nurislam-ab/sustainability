@@ -4,22 +4,22 @@ import { ArrowUpOutlined, ArrowDownOutlined, ArrowLeftOutlined } from '@ant-desi
 
 const { Title } = Typography;
 
-const SimulationPcfOverviewCard = ({ product, totalMCF, isAdjusted, originalTotalMCF }) => {
+const SimulationPcfOverviewCard = ({ product, totalMCF, isAdjusted, originalTotalMCF, weight }) => {
   const [selectedProduct, setSelectedProduct] = useState(product);
 
   useEffect(() => {
     setSelectedProduct(product);
   }, [product]);
 
-  const calculatePCFPerKg = (totalMCF) => {
-    return (totalMCF / selectedProduct.weight).toFixed(2);
+  const calculatePCFPerKg = (totalMCF, weight) => {
+    return (totalMCF / weight).toFixed(2);
   };
 
   const calculatePercentageChange = (newMCF, oldMCF) => {
     return (((newMCF - oldMCF) / oldMCF) * 100).toFixed(2);
   };
 
-  const pcfPerKg = calculatePCFPerKg(totalMCF);
+  const pcfPerKg = calculatePCFPerKg(totalMCF, weight);
   const isIncreased = isAdjusted && totalMCF > originalTotalMCF;
   const isDecreased = isAdjusted && totalMCF < originalTotalMCF;
   const percentageChange = isAdjusted ? calculatePercentageChange(totalMCF, originalTotalMCF) : 0;
