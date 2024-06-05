@@ -9,6 +9,7 @@ import SimulationHeader from './SimulationHeader';
 import SimulationChart from './SimulationChart'; // Ensure this path matches your project structure
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
+import WaterfallChart from './WaterfallChart'; // Ensure this path matches your project structure
 
 const { Content } = Layout;
 const { Title } = Typography;
@@ -25,13 +26,16 @@ const ComponentTree = ({ product }) => {
     const [totalMCFAdjusted, setTotalMCFAdjusted] = useState(0);
     const [totalWeight, setTotalWeight] = useState(0);
 
+    const [originalData, setOriginalData] = useState([]);
+    const [adjustedData, setAdjustedData] = useState([]);
+
     useEffect(() => {
         fetchProductComponents(product.id);
     }, [product.id]);
 
     useEffect(() => {
         calculateTotalMCF();
-        calculateTotalWeight(); // Add this line
+        calculateTotalWeight();
     }, [components, adjustedComponents]);
 
     const fetchProductComponents = async (productId) => {
@@ -82,12 +86,21 @@ const ComponentTree = ({ product }) => {
     const calculateTotalMCF = () => {
         let totalOriginal = 0;
         let totalAdjusted = 0;
+        let originalData = {};
+        let adjustedData = {};
 
         const sumMCF = (node) => {
             if (node.is_lowest_hierarchy) {
-                totalOriginal += node.total_quantity_mcf || 0;
+                const materialName = node.componentMaterial?.name || "Unknown";
                 const adjustedNode = adjustedComponents[node.id];
-                totalAdjusted += adjustedNode ? parseFloat(adjustedNode.total_quantity_mcf) : node.total_quantity_mcf || 0;
+                const originalMCF = node.total_quantity_mcf || 0;
+                const adjustedMCF = adjustedNode ? parseFloat(adjustedNode.total_quantity_mcf) : originalMCF;
+
+                totalOriginal += originalMCF;
+                totalAdjusted += adjustedMCF;
+
+                originalData[materialName] = (originalData[materialName] || 0) + originalMCF;
+                adjustedData[materialName] = (adjustedData[materialName] || 0) + adjustedMCF;
             }
             if (node.children) {
                 node.children.forEach(sumMCF);
@@ -98,6 +111,15 @@ const ComponentTree = ({ product }) => {
 
         setTotalMCFOriginal(totalOriginal);
         setTotalMCFAdjusted(totalAdjusted);
+
+        const originalDataArray = Object.keys(originalData).map(key => ({ name: key, y: originalData[key] }));
+        const adjustedDataArray = Object.keys(adjustedData).map(key => ({ name: key, y: adjustedData[key] }));
+
+        originalDataArray.push({ name: 'Total', isSum: true, y: totalOriginal });
+        adjustedDataArray.push({ name: 'Total', isSum: true, y: totalAdjusted });
+
+        setOriginalData(originalDataArray);
+        setAdjustedData(adjustedDataArray);
     };
 
     const calculateTotalWeight = () => {
@@ -308,7 +330,7 @@ const ComponentTree = ({ product }) => {
                         </Row>
                     </div>
                 ) : (
-                    <SimulationChart />
+                    <WaterfallChart originalData={originalData} adjustedData={adjustedData} />
                 )}
             </Content>
             <ModalChooseMaterial
