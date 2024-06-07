@@ -1,15 +1,21 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
-import { Tree, Button, message, Row, Col, Layout, Card } from 'antd';
+import PropTypes from 'prop-types';
+import { Layout, Row, Col, Card, Button, Tree, message } from 'antd';
 import { DownOutlined, UpOutlined, MinusOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
 import { Typography } from 'antd';
-
-import '../css/SimulationPage.css'; // Ensure this path matches your project structure
+import axios from 'axios';
 import SimulationHeader from './SimulationHeader';
-import SimulationChart from './SimulationChart'; // Ensure this path matches your project structure
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
-import WaterfallChart from './WaterfallChart'; // Ensure this path matches your project structure
+import WaterfallChart from './WaterfallChart';
+import { 
+    fetchProductComponents, 
+    calculateNewMCF, 
+    calculatePercentageChange, 
+    parseTreeData, 
+    calculateTotalMCF, 
+    calculateTotalWeight 
+} from '../utils/SimulationUtils';
 
 const { Content } = Layout;
 const { Title } = Typography;
@@ -17,42 +23,26 @@ const { Title } = Typography;
 const ComponentTree = ({ product }) => {
     const [components, setComponents] = useState([]);
     const [expandedKeys, setExpandedKeys] = useState([]);
-    const [selectedView, setSelectedView] = useState("tableView");
+    const [selectedView, setSelectedView] = useState('tableView');
     const [isChooseModalOpen, setChooseModalOpen] = useState(false);
-
     const [selectedNode, setSelectedNode] = useState(null);
     const [adjustedComponents, setAdjustedComponents] = useState({});
     const [totalMCFOriginal, setTotalMCFOriginal] = useState(0);
     const [totalMCFAdjusted, setTotalMCFAdjusted] = useState(0);
     const [totalWeight, setTotalWeight] = useState(0);
-
     const [originalData, setOriginalData] = useState([]);
     const [adjustedData, setAdjustedData] = useState([]);
 
     useEffect(() => {
-        fetchProductComponents(product.id);
+        fetchProductComponents(product.id, setComponents);
     }, [product.id]);
 
     useEffect(() => {
-        calculateTotalMCF();
-        calculateTotalWeight();
+        calculateTotalMCF(components, adjustedComponents, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
+        calculateTotalWeight(components, setTotalWeight);
     }, [components, adjustedComponents]);
 
-    const fetchProductComponents = async (productId) => {
-        try {
-            const response = await axios.get(`http://localhost:3001/api/products/${productId}/components`);
-            const fetchedComponents = response.data.map((component) => ({
-                ...component,
-                key: component.id,
-            }));
-            setComponents(fetchedComponents);
-            console.log(fetchedComponents);
-        } catch (error) {
-            message.error("Failed to fetch product components");
-        }
-    };
-
-    const onExpand = (keys) => {
+    const handleExpand = (keys) => {
         setExpandedKeys(keys);
     };
 
@@ -64,7 +54,7 @@ const ComponentTree = ({ product }) => {
     const handleMaterialSelect = (material) => {
         if (selectedNode) {
             const newMCF = calculateNewMCF(selectedNode, material);
-            setAdjustedComponents(prevState => ({
+            setAdjustedComponents((prevState) => ({
                 ...prevState,
                 [selectedNode.id]: {
                     ...selectedNode,
@@ -77,180 +67,24 @@ const ComponentTree = ({ product }) => {
         }
     };
 
-    const calculateNewMCF = (component, material) => {
-        const weight = component.weight;
-        const factorValue = material.factor_value;
-        return (weight * factorValue).toFixed(2);
-    };
-
-    const calculateTotalMCF = () => {
-        let totalOriginal = 0;
-        let totalAdjusted = 0;
-        let originalData = {};
-        let adjustedData = {};
-
-        const sumMCF = (node) => {
-            if (node.is_lowest_hierarchy) {
-                const materialName = node.componentMaterial?.name || "Unknown";
-                const adjustedNode = adjustedComponents[node.id];
-                const originalMCF = node.total_quantity_mcf || 0;
-                const adjustedMCF = adjustedNode ? parseFloat(adjustedNode.total_quantity_mcf) : originalMCF;
-
-                totalOriginal += originalMCF;
-                totalAdjusted += adjustedMCF;
-
-                originalData[materialName] = (originalData[materialName] || 0) + originalMCF;
-                adjustedData[materialName] = (adjustedData[materialName] || 0) + adjustedMCF;
-            }
-            if (node.children) {
-                node.children.forEach(sumMCF);
-            }
-        };
-
-        components.forEach(sumMCF);
-
-        setTotalMCFOriginal(totalOriginal);
-        setTotalMCFAdjusted(totalAdjusted);
-
-        const originalDataArray = Object.keys(originalData).map(key => ({ name: key, y: originalData[key] }));
-        const adjustedDataArray = Object.keys(adjustedData).map(key => ({ name: key, y: adjustedData[key] }));
-
-        originalDataArray.push({ name: 'Total', isSum: true, y: totalOriginal });
-        adjustedDataArray.push({ name: 'Total', isSum: true, y: totalAdjusted });
-
-        setOriginalData(originalDataArray);
-        setAdjustedData(adjustedDataArray);
-    };
-
-    const calculateTotalWeight = () => {
-        let totalWeight = 0;
-
-        const sumWeight = (node) => {
-            if (node.is_lowest_hierarchy) {
-                totalWeight += node.weight || 0;
-            }
-
-            if (node.children) {
-                node.children.forEach(sumWeight);
-            }
-        };
-
-        components.forEach(sumWeight);
-        setTotalWeight(totalWeight);
-    };
-
-    const calculatePercentageChange = (newMCF, oldMCF) => {
-        return (((newMCF - oldMCF) / oldMCF) * 100).toFixed(2);
-    };
-
-    const renderSwitcherIcon = (expanded) => {
-        return expanded ? <UpOutlined /> : <DownOutlined />;
-    };
-
-    const parseTreeData = (node, showAdjustButton = true, isRightTable = false) => {
-        const adjustedNode = isRightTable ? adjustedComponents[node.id] || node : node;
-        const originalNode = node;
-        const isIncreased = adjustedNode.total_quantity_mcf > originalNode.total_quantity_mcf;
-        const isDecreased = adjustedNode.total_quantity_mcf < originalNode.total_quantity_mcf;
-        const mcfClassName = isIncreased ? 'mcf-increased' : isDecreased ? 'mcf-decreased' : '';
-        const materialClassName = isIncreased ? 'material-increased' : isDecreased ? 'material-decreased' : '';
-
-        const percentageChange = isRightTable && (isIncreased || isDecreased)
-            ? calculatePercentageChange(adjustedNode.total_quantity_mcf, originalNode.total_quantity_mcf)
-            : null;
-        const arrowIcon = isIncreased ? <ArrowUpOutlined /> : isDecreased ? <ArrowDownOutlined /> : null;
-
-        return {
-            title: (
-                <div className="tree-node">
-                    <div className="tree-node-title">{adjustedNode.name || <MinusOutlined />}</div>
-                    <div className={`tree-node-material ${isRightTable ? materialClassName : ''}`}>
-                        {isRightTable && adjustedNode.newmaterialName ? adjustedNode.newmaterialName :
-                            adjustedNode.componentMaterial?.name || (percentageChange ? '' : <MinusOutlined />)}
-                    </div>
-                    <div className={`tree-node-mcf ${isRightTable ? mcfClassName : ''}`}>{adjustedNode.total_quantity_mcf || (percentageChange ? '' : <MinusOutlined />)}</div>
-                    <div className="tree-node-action">
-                        {node.children && node.children.length > 0 && (
-                            <span
-                                className="custom-tree-switcher"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    const expanded = expandedKeys.includes(node.id);
-                                    if (expanded) {
-                                        setExpandedKeys(expandedKeys.filter(key => key !== node.id));
-                                    } else {
-                                        setExpandedKeys([...expandedKeys, node.id]);
-                                    }
-                                }}
-                            >
-                                {renderSwitcherIcon(expandedKeys.includes(node.id))}
-                            </span>
-                        )}
-                        {node.is_lowest_hierarchy && showAdjustButton && (
-                            <Button
-                                size="small"
-                                className="adjust-button"
-                                onClick={(e) => {
-                                    e.stopPropagation(); // Prevent the tree node from collapsing/expanding
-                                    handleAdjustClick(node);
-                                }}
-                            >
-                                Adjust
-                            </Button>
-                        )}
-                        {node.is_lowest_hierarchy && !showAdjustButton && !percentageChange && (
-                            <MinusOutlined />
-                        )}
-                        {percentageChange && (
-                            <div className={mcfClassName} style={{ marginLeft: '10px', display: 'flex', alignItems: 'center' }}>
-                                {percentageChange}%
-                                <span style={{ marginLeft: '5px' }}>{arrowIcon}</span>
-                            </div>
-                        )}
-
-                    </div>
-                </div>
-            ),
-            key: node.id,
-            children: node.children ? node.children.map(child => parseTreeData(child, showAdjustButton, isRightTable)) : []
-        };
-    };
-
-    const treeDataLeft = components.length > 0 ? components.map(node => parseTreeData(node, true, false)) : [];
-    const treeDataRight = components.length > 0 ? components.map(node => parseTreeData(node, false, true)) : [];
+    const treeDataLeft = components.map((node) => parseTreeData(node, true, false, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents));
+    const treeDataRight = components.map((node) => parseTreeData(node, false, true, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents));
 
     return (
         <Layout>
-            <SimulationHeader
-                selectedView={selectedView}
-                setSelectedView={setSelectedView}
-            />
-
+            <SimulationHeader selectedView={selectedView} setSelectedView={setSelectedView} />
             <Content>
-                {selectedView === "tableView" ? (
+                {selectedView === 'tableView' ? (
                     <div>
                         <Row gutter={16}>
                             <Col span={12}>
                                 <Card style={{ marginBottom: 20 }}>
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            justifyContent: "space-between",
-                                            alignItems: "center",
-                                            padding: "10px 0"
-                                        }}
-                                    >
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
                                         <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
                                         <Button
                                             onClick={() => window.location.reload()}
                                             type="primary"
-                                            style={{
-                                                backgroundColor: "#fff",
-                                                color: "#002766",
-                                                borderColor: "#002766",
-                                                borderRadius: "4px",
-                                            }}
-
+                                            style={{ backgroundColor: '#fff', color: '#002766', borderColor: '#002766', borderRadius: '4px' }}
                                         >
                                             Change product
                                         </Button>
@@ -258,7 +92,7 @@ const ComponentTree = ({ product }) => {
                                     <SimulationPcfOverviewCard
                                         product={product}
                                         totalMCF={totalMCFOriginal}
-                                        weight={totalWeight} // Pass the totalWeight here
+                                        weight={totalWeight}
                                     />
                                     <div className="tree-container">
                                         <div className="tree-header">
@@ -273,31 +107,17 @@ const ComponentTree = ({ product }) => {
                                             switcherIcon={<span />}
                                             treeData={treeDataLeft}
                                             expandedKeys={expandedKeys}
-                                            onExpand={onExpand}
+                                            onExpand={handleExpand}
                                         />
                                     </div>
                                 </Card>
                             </Col>
-
                             <Col span={12}>
                                 <Card style={{ marginBottom: 20 }}>
-                                    <div
-                                        style={{
-                                            display: "flex",
-                                            justifyContent: "space-between",
-                                            alignItems: "center",
-                                            padding: "10px 0"
-                                        }}
-                                    >
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
                                         <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
                                         <Button
-                                            style={{
-                                                backgroundColor: "#4c6ef5",
-                                                color: "#fff",
-                                                borderColor: "#4c6ef5",
-                                                borderRadius: "4px",
-                                                fontSize: "16px"
-                                            }}
+                                            style={{ backgroundColor: '#4c6ef5', color: '#fff', borderColor: '#4c6ef5', borderRadius: '4px', fontSize: '16px' }}
                                         >
                                             Save Simulation
                                         </Button>
@@ -307,7 +127,7 @@ const ComponentTree = ({ product }) => {
                                         totalMCF={totalMCFAdjusted}
                                         isAdjusted={true}
                                         originalTotalMCF={totalMCFOriginal}
-                                        weight={totalWeight} // Pass the totalWeight here
+                                        weight={totalWeight}
                                     />
                                     <div className="tree-container">
                                         <div className="tree-header">
@@ -322,7 +142,7 @@ const ComponentTree = ({ product }) => {
                                             switcherIcon={<span />}
                                             treeData={treeDataRight}
                                             expandedKeys={expandedKeys}
-                                            onExpand={onExpand}
+                                            onExpand={handleExpand}
                                         />
                                     </div>
                                 </Card>
@@ -340,6 +160,13 @@ const ComponentTree = ({ product }) => {
             />
         </Layout>
     );
+};
+
+ComponentTree.propTypes = {
+    product: PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+    }).isRequired,
 };
 
 export default ComponentTree;
