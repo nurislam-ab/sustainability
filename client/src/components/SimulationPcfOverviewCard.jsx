@@ -1,41 +1,58 @@
-import React, { useState, useEffect } from "react";
-import {
-  Select,
+import React, { useEffect, useState } from "react";
+import { Card, Typography } from "antd";
+import { ArrowUpOutlined, ArrowDownOutlined, ArrowLeftOutlined } from '@ant-design/icons';
 
-  Card,
- 
-  Typography,
+const { Title } = Typography;
 
-} from "antd";
-
-const { Option } = Select;
-const { Title, Text } = Typography;
-
-const SimulationPcfOverviewCard = ({ product, selectedComponents }) => {
-  const [components, setComponents] = useState(selectedComponents);
+const SimulationPcfOverviewCard = ({ product, totalMCF, isAdjusted, originalTotalMCF, weight }) => {
   const [selectedProduct, setSelectedProduct] = useState(product);
 
   useEffect(() => {
-    // Uncomment these functions and use them once the API is ready
-    // fetchComponentData();
-    // fetchMaterialData();
-  }, []);
+    setSelectedProduct(product);
+  }, [product]);
 
-  const calculatePCF = () => {
-    return components.reduce(
-      (total, comp) => total + (comp.mcf * comp.quantity || 1),
-      0
-    );
+  const calculatePCFPerKg = (totalMCF, weight) => {
+    return (totalMCF / weight).toFixed(2);
   };
+
+  const calculatePercentageChange = (newMCF, oldMCF) => {
+    return (((newMCF - oldMCF) / oldMCF) * 100).toFixed(2);
+  };
+
+  const pcfPerKg = calculatePCFPerKg(totalMCF, weight);
+  const isIncreased = isAdjusted && totalMCF > originalTotalMCF;
+  const isDecreased = isAdjusted && totalMCF < originalTotalMCF;
+  const percentageChange = isAdjusted ? calculatePercentageChange(totalMCF, originalTotalMCF) : 0;
+
+  const pcfClassName = isIncreased ? 'mcf-increased' : isDecreased ? 'mcf-decreased' : '';
+  const pcfPerKgClassName = isIncreased ? 'mcf-increased' : isDecreased ? 'mcf-decreased' : '';
+  const arrowIcon = isIncreased ? <ArrowUpOutlined /> : isDecreased ? <ArrowDownOutlined /> : <ArrowLeftOutlined />;
 
   return (
     <Card style={{ marginBottom: 20 }}>
       <Title level={4}>Overview</Title>
-      <p>Product Carbon Footprint: {calculatePCF()} kg CO₂e</p>
-      <p>
-        Product Carbon Footprint per kg:{" "}
-        {(calculatePCF() / selectedProduct.weight).toFixed(2)} kg CO₂e
-      </p>
+      <div>
+        <span>Product Carbon Footprint:</span>
+        <span className={isAdjusted ? pcfClassName : ''}>
+          {totalMCF.toFixed(2)} kg CO₂e
+        </span>
+        {isAdjusted && (
+          <span className={isIncreased || isDecreased ? pcfClassName : ''} style={{ marginLeft: '10px' }}>
+            {percentageChange === '0.00' ? '0%' : `${percentageChange}%`} {arrowIcon}
+          </span>
+        )}
+      </div>
+      <div>
+        <span>Product Carbon Footprint per kg:</span>
+        <span className={isAdjusted ? pcfPerKgClassName : ''}>
+          {pcfPerKg} kg CO₂e
+        </span>
+        {isAdjusted && (
+          <span className={isIncreased || isDecreased ? pcfPerKgClassName : ''} style={{ marginLeft: '10px' }}>
+            {percentageChange === '0.00' ? '0%' : `${percentageChange}%`} {arrowIcon}
+          </span>
+        )}
+      </div>
     </Card>
   );
 };

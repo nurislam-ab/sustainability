@@ -81,6 +81,8 @@
 
 .tree-header {
     display: flex;
+    justify-content: space-between;
+    align-items: center;
     background-color: #002766;
     color: white;
     padding: 10px;
@@ -90,6 +92,7 @@
 .header-cell {
     flex: 1;
     text-align: center;
+    font-weight: bold;
 }
 
 .tree-node {
@@ -105,42 +108,41 @@
 .tree-node-mcf,
 .tree-node-action {
     flex: 1;
-    text-align: center; /* Center align the content for better presentation */
-    box-sizing: content-box; /* Include padding and border in the element's total width and height */
-    padding-left: 10%; /* Add padding for spacing */
+    text-align: center;
+    padding-left: 10%;
     padding-right: 10%;     
 }
 
-/* Add specific styling if needed for better appearance */
 .tree-node-title {
-    text-align: left; /* Align text to left */
+    text-align: left;
     padding-left: 10px;
 }
 
 .adjust-button {
-    background-color: #002766;;
+    background-color: #002766;
     color: white;
     border: none;
     margin-left: 8px;
 }
 
 .adjust-button:hover {
-    background-color: #002766;;
+    background-color: #002766;
 }
 
 .ant-tree-node-content-wrapper {
     flex: 1;
     display: flex;
     align-items: center;
-    padding-right: 16px; /* Ensure there is padding for the custom switcher */
+    justify-content: space-between; /* Ensure space between elements */
+    padding-right: 16px;
 }
 
 .ant-tree-switcher {
-    display: none; /* Hide the default switcher */
+    display: none;
 }
 
 .custom-tree-switcher {
-    padding: 8px 8px; /* Increase clickable surface */
+    padding: 8px 8px;
     cursor: pointer;
 }
 
@@ -154,5 +156,13 @@
 }
 
 .mcf-decreased {
+    color: green;
+}
+
+.material-increased {
+    color: red;
+}
+
+.material-decreased {
     color: green;
 }
