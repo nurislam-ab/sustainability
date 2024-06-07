@@ -1,9 +1,13 @@
 import axios from 'axios';
 import { message } from 'antd';
-import { Tree, Button, Row, Col, Layout, Card } from 'antd';
-import { ArrowUpOutlined, ArrowDownOutlined, MinusOutlined } from '@ant-design/icons';
-import { DownOutlined, UpOutlined  } from '@ant-design/icons';
+import { Button } from 'antd';
+import { ArrowUpOutlined, ArrowDownOutlined, MinusOutlined, DownOutlined, UpOutlined } from '@ant-design/icons';
 
+/**
+ * Fetches the components of a product from the API and sets the components state.
+ * @param {string} productId - The ID of the product.
+ * @param {function} setComponents - The state setter function for components.
+ */
 export const fetchProductComponents = async (productId, setComponents) => {
     try {
         const response = await axios.get(`http://localhost:3001/api/products/${productId}/components`);
@@ -17,14 +21,35 @@ export const fetchProductComponents = async (productId, setComponents) => {
     }
 };
 
+/**
+ * Calculates the new MCF (Material Carbon Footprint) for a component based on the selected material.
+ * @param {object} component - The component object.
+ * @param {object} material - The selected material object.
+ * @returns {string} - The new MCF value.
+ */
 export const calculateNewMCF = (component, material) => {
     const weight = component.weight;
     const factorValue = material.factor_value;
     return (weight * factorValue).toFixed(2);
 };
 
+/**
+ * Calculates the percentage change between the new MCF and the old MCF.
+ * @param {number} newMCF - The new MCF value.
+ * @param {number} oldMCF - The old MCF value.
+ * @returns {string} - The percentage change.
+ */
 export const calculatePercentageChange = (newMCF, oldMCF) => (((newMCF - oldMCF) / oldMCF) * 100).toFixed(2);
 
+/**
+ * Calculates the total original and adjusted MCF values, and sets the data for the charts.
+ * @param {array} components - The array of components.
+ * @param {object} adjustedComponents - The object containing adjusted components data.
+ * @param {function} setTotalMCFOriginal - The state setter function for total original MCF.
+ * @param {function} setTotalMCFAdjusted - The state setter function for total adjusted MCF.
+ * @param {function} setOriginalData - The state setter function for original data for the chart.
+ * @param {function} setAdjustedData - The state setter function for adjusted data for the chart.
+ */
 export const calculateTotalMCF = (components, adjustedComponents, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData) => {
     let totalOriginal = 0;
     let totalAdjusted = 0;
@@ -64,6 +89,11 @@ export const calculateTotalMCF = (components, adjustedComponents, setTotalMCFOri
     setAdjustedData(adjustedDataArray);
 };
 
+/**
+ * Calculates the total weight of all components.
+ * @param {array} components - The array of components.
+ * @param {function} setTotalWeight - The state setter function for total weight.
+ */
 export const calculateTotalWeight = (components, setTotalWeight) => {
     let totalWeight = 0;
 
@@ -81,6 +111,17 @@ export const calculateTotalWeight = (components, setTotalWeight) => {
     setTotalWeight(totalWeight);
 };
 
+/**
+ * Parses the tree data to include necessary details and actions for each node.
+ * @param {object} node - The node object.
+ * @param {boolean} showAdjustButton - Flag to show or hide the adjust button.
+ * @param {boolean} isRightTable - Flag to indicate if it's the right table (adjusted components).
+ * @param {array} expandedKeys - Array of expanded node keys.
+ * @param {function} setExpandedKeys - The state setter function for expanded keys.
+ * @param {function} handleAdjustClick - Function to handle adjust button click.
+ * @param {object} adjustedComponents - The object containing adjusted components data.
+ * @returns {object} - Parsed tree data object.
+ */
 export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents) => {
     const adjustedNode = isRightTable ? adjustedComponents[node.id] || node : node;
     const originalNode = node;

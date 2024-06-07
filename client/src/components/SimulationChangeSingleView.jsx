@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Layout, Row, Col, Card, Button, Tree, message } from 'antd';
-import { DownOutlined, UpOutlined, MinusOutlined, ArrowUpOutlined, ArrowDownOutlined } from '@ant-design/icons';
 import { Typography } from 'antd';
-import axios from 'axios';
 import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
@@ -20,37 +18,44 @@ import {
 const { Content } = Layout;
 const { Title } = Typography;
 
+// Main component to display the component tree of a product
 const ComponentTree = ({ product }) => {
-    const [components, setComponents] = useState([]);
-    const [expandedKeys, setExpandedKeys] = useState([]);
-    const [selectedView, setSelectedView] = useState('tableView');
-    const [isChooseModalOpen, setChooseModalOpen] = useState(false);
-    const [selectedNode, setSelectedNode] = useState(null);
-    const [adjustedComponents, setAdjustedComponents] = useState({});
-    const [totalMCFOriginal, setTotalMCFOriginal] = useState(0);
-    const [totalMCFAdjusted, setTotalMCFAdjusted] = useState(0);
-    const [totalWeight, setTotalWeight] = useState(0);
-    const [originalData, setOriginalData] = useState([]);
-    const [adjustedData, setAdjustedData] = useState([]);
+    // State variables
+    const [components, setComponents] = useState([]); // Components of the product
+    const [expandedKeys, setExpandedKeys] = useState([]); // Keys of the expanded tree nodes
+    const [selectedView, setSelectedView] = useState('tableView'); // Selected view (table or chart)
+    const [isChooseModalOpen, setChooseModalOpen] = useState(false); // State of the material selection modal
+    const [selectedNode, setSelectedNode] = useState(null); // Currently selected tree node
+    const [adjustedComponents, setAdjustedComponents] = useState({}); // Adjusted components data
+    const [totalMCFOriginal, setTotalMCFOriginal] = useState(0); // Original total MCF
+    const [totalMCFAdjusted, setTotalMCFAdjusted] = useState(0); // Adjusted total MCF
+    const [totalWeight, setTotalWeight] = useState(0); // Total weight of components
+    const [originalData, setOriginalData] = useState([]); // Original data for chart
+    const [adjustedData, setAdjustedData] = useState([]); // Adjusted data for chart
 
+    // Fetch product components when the product ID changes
     useEffect(() => {
         fetchProductComponents(product.id, setComponents);
     }, [product.id]);
 
+    // Calculate total MCF and weight whenever components or adjusted components change
     useEffect(() => {
         calculateTotalMCF(components, adjustedComponents, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
         calculateTotalWeight(components, setTotalWeight);
     }, [components, adjustedComponents]);
 
+    // Handle tree node expand/collapse
     const handleExpand = (keys) => {
         setExpandedKeys(keys);
     };
 
+    // Handle click on the adjust button
     const handleAdjustClick = (node) => {
         setSelectedNode(node);
         setChooseModalOpen(true);
     };
 
+    // Handle material selection from the modal
     const handleMaterialSelect = (material) => {
         if (selectedNode) {
             const newMCF = calculateNewMCF(selectedNode, material);
@@ -67,16 +72,21 @@ const ComponentTree = ({ product }) => {
         }
     };
 
+    // Prepare data for the left tree (original components)
     const treeDataLeft = components.map((node) => parseTreeData(node, true, false, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents));
+    
+    // Prepare data for the right tree (adjusted components)
     const treeDataRight = components.map((node) => parseTreeData(node, false, true, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents));
 
     return (
         <Layout>
+            {/* Header for simulation view selection */}
             <SimulationHeader selectedView={selectedView} setSelectedView={setSelectedView} />
             <Content>
                 {selectedView === 'tableView' ? (
                     <div>
                         <Row gutter={16}>
+                            {/* Left column: original components */}
                             <Col span={12}>
                                 <Card style={{ marginBottom: 20 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
@@ -112,6 +122,7 @@ const ComponentTree = ({ product }) => {
                                     </div>
                                 </Card>
                             </Col>
+                            {/* Right column: adjusted components */}
                             <Col span={12}>
                                 <Card style={{ marginBottom: 20 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
@@ -150,9 +161,11 @@ const ComponentTree = ({ product }) => {
                         </Row>
                     </div>
                 ) : (
+                    // Chart view for MCF data
                     <WaterfallChart originalData={originalData} adjustedData={adjustedData} />
                 )}
             </Content>
+            {/* Modal for choosing material */}
             <ModalChooseMaterial
                 isOpen={isChooseModalOpen}
                 onClose={() => setChooseModalOpen(false)}
@@ -162,6 +175,7 @@ const ComponentTree = ({ product }) => {
     );
 };
 
+// Prop types for ComponentTree
 ComponentTree.propTypes = {
     product: PropTypes.shape({
         id: PropTypes.string.isRequired,
