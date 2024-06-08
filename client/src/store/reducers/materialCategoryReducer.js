@@ -1,56 +1,34 @@
 import {
-  FETCH_MATERIAL_CATEGORIES,
-  FETCH_MATERIAL_CATEGORIES_SUCCESS,
-  FETCH_MATERIAL_CATEGORIES_FAILURE,
-  CREATE_MATERIAL_CATEGORY_SUCCESS,
-  UPDATE_MATERIAL_CATEGORY_SUCCESS,
-  DELETE_MATERIAL_CATEGORY_SUCCESS,
-} from '../actionTypes';
+  FETCH_MATERIAL_CATEGORY,
+  FETCH_MATERIAL_CATEGORY_SUCCESS,
+  FETCH_MATERIAL_CATEGORY_FAILURE,
+} from "../actionTypes";
 
 const initialState = {
-  categories: [],
+  category: {},
   loading: false,
   error: null,
 };
 
 export default function materialCategoryReducer(state = initialState, action) {
   switch (action.type) {
-    case FETCH_MATERIAL_CATEGORIES:
+    case FETCH_MATERIAL_CATEGORY:
       return {
         ...state,
         loading: true,
         error: null,
       };
-    case FETCH_MATERIAL_CATEGORIES_SUCCESS:
+    case FETCH_MATERIAL_CATEGORY_SUCCESS:
       return {
         ...state,
         loading: false,
-        categories: action.payload,
+        category: action.payload,
       };
-    case FETCH_MATERIAL_CATEGORIES_FAILURE:
+    case FETCH_MATERIAL_CATEGORY_FAILURE:
       return {
         ...state,
         loading: false,
         error: action.error,
-      };
-    case CREATE_MATERIAL_CATEGORY_SUCCESS:
-      return {
-        ...state,
-        categories: [...state.categories, action.payload],
-      };
-    case UPDATE_MATERIAL_CATEGORY_SUCCESS:
-      return {
-        ...state,
-        categories: state.categories.map((category) =>
-          category.id === action.payload.id ? action.payload : category
-        ),
-      };
-    case DELETE_MATERIAL_CATEGORY_SUCCESS:
-      return {
-        ...state,
-        categories: state.categories.filter(
-          (category) => category.id !== action.payload
-        ),
       };
     default:
       return state;
