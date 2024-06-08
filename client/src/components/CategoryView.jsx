@@ -1,5 +1,3 @@
-// src/components/CategoryView.js
-
 import React, { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Card, Button, Space, message } from "antd";

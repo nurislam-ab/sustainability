@@ -1,51 +1,42 @@
-// src/components/MaterialCategoryView.js
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
 import { Card, Button, Space, message } from "antd";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
-import axios from "axios";
 import MaterialCategoryModal from "./MaterialCategoryModal";
+import {
+  deleteMaterialCategory,
+  fetchMaterialCategory,
+} from "../store/actions/materialCategoryActions";
 
 const MaterialCategoryView = ({ categoryId, onBack }) => {
-  const [category, setCategory] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+  const { category, loading, error } = useSelector(
+    (state) => state.materialCategory
+  );
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   useEffect(() => {
-    fetchCategory();
-  }, [categoryId]);
+    dispatch(fetchMaterialCategory(categoryId));
+  }, [categoryId, dispatch]);
 
-  const fetchCategory = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get(
-        `http://localhost:3001/api/material-categories/${categoryId}`
-      );
-      setCategory(response.data);
-    } catch (error) {
-      message.error("Failed to fetch category");
+  useEffect(() => {
+    if (error) {
+      message.error(error);
     }
-    setLoading(false);
-  };
+  }, [error]);
 
   const handleEditCategory = () => {
     setIsModalVisible(true);
   };
 
   const handleDeleteCategory = async () => {
-    try {
-      await axios.delete(
-        `http://localhost:3001/api/material-categories/${categoryId}`
-      );
-      message.success("Category deleted successfully");
-      onBack();
-    } catch (error) {
-      message.error("Failed to delete category");
-    }
+    dispatch(deleteMaterialCategory(categoryId));
+    onBack();
   };
 
   const handleModalClose = () => {
     setIsModalVisible(false);
-    fetchCategory();
+    dispatch(fetchMaterialCategory(categoryId));
   };
 
   if (loading) {

@@ -1,5 +1,5 @@
 // src/components/CategoryList.js
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Table, Button, Space, message } from "antd";
 import { EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
@@ -15,10 +15,8 @@ const CategoryList = ({ onSelectCategory }) => {
     (state) =>
       state.productCategories || { categories: [], loading: false, error: null }
   );
-  const [selectedCategory, setSelectedCategory] = React.useState(null);
-  const [isModalVisible, setIsModalVisible] = React.useState(false);
-
-  console.log("categories", categories);
+  const [selectedCategory, setSelectedCategory] = useState(null);
+  const [isModalVisible, setIsModalVisible] = useState(false);
 
   useEffect(() => {
     dispatch(fetchProductCategories());
