@@ -37,12 +37,24 @@ const Component = sequelize.define(
       type: DataTypes.FLOAT,
       allowNull: true,
     },
+    total_quantity_weight: {
+      type: DataTypes.FLOAT,
+      allowNull: true,
+    },
     quantity: {
       type: DataTypes.INTEGER,
       allowNull: true,
     },
+    single_quantity_mcf: {
+      type: DataTypes.FLOAT,
+      allowNull: true,
+    },
+    mcf: {
+      type: DataTypes.FLOAT,
+      allowNull: true,
+    },
     total_quantity_mcf: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.FLOAT,
       allowNull: true,
     },
     is_lowest_hierarchy: {
@@ -67,13 +79,5 @@ const Component = sequelize.define(
     tableName: "Components",
   }
 );
-
-// Component.belongsTo(Product, { foreignKey: "product_id", as: "product" });
-// Component.belongsTo(Material, {
-//   foreignKey: "material_id",
-//   as: "componentMaterial",
-// });
-// Component.belongsTo(Component, { foreignKey: "parent_id", as: "parent" });
-// Component.hasMany(Component, { foreignKey: "parent_id", as: "children" });
 
 export default Component;

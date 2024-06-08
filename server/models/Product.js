@@ -26,16 +26,28 @@ const Product = sequelize.define(
       type: DataTypes.FLOAT,
       allowNull: true,
     },
+    total_quantity_weight: {
+      type: DataTypes.FLOAT,
+      allowNull: true,
+    },
     quantity: {
       type: DataTypes.INTEGER,
       allowNull: true,
     },
-    image: {
-      type: DataTypes.STRING,
+    single_quantity_mcf: {
+      type: DataTypes.FLOAT,
+      allowNull: true,
+    },
+    mcf: {
+      type: DataTypes.FLOAT,
       allowNull: true,
     },
     total_quantity_mcf: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.FLOAT,
+      allowNull: true,
+    },
+    image: {
+      type: DataTypes.STRING,
       allowNull: true,
     },
     is_lowest_hierarchy: {
