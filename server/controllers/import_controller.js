@@ -117,18 +117,18 @@ const processRows = async (rows, images) => {
 
   // Assign image data
   for (const product of products) {
-    if (product.product_image) {
+    if (product.image) {
       const imageFile = images.find((img) =>
-        img.relativePath.endsWith(product.product_image)
+        img.relativePath.endsWith(product.image)
       );
       if (imageFile) {
         const imagePath = path.join(
           __dirname,
           "../uploads",
-          product.product_image
+          product.image
         );
         await fs.promises.writeFile(imagePath, imageFile.data);
-        product.product_image = imagePath;
+        product.image = imagePath;
       }
     }
   }
