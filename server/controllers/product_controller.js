@@ -34,30 +34,15 @@ export const getProductById = async (req, res) => {
   }
 };
 
-// export const getProductComponents = async (req, res) => {
-//   const { productId } = req.params;
-
-//   try {
-//     const components = await Component.findAll({
-//       where: { product_id: productId },
-//       include: [
-//         { model: Material, as: "componentMaterial", attributes: ["name"] },
-//         { model: Component, as: "children", hierarchy: true },
-//       ],
-//     });
-//     res.json(components);
-//   } catch (err) {
-//     console.error("Error fetching components:", err);
-//     res.status(500).send("Server error");
-//   }
-// };
-
 export const createProduct = async (req, res) => {
   const {
     name,
     category_id,
     weight,
+    total_quantity_weight,
     quantity,
+    single_quantity_mcf,
+    mcf,
     total_quantity_mcf,
     is_lowest_hierarchy = false,
     material_id,
@@ -69,9 +54,12 @@ export const createProduct = async (req, res) => {
       name,
       category_id,
       weight,
+      total_quantity_weight,
       quantity,
-      image,
+      single_quantity_mcf,
+      mcf,
       total_quantity_mcf,
+      image,
       is_lowest_hierarchy,
       material_id,
     });
@@ -89,7 +77,10 @@ export const createComponent = async (req, res) => {
     name,
     material_id,
     weight,
+    total_quantity_weight,
     quantity,
+    single_quantity_mcf,
+    mcf,
     total_quantity_mcf,
     is_lowest_hierarchy,
     level,
@@ -102,7 +93,10 @@ export const createComponent = async (req, res) => {
       name,
       material_id,
       weight,
+      total_quantity_weight,
       quantity,
+      single_quantity_mcf,
+      mcf,
       total_quantity_mcf,
       is_lowest_hierarchy,
       level,
@@ -121,6 +115,9 @@ export const updateProduct = async (req, res) => {
     category_id,
     weight,
     quantity,
+    total_quantity_weight,
+    single_quantity_mcf,
+    mcf,
     total_quantity_mcf,
     is_lowest_hierarchy,
     material_id,
@@ -138,6 +135,9 @@ export const updateProduct = async (req, res) => {
       product.total_quantity_mcf = total_quantity_mcf;
       product.is_lowest_hierarchy = is_lowest_hierarchy;
       product.material_id = material_id;
+      product.total_quantity_weight = total_quantity_weight;
+      product.single_quantity_mcf = single_quantity_mcf;
+      product.mcf = mcf;
       await product.save();
       res.json(product);
     } else {
@@ -232,68 +232,6 @@ export const getProductComponents = async (req, res) => {
     });
   }
 };
-
-// export const getProductMaterials = async (req, res) => {
-//   const { productId } = req.params;
-
-//   try {
-//     const productWithMaterials = await Product.findByPk(productId, {
-//       include: {
-//         model: Component,
-//         as: "components", // Make sure the alias matches what you've defined in your associations
-//         include: {
-//           model: Material,
-//           as: "componentMaterial", // Again, ensure this matches your alias in associations
-//         },
-//       },
-//     });
-
-//     if (!productWithMaterials) {
-//       return { error: "Product not found" };
-//     }
-
-//     // Extracting materials from the components
-//     const materials = productWithMaterials.components.map((component) => {
-//       return component.material; // Assuming each component has one material associated
-//     });
-
-//     res.json(materials);
-//   } catch (error) {
-//     console.error("Error fetching materials:", error);
-//     res.status(500).send({
-//       message: "Failed to retrieve materials for the product.",
-//     });
-//   }
-// };
-
-// export const getComponentsGroupedByMaterial = async (req, res) => {
-//   const { productId } = req.params;
-
-//   try {
-//     const productComponents = await Component.findAll({
-//       where: { product_id: productId },
-//       include: [{ model: Material, as: "componentMaterial" }],
-//     });
-
-//     const groupedByMaterial = productComponents.reduce((acc, component) => {
-//       // Using the material name or ID as the key
-//       const key = component.componentMaterial.id; // or component.Material.name if you prefer
-//       if (!acc[key]) {
-//         acc[key] = {
-//           material: component.Material,
-//           components: [],
-//         };
-//       }
-//       acc[key].components.push(component);
-//       return acc;
-//     }, {});
-
-//     res.json(groupedByMaterial);
-//   } catch (error) {
-//     console.error("Error fetching components grouped by materials:", error);
-//     throw new Error("Failed to retrieve components due to a server error.");
-//   }
-// };
 
 export const getComponentsGroupedByMaterials = async (req, res) => {
   const { productId } = req.params;
