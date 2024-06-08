@@ -4,35 +4,41 @@ import Product from "./Product.js";
 import Material from "./Material.js";
 import Component from "./Component.js";
 
-const Simulation = sequelize.define("Simulation", {
-  product_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    references: {
-      model: Product,
-      key: "id",
+const Simulation = sequelize.define(
+  "Simulation",
+  {
+    product_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: Product,
+        key: "id",
+      },
+    },
+    component_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: Component,
+        key: "id",
+      },
+    },
+    material_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: Material,
+        key: "id",
+      },
+    },
+    emission_level: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
     },
   },
-  component_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    references: {
-      model: Component,
-      key: "id",
-    },
-  },
-  material_id: {
-    type: DataTypes.INTEGER,
-    allowNull: false,
-    references: {
-      model: Material,
-      key: "id",
-    },
-  },
-  emission_level: {
-    type: DataTypes.FLOAT,
-    allowNull: false,
-  },
-});
+  {
+    timestamps: true,
+  }
+);
 
 export default Simulation;

@@ -31,10 +31,4 @@ const Material = sequelize.define(
     timestamps: false,
   }
 );
-
-// Material.belongsTo(MaterialCategory, {
-//   foreignKey: "category_id",
-//   as: "category",
-// });
-
 export default Material;

@@ -65,13 +65,4 @@ const Product = sequelize.define(
   }
 );
 
-// Product.belongsTo(ProductCategory, {
-//   foreignKey: "category_id",
-//   as: "productCategory",
-// });
-// Product.belongsTo(Material, {
-//   foreignKey: "material_id",
-//   as: "productMaterial",
-// });
-
 export default Product;
