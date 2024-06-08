@@ -130,7 +130,7 @@ const processRows = async (rows, images) => {
       if (imageFile) {
         const imagePath = path.join(__dirname, "../uploads", product.image);
         await fs.promises.writeFile(imagePath, imageFile.data);
-        product.image = imagePath;
+        product.image;
       }
     }
   }

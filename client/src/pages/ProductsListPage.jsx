@@ -19,7 +19,8 @@ const ProductListPage = () => {
   const [dateRange, setDateRange] = useState([]);
   const navigate = useNavigate();
 
-  console.log("Products", products);
+  const apiUrl = process.env.REACT_APP_API_URL;
+  const baseUrl = process.env.REACT_APP_BASE_URL;
 
   useEffect(() => {
     fetchProducts();
@@ -32,7 +33,7 @@ const ProductListPage = () => {
 
   const fetchProducts = async () => {
     try {
-      const response = await axios.get("http://localhost:3001/api/products");
+      const response = await axios.get(`${apiUrl}/products`);
       setProducts(response.data);
       setFilteredProducts(response.data);
     } catch (error) {
@@ -42,9 +43,7 @@ const ProductListPage = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:3001/api/product-categories"
-      );
+      const response = await axios.get(`${apiUrl}/product-categories`);
       setCategories(response.data);
     } catch (error) {
       console.error("Failed to fetch categories", error);
@@ -162,13 +161,21 @@ const ProductListPage = () => {
           <Col span={8} key={product.id}>
             <Card
               hoverable
-              cover={<img alt={product.name} src={product.image} />}
+              cover={
+                <img
+                  alt={product.name}
+                  src={`${baseUrl}/uploads/${product.image}`}
+                />
+              }
               onClick={() => navigate(`/products/${product.id}`)}
             >
               <Card.Meta
                 title={product.name}
                 description={
-                  <Tag>{product.productCategory?.name ?? "No category"}</Tag>
+                  <>
+                    <Tag>{product.productCategory?.name ?? "No category"}</Tag>
+                    <div>{`${product.name}`}</div>
+                  </>
                 }
               />
             </Card>
