@@ -1,50 +1,44 @@
-import React, { useState, useEffect } from "react";
+// src/components/CategoryView.js
+
+import React, { useEffect, useState } from "react";
+import { useSelector, useDispatch } from "react-redux";
 import { Card, Button, Space, message } from "antd";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
-import axios from "axios";
+import {
+  fetchProductCategory,
+  deleteProductCategory,
+} from "../store/actions/productCategoryActions";
 import CategoryModal from "./CategoryModal";
 
 const CategoryView = ({ categoryId, onBack }) => {
-  const [category, setCategory] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+  const { category, loading, error } = useSelector(
+    (state) => state.productCategory
+  );
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   useEffect(() => {
-    fetchCategory();
-  }, [categoryId]);
+    dispatch(fetchProductCategory(categoryId));
+  }, [categoryId, dispatch]);
 
-  const fetchCategory = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get(
-        `http://localhost:3001/api/product-categories/${categoryId}`
-      );
-      setCategory(response.data);
-    } catch (error) {
-      message.error("Failed to fetch category");
+  useEffect(() => {
+    if (error) {
+      message.error(error);
     }
-    setLoading(false);
-  };
+  }, [error]);
 
   const handleEditCategory = () => {
     setIsModalVisible(true);
   };
 
-  const handleDeleteCategory = async () => {
-    try {
-      await axios.delete(
-        `http://localhost:3001/api/product-categories/${categoryId}`
-      );
-      message.success("Category deleted successfully");
-      onBack();
-    } catch (error) {
-      message.error("Failed to delete category");
-    }
+  const handleDeleteCategory = () => {
+    dispatch(deleteProductCategory(categoryId));
+    onBack();
   };
 
   const handleModalClose = () => {
     setIsModalVisible(false);
-    fetchCategory();
+    dispatch(fetchProductCategory(categoryId));
   };
 
   if (loading) {
