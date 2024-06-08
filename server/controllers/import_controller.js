@@ -66,15 +66,15 @@ const processRows = async (rows, images) => {
       name,
       productCategory,
       productImage,
+      materialName,
       level,
+      isLowestHierarchy,
       quantity,
       weight,
-      isLowestHierarchy,
-      materialName,
-      totalQuantityMcf,
       totalQuantityWeight,
       singleQuantityMcf,
       mcf,
+      totalQuantityMcf,
     ] = row;
 
     if (!name || !level) {
@@ -97,9 +97,9 @@ const processRows = async (rows, images) => {
       parent_id: null,
       image: productImage || null,
       category_id: categoryID || null,
-      total_quantity_weight: totalQuantityWeight || null,
-      single_quantity_mcf: singleQuantityMcf || null,
-      mcf: mcf || null,
+      total_quantity_weight: totalQuantityWeight,
+      single_quantity_mcf: singleQuantityMcf,
+      mcf: mcf,
     };
 
     if (component.level === 1) {

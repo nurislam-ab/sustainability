@@ -1,6 +1,7 @@
 import { Product, Component } from "../models/index.js";
 
 export const importProductsAndComponents = async (products) => {
+  console.log("products from import service", products);
   try {
     for (const product of products) {
       const savedProduct = await Product.create({
@@ -12,6 +13,9 @@ export const importProductsAndComponents = async (products) => {
         total_quantity_mcf: product.total_quantity_mcf || null,
         is_lowest_hierarchy: product.is_lowest_hierarchy,
         material_id: product.material_id || null,
+        total_quantity_weight: product.total_quantity_weight,
+        single_quantity_mcf: product.single_quantity_mcf,
+        mcf: product.mcf,
       });
 
       console.log(
@@ -45,6 +49,9 @@ const saveComponentsRecursively = async (
       is_lowest_hierarchy: component.is_lowest_hierarchy,
       material_id: component.material_id || null,
       level: component.level,
+      total_quantity_weight: component.total_quantity_weight,
+      single_quantity_mcf: component.single_quantity_mcf,
+      mcf: component.mcf,
     });
 
     console.log(
