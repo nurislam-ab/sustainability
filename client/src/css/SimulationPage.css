@@ -9,7 +9,8 @@
 }
 
 /* Panel styles */
-.selection-panel, .simulation-panel {
+.selection-panel,
+.simulation-panel {
     width: 100%;
     height: 100%;
     padding: 20px;
@@ -56,68 +57,77 @@
     padding: 20px;
 }
 
-.table-container {
-    padding: 0;
-    box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
-    border-radius: 8px;
-}
-
-.table-card {
-    height: 100%;
-}
-
-.delete-button {
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    margin-top: 20px;
-}
-
+/* Tree container adjustments */
 .tree-container {
     border: 1px solid #d9d9d9;
     border-radius: 4px;
-    overflow: hidden;
+    height: 25rem; /* Set a fixed height */
+    overflow-y: auto; /* Enable vertical scrolling */
+    overflow-x: hidden; /* Hide horizontal overflow */
+    position: relative; /* Create a containing block for the header */
 }
 
+/* Keep the tree header fixed at the top */
 .tree-header {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
+    justify-content: start;
+    align-items: start;
     background-color: #002766;
     color: white;
     padding: 10px;
     font-weight: bold;
+    position: sticky;
+    top: 0; /* Fix it to the top */
+    z-index: 1; /* Ensure it stays above the other content */
 }
 
+/* Ensure the header cells align properly */
 .header-cell {
     flex: 1;
     text-align: center;
     font-weight: bold;
 }
 
-.tree-node {
-    display: flex;
-    align-items: center;
-    padding: 8px 10px;
-    border-bottom: 1px solid #f0f0f0;
-    width: 100%;
-}
-
+/* Adjust individual node elements to align properly */
 .tree-node-title,
 .tree-node-material,
+.tree-node-weight,
+.tree-node-quantity,
 .tree-node-mcf,
 .tree-node-action {
-    flex: 1;
-    text-align: center;
-    padding-left: 10%;
-    padding-right: 10%;     
+    flex: 1; /* Ensure they fill their parent's width */
+    text-align: center; /* Center the content */
 }
 
-.tree-node-title {
-    text-align: left;
-    padding-left: 10px;
+
+
+/* Additional styles for Ant Tree nodes */
+.ant-tree-node-content-wrapper {
+    display: flex !important; /* Ensure flexbox layout */
+    align-items: center;
+    width: 100%; /* Fill the container width */
+    justify-content: space-between;
+    
+    padding: 0; /* Remove padding to fit container */
 }
 
+.ant-tree-treenode {
+    display: flex;
+     display: flex;
+    justify-content: start;
+    align-items: center;
+    padding: 8px 0px;
+    width: 100%; /* Fill the container width */
+    border-bottom: 1px solid #f0f0f0;
+}
+.ant-tree-title {
+    flex: 1; /* Fill the remaining space */
+    margin: 0px; /* Remove default margin */
+    padding: 5px 0px; /* Add padding for spacing */
+    cursor: pointer; /* Change cursor to pointer */
+}
+
+/* Other styles unchanged */
 .adjust-button {
     background-color: #002766;
     color: white;
@@ -129,13 +139,6 @@
     background-color: #002766;
 }
 
-.ant-tree-node-content-wrapper {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between; /* Ensure space between elements */
-    padding-right: 16px;
-}
 
 .ant-tree-switcher {
     display: none;
@@ -146,10 +149,7 @@
     cursor: pointer;
 }
 
-.tree-table .ant-tree-treenode {
-    flex-direction: row;
-    width: 100%;
-}
+
 
 .mcf-increased {
     color: red;

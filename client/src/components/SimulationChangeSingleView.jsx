@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Layout, Row, Col, Card, Button, Tree, message } from 'antd';
+import { Layout, Row, Col, Card, Button, Tree } from 'antd';
 import { Typography } from 'antd';
 import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
@@ -80,13 +80,11 @@ const ComponentTree = ({ product }) => {
 
     return (
         <Layout>
-            {/* Header for simulation view selection */}
             <SimulationHeader selectedView={selectedView} setSelectedView={setSelectedView} />
             <Content>
                 {selectedView === 'tableView' ? (
                     <div>
                         <Row gutter={16}>
-                            {/* Left column: original components */}
                             <Col span={12}>
                                 <Card style={{ marginBottom: 20 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
@@ -107,6 +105,8 @@ const ComponentTree = ({ product }) => {
                                     <div className="tree-container">
                                         <div className="tree-header">
                                             <div className="header-cell">Part Name</div>
+                                            <div className="header-cell">Quantity</div>
+                                            <div className="header-cell">Total Weight</div>
                                             <div className="header-cell">Material</div>
                                             <div className="header-cell">Mcf (kg CO₂e)</div>
                                             <div className="header-cell">Action</div>
@@ -122,7 +122,6 @@ const ComponentTree = ({ product }) => {
                                     </div>
                                 </Card>
                             </Col>
-                            {/* Right column: adjusted components */}
                             <Col span={12}>
                                 <Card style={{ marginBottom: 20 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
@@ -143,6 +142,8 @@ const ComponentTree = ({ product }) => {
                                     <div className="tree-container">
                                         <div className="tree-header">
                                             <div className="header-cell">Part Name</div>
+                                            <div className="header-cell">Quantity</div>
+                                            <div className="header-cell">Total Weight</div>
                                             <div className="header-cell">Material</div>
                                             <div className="header-cell">Mcf (kg CO₂e)</div>
                                             <div className="header-cell">Change</div>
@@ -161,11 +162,9 @@ const ComponentTree = ({ product }) => {
                         </Row>
                     </div>
                 ) : (
-                    // Chart view for MCF data
                     <WaterfallChart originalData={originalData} adjustedData={adjustedData} />
                 )}
             </Content>
-            {/* Modal for choosing material */}
             <ModalChooseMaterial
                 isOpen={isChooseModalOpen}
                 onClose={() => setChooseModalOpen(false)}
