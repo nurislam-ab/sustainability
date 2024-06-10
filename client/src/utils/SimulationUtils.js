@@ -144,7 +144,7 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
                 <div className={`tree-node-material ${isRightTable ? materialClassName : ''}`}>
                     {isRightTable && adjustedNode.newmaterialName ? adjustedNode.newmaterialName : adjustedNode.componentMaterial?.name || (percentageChange ? '' : <MinusOutlined />)}
                 </div>
-                <div className={`tree-node-mcf ${isRightTable ? mcfClassName : ''}`}>{adjustedNode.total_quantity_mcf + " kg CO₂e" || (percentageChange ? '' : <MinusOutlined />)}</div>
+                <div className={`tree-node-mcf ${isRightTable ? mcfClassName : ''}`}>{adjustedNode.total_quantity_mcf || (percentageChange ? '' : <MinusOutlined />)}</div>
                 <div className="tree-node-action">
                     {node.children && node.children.length > 0 && (
                         <span

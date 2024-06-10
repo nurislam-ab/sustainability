@@ -2,53 +2,64 @@ import React from 'react';
 import Plot from 'react-plotly.js';
 
 const WaterfallChart = ({ originalData, adjustedData }) => {
-    // Define the labels for the x-axis
-    const xData = ['Erregersystem', 'G-AlSi10Mg', '1.3505', '1.0715', 'Membranspeicher', '1.0726', 'ETG100', 'Sonstiges', 'Gesamt'];
+  // Calculate differences and percentage changes
+  const differenceData = originalData.map((data, index) => {
+    const difference = adjustedData[index].y - data.y;
+    const percentageChange = ((difference / data.y) * 100).toFixed(2);
+    return {
+      name: data.name,
+      y: difference,
+      percentageChange,
+    };
+  });
 
-    // Ensure originalData and adjustedData are arrays of the same length
-    if (originalData.length !== adjustedData.length) {
-        console.error("originalData and adjustedData must be arrays of the same length");
-        return null;
-    }
+  const originalTrace = {
+    x: originalData.map(data => data.name),
+    y: originalData.map(data => data.y),
+    name: 'Original Data',
+    type: 'bar',
+    marker: { color: 'blue' },
+  };
 
-    // Calculate the delta for each material
-    const deltaData = adjustedData.map((value, index) => value - originalData[index]);
+  const differenceTrace = {
+    x: differenceData.map(data => data.name),
+    y: differenceData.map(data => data.y),
+    name: 'Difference',
+    type: 'bar',
+    marker: {
+      color: differenceData.map(data => (data.y < 0 ? 'green' : 'red')),
+    },
+  };
 
-    return (
-        <Plot
-            data={[
-                {
-                    x: xData,
-                    y: originalData,
-                    type: 'bar',
-                    name: 'Original Emissions',
-                    marker: { color: 'blue' },
-                },
-                {
-                    x: xData,
-                    y: deltaData,
-                    type: 'bar',
-                    name: 'Adjusted Emissions',
-                    marker: { color: 'green', pattern: { shape: '/' } },
-                    base: originalData,
-                }
-            ]}
-            layout={{
-                barmode: 'stack',
-                title: 'CO2e Emission per Material (in group)',
-                xaxis: { title: 'Werkstoff (-gruppen)' },
-                yaxis: { title: 'kg CO2' },
-                showlegend: true,
-                annotations: xData.map((x, index) => ({
-                    x: x,
-                    y: originalData[index] + deltaData[index],
-                    text: `${adjustedData[index]}`,
-                    showarrow: false,
-                    font: { color: 'black' }
-                }))
-            }}
-        />
-    );
+  const data = [originalTrace, differenceTrace];
+
+  const layout = {
+    barmode: 'stack',
+    title: 'Waterfall Chart',
+    xaxis: {
+      title: 'Names',
+    },
+    yaxis: {
+      title: 'Values',
+    },
+    annotations: differenceData.map((data, index) => ({
+      x: data.name,
+      y: originalData[index].y + data.y,
+      text: `${data.percentageChange}%`,
+      showarrow: false,
+      font: {
+        color: 'white',
+        size: 12, // Keeping the font size consistent
+      },
+    })),
+  };
+
+  return (
+    <Plot
+      data={data}
+      layout={layout}
+    />
+  );
 };
 
 export default WaterfallChart;
