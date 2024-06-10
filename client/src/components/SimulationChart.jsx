@@ -89,28 +89,16 @@
 
 // export default SimulationChart;
 
-// SimulationChart.js
-import React from "react";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  ResponsiveContainer,
-} from "recharts";
+import React from 'react';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 
-const data = [
-  { name: "Motor", MCF: 500, altMCF: 450 },
-  { name: "Gears", MCF: 400, altMCF: 380 },
-  { name: "Body", MCF: 2000, altMCF: 1800 },
-  { name: "Wheel", MCF: 1500, altMCF: 1400 },
-  { name: "Spare Wheel", MCF: 300, altMCF: 250 },
-];
+const SimulationChart = ({ productMaterials = [] }) => {
+  const data = productMaterials.map((material) => ({
+    name: material.materialName,
+    MCF: material.totalMcf,
+    altMCF: material.totalMcf, 
+  }));
 
-const SimulationChart = () => {
   return (
     <div style={{ display: "flex", justifyContent: "space-around" }}>
       <ResponsiveContainer width="100%" height={600}>
@@ -129,6 +117,7 @@ const SimulationChart = () => {
           <Tooltip />
           <Legend />
           <Bar dataKey="MCF" fill="#8884d8" name="MCF" />
+          
           <Bar dataKey="altMCF" fill="#82ca9d" name="Alt MCF" />
         </BarChart>
       </ResponsiveContainer>
