@@ -2,13 +2,12 @@ import React from 'react';
 import Plot from 'react-plotly.js';
 
 const WaterfallChart = ({ originalData, adjustedData }) => {
-  // Calculate differences and percentage changes
-  const differenceData = originalData.map((data, index) => {
+  // Calculate percentage changes
+  const percentageChanges = originalData.map((data, index) => {
     const difference = adjustedData[index].y - data.y;
     const percentageChange = ((difference / data.y) * 100).toFixed(2);
     return {
       name: data.name,
-      y: difference,
       percentageChange,
     };
   });
@@ -21,20 +20,32 @@ const WaterfallChart = ({ originalData, adjustedData }) => {
     marker: { color: 'blue' },
   };
 
-  const differenceTrace = {
-    x: differenceData.map(data => data.name),
-    y: differenceData.map(data => data.y),
-    name: 'Difference',
+  const adjustedTrace = {
+    x: adjustedData.map(data => data.name),
+    y: adjustedData.map(data => data.y),
+    name: 'Adjusted Data',
     type: 'bar',
-    marker: {
-      color: differenceData.map(data => (data.y < 0 ? 'green' : 'red')),
-    },
+    marker: { color: 'orange' },
   };
 
-  const data = [originalTrace, differenceTrace];
+  const data = [originalTrace, adjustedTrace];
+
+  const annotations = adjustedData.map((data, index) => ({
+    x: data.name,
+    y: data.y,
+    text: `${percentageChanges[index].percentageChange}%`,
+    showarrow: true,
+    xanchor: 'center',
+    yanchor: 'bottom',
+    
+    font: {
+      color: data.y < originalData[index].y ? 'green' : 'red',
+      size: 12,
+    },
+  }));
 
   const layout = {
-    barmode: 'stack',
+    barmode: 'group', // Group the bars instead of stacking them
     title: 'Waterfall Chart',
     xaxis: {
       title: 'Names',
@@ -42,16 +53,7 @@ const WaterfallChart = ({ originalData, adjustedData }) => {
     yaxis: {
       title: 'Values',
     },
-    annotations: differenceData.map((data, index) => ({
-      x: data.name,
-      y: originalData[index].y + data.y,
-      text: `${data.percentageChange}%`,
-      showarrow: false,
-      font: {
-        color: 'white',
-        size: 12, // Keeping the font size consistent
-      },
-    })),
+    annotations: annotations,
   };
 
   return (
