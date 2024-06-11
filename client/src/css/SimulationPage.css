@@ -1,6 +1,8 @@
 /* Container padding */
 .simulation-container {
-    padding: 20px;
+    
+    padding-bottom: 20px;
+    
 }
 
 /* Flexbox for simulation content */

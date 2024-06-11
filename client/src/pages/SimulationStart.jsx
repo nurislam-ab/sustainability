@@ -20,7 +20,7 @@ const SimulationSelection = () => {
       
         {!showContent && (
           <Header>
-          <Title level={1}>New Simulation</Title>
+          <Title style={{ color:"#002766"}} level={1}>New Simulation</Title>
           </Header>
         )}
       

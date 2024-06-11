@@ -5,7 +5,7 @@ const { Title } = Typography;
 
 const SimulationHeader = ({ selectedView, setSelectedView }) => {
   return (
-    <div>
+    <div style={{backgroundColor:"white"}}>
       <div
         style={{
           display: "flex",
@@ -13,7 +13,7 @@ const SimulationHeader = ({ selectedView, setSelectedView }) => {
           alignItems: "center",
         }}
       >
-        <Title level={1}>Simulation</Title>
+        <Title style={{color:"#002766"}}level={1}>Simulation</Title>
         <Radio.Group
           onChange={(e) => setSelectedView(e.target.value)}
           value={selectedView}
