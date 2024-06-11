@@ -6,6 +6,7 @@ import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
 import WaterfallChart from './WaterfallChart';
+import WaterfallChart2 from './WaterfallChart2';
 import { 
     fetchProductComponents, 
     calculateNewMCF, 
@@ -162,7 +163,7 @@ const ComponentTree = ({ product }) => {
                         </Row>
                     </div>
                 ) : (
-                    <WaterfallChart originalData={originalData} adjustedData={adjustedData} />
+                    <WaterfallChart2 originalData={originalData} adjustedData={adjustedData} />
                 )}
             </Content>
             <ModalChooseMaterial
