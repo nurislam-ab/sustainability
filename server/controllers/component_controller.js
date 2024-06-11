@@ -1,7 +1,3 @@
-// import Component from "../models/Component.js";
-// import Product from "../models/Product.js";
-// import Material from "../models/Material.js";
-
 import { Component, Product, Material } from "../models/index.js";
 
 // Create a new component
@@ -16,6 +12,9 @@ export const createComponent = async (req, res) => {
     total_quantity_mcf,
     is_lowest_hierarchy = 0,
     material_id,
+    total_quantity_weight,
+    single_quantity_mcf,
+    mcf,
   } = req.body;
 
   if (is_lowest_hierarchy && !material_id) {
@@ -35,6 +34,9 @@ export const createComponent = async (req, res) => {
       total_quantity_mcf,
       is_lowest_hierarchy: is_lowest_hierarchy ? 1 : 0,
       material_id,
+      total_quantity_weight,
+      single_quantity_mcf,
+      mcf,
     });
     res.status(201).json(newComponent);
   } catch (err) {
@@ -94,6 +96,9 @@ export const updateComponent = async (req, res) => {
     total_quantity_mcf,
     is_lowest_hierarchy,
     material_id,
+    total_quantity_weight,
+    single_quantity_mcf,
+    mcf,
   } = req.body;
 
   if (is_lowest_hierarchy && !material_id) {
@@ -114,6 +119,10 @@ export const updateComponent = async (req, res) => {
       component.total_quantity_mcf = total_quantity_mcf;
       component.is_lowest_hierarchy = is_lowest_hierarchy;
       component.material_id = material_id;
+      component.total_quantity_weight = total_quantity_weight;
+      component.single_quantity_mcf = single_quantity_mcf;
+      component.mcf = mcf;
+
       await component.save();
       res.json(component);
     } else {

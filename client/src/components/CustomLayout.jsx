@@ -6,7 +6,7 @@ import { Breadcrumb, Divider, Dropdown, Layout, Menu, Typography } from "antd";
 import { AppstoreOutlined, BarsOutlined, DatabaseOutlined, DownOutlined, FileTextOutlined, HomeOutlined, ImportOutlined, PlayCircleOutlined, PlusOutlined, ProductOutlined, ProfileOutlined, QuestionCircleOutlined, SettingOutlined, ShoppingCartOutlined } from "@ant-design/icons";
 
 import { AdminContext } from "../AdminContext";
-import TelusioLogo from "../actions/Telusio.svg";
+import TelusioLogo from "../assets/Telusio.svg";
 
 import "../css/Layout.css";
 const { Header, Footer, Sider, Content } = Layout;

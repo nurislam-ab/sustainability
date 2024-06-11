@@ -16,7 +16,7 @@ const ProductCategory = sequelize.define(
   },
   {
     tableName: "ProductCategories",
-    timestamps: false,
+    timestamps: true,
   }
 );
 

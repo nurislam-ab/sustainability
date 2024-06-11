@@ -1,10 +1,17 @@
 // src/components/MaterialCategoryModal.js
 import React, { useEffect } from "react";
 import { Modal, Form, Input, message } from "antd";
-import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  createMaterialCategory,
+  updateMaterialCategory,
+} from "../store/actions/materialCategoryActions";
 
 const MaterialCategoryModal = ({ visible, onClose, category }) => {
   const [form] = Form.useForm();
+
+  const dispatch = useDispatch();
+  const { success, error } = useSelector((state) => state.materialCategories);
 
   useEffect(() => {
     if (category) {
@@ -14,25 +21,32 @@ const MaterialCategoryModal = ({ visible, onClose, category }) => {
     }
   }, [category, form]);
 
+  useEffect(() => {
+    if (success) {
+      message.success(
+        category
+          ? "Material Category updated successfully"
+          : "Material Category created successfully"
+      );
+      onClose();
+    }
+
+    if (error) {
+      message.error("Failed to save material category");
+    }
+  }, [success, error, category, onClose]);
+
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
       if (category) {
-        await axios.put(
-          `http://localhost:3001/api/material-categories/${category.id}`,
-          values
-        );
-        message.success("Category updated successfully");
+        await dispatch(updateMaterialCategory(category.id, values));
       } else {
-        await axios.post(
-          "http://localhost:3001/api/material-categories",
-          values
-        );
-        message.success("Category created successfully");
+        await dispatch(createMaterialCategory(values));
       }
       onClose();
     } catch (error) {
-      message.error("Failed to save category");
+      message.error("Failed to save material category");
     }
   };
 

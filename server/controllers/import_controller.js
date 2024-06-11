@@ -66,11 +66,14 @@ const processRows = async (rows, images) => {
       name,
       productCategory,
       productImage,
+      materialName,
       level,
+      isLowestHierarchy,
       quantity,
       weight,
-      isLowestHierarchy,
-      materialName,
+      totalQuantityWeight,
+      singleQuantityMcf,
+      mcf,
       totalQuantityMcf,
     ] = row;
 
@@ -94,6 +97,9 @@ const processRows = async (rows, images) => {
       parent_id: null,
       image: productImage || null,
       category_id: categoryID || null,
+      total_quantity_weight: totalQuantityWeight,
+      single_quantity_mcf: singleQuantityMcf,
+      mcf: mcf,
     };
 
     if (component.level === 1) {
@@ -117,18 +123,14 @@ const processRows = async (rows, images) => {
 
   // Assign image data
   for (const product of products) {
-    if (product.product_image) {
+    if (product.image) {
       const imageFile = images.find((img) =>
-        img.relativePath.endsWith(product.product_image)
+        img.relativePath.endsWith(product.image)
       );
       if (imageFile) {
-        const imagePath = path.join(
-          __dirname,
-          "../uploads",
-          product.product_image
-        );
+        const imagePath = path.join(__dirname, "../uploads", product.image);
         await fs.promises.writeFile(imagePath, imageFile.data);
-        product.product_image = imagePath;
+        product.image;
       }
     }
   }

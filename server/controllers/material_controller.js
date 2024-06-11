@@ -1,6 +1,3 @@
-// import Material from "../models/Material.js";
-// import MaterialCategory from "../models/MaterialCategory.js";
-
 import { Material, MaterialCategory } from "../models/index.js";
 
 // Create a new material
@@ -44,7 +41,7 @@ export const getMaterialById = async (req, res) => {
     const material = await Material.findByPk(id, {
       include: {
         model: MaterialCategory,
-        as: "materialCategory"
+        as: "materialCategory",
       },
     });
     if (material) {

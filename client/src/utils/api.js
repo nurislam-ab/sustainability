@@ -33,3 +33,10 @@ export const fetchProductData = async () => {
     throw error;
   }
 };
+
+export const api = axios.create({
+  baseURL: process.env.REACT_APP_API_URL, // Add your API base URL here
+  headers: {
+    "Content-Type": "application/json",
+  },
+});

@@ -1,4 +1,3 @@
-// import ProductCategory from "../models/ProductCategory.js";
 import { ProductCategory } from "../models/index.js";
 
 // Create a new product category

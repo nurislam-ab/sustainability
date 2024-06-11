@@ -1,46 +1,47 @@
 // src/components/CategoryList.js
-import React, { useState, useEffect } from "react";
-import { Table, Button, Modal, Input, Space, message } from "antd";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Table, Button, Space, message } from "antd";
 import { EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import axios from "axios";
+import {
+  fetchProductCategories,
+  deleteProductCategory,
+} from "../store/actions/productCategoryActions";
 import CategoryModal from "./CategoryModal";
 
 const CategoryList = ({ onSelectCategory }) => {
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+  const { categories, loading, error } = useSelector(
+    (state) =>
+      state.productCategories || { categories: [], loading: false, error: null }
+  );
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   useEffect(() => {
-    fetchCategories();
-  }, []);
+    dispatch(fetchProductCategories());
+  }, [dispatch]);
 
-  const fetchCategories = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get(
-        "http://localhost:3001/api/product-categories"
-      );
-      setCategories(response.data);
-    } catch (error) {
+  useEffect(() => {
+    if (error) {
       message.error("Failed to fetch categories");
     }
-    setLoading(false);
-  };
+  }, [error]);
 
   const handleEditCategory = (category) => {
     setSelectedCategory(category);
     setIsModalVisible(true);
   };
 
-  const handleDeleteCategory = async (id) => {
-    try {
-      await axios.delete(`http://localhost:3001/api/product-categories/${id}`);
-      fetchCategories();
-      message.success("Category deleted successfully");
-    } catch (error) {
-      message.error("Failed to delete category");
-    }
+  const handleDeleteCategory = (id) => {
+    dispatch(deleteProductCategory(id))
+      .then(() => {
+        dispatch(fetchProductCategories());
+        message.success("Category deleted successfully");
+      })
+      .catch(() => {
+        message.error("Failed to delete category");
+      });
   };
 
   const handleAddCategory = () => {
@@ -50,7 +51,7 @@ const CategoryList = ({ onSelectCategory }) => {
 
   const handleModalClose = () => {
     setIsModalVisible(false);
-    fetchCategories();
+    dispatch(fetchProductCategories());
   };
 
   const columns = [

@@ -1,10 +1,16 @@
 // src/components/CategoryModal.js
 import React, { useEffect } from "react";
 import { Modal, Form, Input, message } from "antd";
-import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  createProductCategory,
+  updateProductCategory,
+} from "../store/actions/productCategoryActions";
 
 const CategoryModal = ({ visible, onClose, category }) => {
   const [form] = Form.useForm();
+  const dispatch = useDispatch();
+  const { success, error } = useSelector((state) => state.productCategories);
 
   useEffect(() => {
     if (category) {
@@ -14,21 +20,28 @@ const CategoryModal = ({ visible, onClose, category }) => {
     }
   }, [category, form]);
 
+  useEffect(() => {
+    if (success) {
+      message.success(
+        category
+          ? "Category updated successfully"
+          : "Category created successfully"
+      );
+      onClose();
+    }
+
+    if (error) {
+      message.error("Failed to save category");
+    }
+  }, [success, error, category, onClose]);
+
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
       if (category) {
-        await axios.put(
-          `http://localhost:3001/api/product-categories/${category.id}`,
-          values
-        );
-        message.success("Category updated successfully");
+        await dispatch(updateProductCategory(category.id, values));
       } else {
-        await axios.post(
-          "http://localhost:3001/api/product-categories",
-          values
-        );
-        message.success("Category created successfully");
+        await dispatch(createProductCategory(values));
       }
       onClose();
     } catch (error) {

@@ -2,31 +2,35 @@
 import React, { useState, useEffect } from "react";
 import { Table, Button, Space, message } from "antd";
 import { EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
-import axios from "axios";
 import MaterialCategoryModal from "./MaterialCategoryModal";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  deleteMaterialCategory,
+  fetchMaterialCategories,
+} from "../store/actions/materialCategoryActions";
 
 const MaterialCategoryList = ({ onSelectCategory }) => {
-  const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const dispatch = useDispatch();
+  const { categories, loading, error } = useSelector(
+    (state) =>
+      state.materialCategories || {
+        categories: [],
+        loading: false,
+        error: null,
+      }
+  );
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
 
   useEffect(() => {
-    fetchCategories();
-  }, []);
+    dispatch(fetchMaterialCategories());
+  }, [dispatch]);
 
-  const fetchCategories = async () => {
-    setLoading(true);
-    try {
-      const response = await axios.get(
-        "http://localhost:3001/api/material-categories"
-      );
-      setCategories(response.data);
-    } catch (error) {
-      message.error("Failed to fetch categories");
+  useEffect(() => {
+    if (error) {
+      message.error("Failed to fetch material categories");
     }
-    setLoading(false);
-  };
+  }, [error]);
 
   const handleEditCategory = (category) => {
     setSelectedCategory(category);
@@ -34,13 +38,14 @@ const MaterialCategoryList = ({ onSelectCategory }) => {
   };
 
   const handleDeleteCategory = async (id) => {
-    try {
-      await axios.delete(`http://localhost:3001/api/material-categories/${id}`);
-      fetchCategories();
-      message.success("Category deleted successfully");
-    } catch (error) {
-      message.error("Failed to delete category");
-    }
+    dispatch(deleteMaterialCategory(id))
+      .then(() => {
+        dispatch(fetchMaterialCategories());
+        message.success("Material Category deleted successfully");
+      })
+      .catch(() => {
+        message.error("Failed to delete material category");
+      });
   };
 
   const handleAddCategory = () => {
@@ -50,7 +55,7 @@ const MaterialCategoryList = ({ onSelectCategory }) => {
 
   const handleModalClose = () => {
     setIsModalVisible(false);
-    fetchCategories();
+    dispatch(fetchMaterialCategories());
   };
 
   const columns = [

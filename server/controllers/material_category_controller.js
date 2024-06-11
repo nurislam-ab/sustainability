@@ -1,4 +1,3 @@
-// import MaterialCategory from "../models/MaterialCategory.js";
 import { MaterialCategory } from "../models/index.js";
 
 // Create a new material category

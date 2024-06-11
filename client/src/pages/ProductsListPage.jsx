@@ -1,8 +1,9 @@
-// src/pages/ProductList.jsx
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Card, Input, Select, Tag, Row, Col, Button, DatePicker } from "antd";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import { useSelector, useDispatch } from "react-redux";
+import { fetchProducts } from "../store/actions/productActions";
+import { fetchProductCategories } from "../store/actions/productCategoryActions";
 import moment from "moment";
 
 const { Search } = Input;
@@ -10,46 +11,30 @@ const { Option } = Select;
 const { RangePicker } = DatePicker;
 
 const ProductListPage = () => {
-  const [products, setProducts] = useState([]);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const { products, loading: productsLoading } = useSelector(
+    (state) => state.products
+  );
+  const { categories, loading: categoriesLoading } = useSelector(
+    (state) => state.productCategories
+  );
+
   const [filteredProducts, setFilteredProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [sortOrder, setSortOrder] = useState("name_asc");
   const [dateRange, setDateRange] = useState([]);
-  const navigate = useNavigate();
-
-  console.log("Products", products);
 
   useEffect(() => {
-    fetchProducts();
-    fetchCategories();
-  }, []);
+    dispatch(fetchProducts());
+    dispatch(fetchProductCategories());
+  }, [dispatch]);
 
   useEffect(() => {
     filterAndSortProducts();
   }, [searchTerm, selectedCategory, sortOrder, dateRange, products]);
-
-  const fetchProducts = async () => {
-    try {
-      const response = await axios.get("http://localhost:3001/api/products");
-      setProducts(response.data);
-      setFilteredProducts(response.data);
-    } catch (error) {
-      console.error("Failed to fetch products", error);
-    }
-  };
-
-  const fetchCategories = async () => {
-    try {
-      const response = await axios.get(
-        "http://localhost:3001/api/product-categories"
-      );
-      setCategories(response.data);
-    } catch (error) {
-      console.error("Failed to fetch categories", error);
-    }
-  };
 
   const filterAndSortProducts = () => {
     let result = [...products];
@@ -126,6 +111,7 @@ const ProductListPage = () => {
             placeholder="Filter by category"
             onChange={handleCategoryChange}
             style={{ width: "100%" }}
+            loading={categoriesLoading}
           >
             <Option value={null}>All Categories</Option>
             {categories.map((category) => (
@@ -162,13 +148,21 @@ const ProductListPage = () => {
           <Col span={8} key={product.id}>
             <Card
               hoverable
-              cover={<img alt={product.name} src={product.image} />}
+              cover={
+                <img
+                  alt={product.name}
+                  src={`${process.env.REACT_APP_BASE_URL}/uploads/${product.image}`}
+                />
+              }
               onClick={() => navigate(`/products/${product.id}`)}
             >
               <Card.Meta
                 title={product.name}
                 description={
-                  <Tag>{product.productCategory?.name ?? "No category"}</Tag>
+                  <>
+                    <Tag>{product.productCategory?.name ?? "No category"}</Tag>
+                    <div>{`${product.name}`}</div>
+                  </>
                 }
               />
             </Card>
