@@ -3,13 +3,13 @@ import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, R
 
 // Helper function to process the data
 const processData = (originalData, adjustedData) => {
-  let cumulativeOriginal = 0;
   let cumulativeAdjusted = 0;
 
   return originalData.map((entry, index) => {
     const adjustedEntry = adjustedData.find(adj => adj.name === entry.name) || {};
     const adjustment = adjustedEntry.y - entry.y;
     const percentageChange = entry.y !== 0 ? ((adjustedEntry.y - entry.y) / entry.y) * 100 : 0;
+    const adjustedY = adjustedEntry.y || entry.y;
 
     if (entry.isSum) {
       return {
@@ -20,23 +20,21 @@ const processData = (originalData, adjustedData) => {
         isSum: true,
         percentageChange,
         original: entry.y,
-        adjusted: adjustedEntry.y || entry.y
+        adjusted: adjustedY
       };
     } else {
-      const prevCumulativeOriginal = cumulativeOriginal;
       const prevCumulativeAdjusted = cumulativeAdjusted;
-      cumulativeOriginal += entry.y;
-      cumulativeAdjusted += adjustedEntry.y || entry.y;
-      
+      cumulativeAdjusted += adjustedY;
+
       return {
         name: entry.name,
         uv: entry.y,
-        pv: prevCumulativeOriginal,
+        pv: prevCumulativeAdjusted,
         adjustment,
         adjustmentPv: prevCumulativeAdjusted,
         percentageChange,
         original: entry.y,
-        adjusted: adjustedEntry.y || entry.y
+        adjusted: adjustedY
       };
     }
   });
