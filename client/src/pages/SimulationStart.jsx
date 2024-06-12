@@ -24,7 +24,7 @@ const SimulationSelection = () => {
           </Header>
         )}
       
-      <Content style={{ padding: "20px" }}>
+      <Content>
 
         <SimulationModeSelection
           products={products}
