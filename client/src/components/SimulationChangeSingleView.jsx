@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Layout, Row, Col, Card, Button, Tree } from 'antd';
+import { Layout, Row, Col, Card, Button, Tree, InputNumber } from 'antd'; // Import InputNumber
 import { Typography } from 'antd';
 import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
@@ -57,16 +57,18 @@ const ComponentTree = ({ product }) => {
     };
 
     // Handle material selection from the modal
-    const handleMaterialSelect = (material) => {
+    const handleMaterialSelect = (material, weight, quantity) => {
         if (selectedNode) {
             const newMCF = calculateNewMCF(selectedNode, material);
             setAdjustedComponents((prevState) => ({
                 ...prevState,
                 [selectedNode.id]: {
                     ...selectedNode,
-                    newmaterialName: material.name,
+                    newMaterialName: material.name,
                     factor_value: material.factor_value,
                     total_quantity_mcf: newMCF,
+                    weight: weight,
+                    quantity: quantity,
                 },
             }));
             setChooseModalOpen(false);
@@ -109,7 +111,7 @@ const ComponentTree = ({ product }) => {
                                             <div className="header-cell">Quantity</div>
                                             <div className="header-cell">Total Weight</div>
                                             <div className="header-cell">Material</div>
-                                            <div className="header-cell">Mcf (kg CO₂e)</div>
+                                            <div className="header-cell">MCF (kg CO₂e)</div>
                                             <div className="header-cell">Action</div>
                                         </div>
                                         <Tree
@@ -146,7 +148,7 @@ const ComponentTree = ({ product }) => {
                                             <div className="header-cell">Quantity</div>
                                             <div className="header-cell">Total Weight</div>
                                             <div className="header-cell">Material</div>
-                                            <div className="header-cell">Mcf (kg CO₂e)</div>
+                                            <div className="header-cell">MCF (kg CO₂e)</div>
                                             <div className="header-cell">Change</div>
                                         </div>
                                         <Tree

@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, Input, Radio, List, message } from 'antd';
+import { Modal, Button, Input, Radio, List, message, InputNumber } from 'antd'; // Import InputNumber
 import axios from 'axios';
 
 const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial }) => {
     const [selectedMaterial, setSelectedMaterial] = useState(null);
     const [materials, setMaterials] = useState([]);
+    const [weight, setWeight] = useState(0); // State for weight
+    const [quantity, setQuantity] = useState(0); // State for quantity
 
     useEffect(() => {
         fetchMaterials();
@@ -21,7 +23,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial }) => {
 
     const handleOk = () => {
         if (selectedMaterial) {
-            onSelectMaterial(selectedMaterial);
+            onSelectMaterial(selectedMaterial, weight, quantity); // Pass weight and quantity
         } else {
             message.error("Please select a material");
         }
@@ -56,6 +58,16 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial }) => {
                     </List.Item>
                 )}
             />
+            <div style={{ marginTop: '20px' }}>
+                <div style={{ marginBottom: '10px' }}>
+                    <span>Weight (kg): </span>
+                    <InputNumber min={0} value={weight} onChange={(value) => setWeight(value)} />
+                </div>
+                <div>
+                    <span>Quantity: </span>
+                    <InputNumber min={0} value={quantity} onChange={(value) => setQuantity(value)} />
+                </div>
+            </div>
         </Modal>
     );
 };
