@@ -1,6 +1,7 @@
+// Import necessary modules and functions
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
-import { Layout, Row, Col, Card, Button, Tree, InputNumber } from 'antd'; // Import InputNumber
+import { Layout, Row, Col, Card, Button, Tree } from 'antd';
 import { Typography } from 'antd';
 import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
@@ -9,7 +10,6 @@ import WaterfallChart from './WaterfallChart';
 import { 
     fetchProductComponents, 
     calculateNewMCF, 
-    calculatePercentageChange, 
     parseTreeData, 
     calculateTotalMCF, 
     calculateTotalWeight 
@@ -56,18 +56,22 @@ const ComponentTree = ({ product }) => {
     };
 
     // Handle material selection from the modal
-    const handleMaterialSelect = (material, weight, quantity) => {
+    const handleMaterialSelect = (material) => {
         if (selectedNode) {
-            const newMCF = calculateNewMCF(selectedNode, material);
+            const newWeight = material.adjustedWeight || selectedNode.weight;
+            const newQuantity = material.adjustedQuantity || selectedNode.quantity;
+
+            const newMCF = calculateNewMCF({ ...selectedNode, weight: newWeight }, material);
+
             setAdjustedComponents((prevState) => ({
                 ...prevState,
                 [selectedNode.id]: {
                     ...selectedNode,
-                    newMaterialName: material.name,
+                    weight: newWeight,
+                    quantity: newQuantity,
+                    newmaterialName: material.name,
                     factor_value: material.factor_value,
                     total_quantity_mcf: newMCF,
-                    weight: weight,
-                    quantity: quantity,
                 },
             }));
             setChooseModalOpen(false);
@@ -110,7 +114,7 @@ const ComponentTree = ({ product }) => {
                                             <div className="header-cell">Quantity</div>
                                             <div className="header-cell">Total Weight</div>
                                             <div className="header-cell">Material</div>
-                                            <div className="header-cell">MCF (kg CO₂e)</div>
+                                            <div className="header-cell">Mcf (kg CO₂e)</div>
                                             <div className="header-cell">Action</div>
                                         </div>
                                         <Tree
@@ -147,7 +151,7 @@ const ComponentTree = ({ product }) => {
                                             <div className="header-cell">Quantity</div>
                                             <div className="header-cell">Total Weight</div>
                                             <div className="header-cell">Material</div>
-                                            <div className="header-cell">MCF (kg CO₂e)</div>
+                                            <div className="header-cell">Mcf (kg CO₂e)</div>
                                             <div className="header-cell">Change</div>
                                         </div>
                                         <Tree
@@ -171,6 +175,7 @@ const ComponentTree = ({ product }) => {
                 isOpen={isChooseModalOpen}
                 onClose={() => setChooseModalOpen(false)}
                 onSelectMaterial={handleMaterialSelect}
+                selectedNode={selectedNode} // <-- Pass the selectedNode to the modal
             />
         </Layout>
     );

@@ -1,16 +1,23 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, Input, Radio, List, message, InputNumber } from 'antd'; // Import InputNumber
+import { Modal, Button, Input, Radio, List, message } from 'antd';
 import axios from 'axios';
 
-const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial }) => {
+const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode }) => {
     const [selectedMaterial, setSelectedMaterial] = useState(null);
     const [materials, setMaterials] = useState([]);
-    const [weight, setWeight] = useState(0); // State for weight
-    const [quantity, setQuantity] = useState(0); // State for quantity
+    const [weight, setWeight] = useState("");
+    const [quantity, setQuantity] = useState("");
 
     useEffect(() => {
         fetchMaterials();
     }, []);
+
+    useEffect(() => {
+        if (selectedNode) {
+            setWeight(selectedNode.weight);
+            setQuantity(selectedNode.quantity);
+        }
+    }, [selectedNode]);
 
     const fetchMaterials = async () => {
         try {
@@ -23,7 +30,12 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial }) => {
 
     const handleOk = () => {
         if (selectedMaterial) {
-            onSelectMaterial(selectedMaterial, weight, quantity); // Pass weight and quantity
+            const adjustedMaterial = {
+                ...selectedMaterial,
+                adjustedWeight: weight,
+                adjustedQuantity: quantity,
+            };
+            onSelectMaterial(adjustedMaterial);
         } else {
             message.error("Please select a material");
         }
@@ -59,14 +71,18 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial }) => {
                 )}
             />
             <div style={{ marginTop: '20px' }}>
-                <div style={{ marginBottom: '10px' }}>
-                    <span>Weight (kg): </span>
-                    <InputNumber min={0} value={weight} onChange={(value) => setWeight(value)} />
-                </div>
-                <div>
-                    <span>Quantity: </span>
-                    <InputNumber min={0} value={quantity} onChange={(value) => setQuantity(value)} />
-                </div>
+                <label>Weight (kg):</label>
+                <Input 
+                    value={weight} 
+                    onChange={(e) => setWeight(e.target.value)} 
+                    style={{ marginTop: '5px', marginBottom: '10px' }} 
+                />
+                <label>Quantity:</label>
+                <Input 
+                    value={quantity} 
+                    onChange={(e) => setQuantity(e.target.value)} 
+                    style={{ marginTop: '5px' }} 
+                />
             </div>
         </Modal>
     );
