@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip } from 'recharts';
+import { BarChart, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, ResponsiveContainer } from 'recharts';
 
 // Helper function to process the data
 const processData = (originalData, adjustedData) => {
@@ -9,6 +9,7 @@ const processData = (originalData, adjustedData) => {
   return originalData.map((entry, index) => {
     const adjustedEntry = adjustedData.find(adj => adj.name === entry.name) || {};
     const adjustment = adjustedEntry.y - entry.y;
+    const percentageChange = entry.y !== 0 ? ((adjustedEntry.y - entry.y) / entry.y) * 100 : 0;
 
     if (entry.isSum) {
       return {
@@ -16,7 +17,10 @@ const processData = (originalData, adjustedData) => {
         uv: entry.y,
         pv: 0,
         adjustment,
-        isSum: true
+        isSum: true,
+        percentageChange,
+        original: entry.y,
+        adjusted: adjustedEntry.y || entry.y
       };
     } else {
       const prevCumulativeOriginal = cumulativeOriginal;
@@ -29,33 +33,51 @@ const processData = (originalData, adjustedData) => {
         uv: entry.y,
         pv: prevCumulativeOriginal,
         adjustment,
-        adjustmentPv: prevCumulativeAdjusted
+        adjustmentPv: prevCumulativeAdjusted,
+        percentageChange,
+        original: entry.y,
+        adjusted: adjustedEntry.y || entry.y
       };
     }
   });
+};
+
+const CustomTooltip = ({ active, payload, label }) => {
+  if (active && payload && payload.length) {
+    const original = payload.find(item => item.dataKey === 'uv')?.payload.original;
+    const adjusted = payload.find(item => item.dataKey === 'adjustment')?.payload.adjusted;
+
+    return (
+      <div className="custom-tooltip" style={{ backgroundColor: '#fff', padding: '10px', border: '1px solid #ccc' }}>
+        <p className="label">{`Name: ${label}`}</p>
+        <p className="intro">{`Original: ${original} kg CO₂e`}</p>
+        <p className="desc">{`Adjusted: ${adjusted} kg CO₂e`}</p>
+      </div>
+    );
+  }
+
+  return null;
 };
 
 const WaterfallChart = ({ originalData, adjustedData }) => {
   const data = processData(originalData, adjustedData);
 
   return (
+    <ResponsiveContainer width="100%" height={400}>
     <BarChart
-      width={650}
-      height={300}
       data={data}
       margin={{ top: 20, right: 30, left: 20, bottom: 5 }}
     >
       <CartesianGrid strokeDasharray="3 3" />
       <XAxis dataKey="name" />
       <YAxis />
-      <Tooltip />
+      <Tooltip content={<CustomTooltip />} />
       <Bar dataKey="pv" stackId="a" fill="transparent" />
       <Bar dataKey="uv" stackId="a">
         {data.map((item, index) => (
           <Cell key={index} fill="#00008B" /> // Dark blue for original data
         ))}
       </Bar>
-      
       <Bar dataKey="adjustment" stackId="a">
         {data.map((item, index) => {
           if (item.adjustment < 0) {
@@ -66,8 +88,31 @@ const WaterfallChart = ({ originalData, adjustedData }) => {
           }
           return <Cell key={index} fill="transparent" />; // Transparent if no adjustment
         })}
+        <LabelList
+          dataKey="percentageChange"
+          position="top"
+          content={({ x, y, value }) => {
+            if (value === 0) return null;
+            const fillColor = value > 0 ? '#B22222' : '#228B22';
+            const formattedValue = value > 0 ? `+${value.toFixed(2)}%` : `${value.toFixed(2)}%`;
+            return (
+              <text
+                x={x}
+                y={y}
+                dy={-20}
+                dx={40}
+                fill={fillColor}
+                fontSize={14}
+                textAnchor="middle"
+              >
+                {formattedValue}
+              </text>
+            );
+          }}
+        />
       </Bar>
     </BarChart>
+    </ResponsiveContainer>
   );
 };
 
