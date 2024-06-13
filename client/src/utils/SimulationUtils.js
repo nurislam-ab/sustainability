@@ -54,43 +54,35 @@ export const calculateTotalMCF = (components, adjustedComponents) => {
     let originalData = {};
     let adjustedData = {};
 
-    const sumMCF = (node) => {
+    const sumMCF = (node, parentQuantity = 1) => {
         if (node.is_lowest_hierarchy) {
             const materialName = node.componentMaterial?.name || 'Unknown';
             const adjustedNode = adjustedComponents[node.id];
             const originalMCF = node.total_quantity_mcf || 0;
             const adjustedMCF = adjustedNode ? parseFloat(adjustedNode.total_quantity_mcf) : originalMCF;
 
-            totalOriginal += originalMCF;
-            totalAdjusted += adjustedMCF;
+            // Adjust MCF values by the quantity of all parent components
+            const effectiveQuantity = parentQuantity * (node.quantity || 1);
+            const effectiveOriginalMCF = originalMCF * effectiveQuantity;
+            const effectiveAdjustedMCF = adjustedMCF * effectiveQuantity;
 
-            originalData[materialName] = (originalData[materialName] || 0) + originalMCF;
-            adjustedData[materialName] = (adjustedData[materialName] || 0) + adjustedMCF;
-        }
+            totalOriginal += effectiveOriginalMCF;
+            totalAdjusted += effectiveAdjustedMCF;
 
-        // Recalculate for parent components
-        if (!node.is_lowest_hierarchy && node.children) {
-            let totalChildWeight = 0;
-            let totalChildMCF = 0;
-
-            node.children.forEach((child) => {
-                sumMCF(child);
-                const childNode = adjustedComponents[child.id] || child;
-                totalChildWeight += (childNode.weight || 0) * (childNode.quantity || 1);
-                totalChildMCF += (childNode.total_quantity_mcf || 0);
-            });
-
-            node.weight = totalChildWeight;
-            node.total_quantity_mcf = totalChildMCF;
-
-        
+            originalData[materialName] = (originalData[materialName] || 0) + effectiveOriginalMCF;
+            adjustedData[materialName] = (adjustedData[materialName] || 0) + effectiveAdjustedMCF;
+        } else if (node.children) {
+            // Propagate the quantity of the current node to its children
+            const effectiveQuantity = parentQuantity * (node.quantity || 1);
+            node.children.forEach((child) => sumMCF(child, effectiveQuantity));
         }
     };
 
-    components.forEach(sumMCF);
+    components.forEach(component => sumMCF(component));
 
     return { totalOriginal, totalAdjusted, originalData, adjustedData };
 };
+
 
 /**
  * Sets the data for the charts.
