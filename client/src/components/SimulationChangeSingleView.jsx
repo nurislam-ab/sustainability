@@ -13,6 +13,7 @@ import {
     calculateNewMCF, 
     parseTreeData, 
     calculateTotalMCF, 
+    setChartData, 
     calculateTotalWeight 
 } from '../utils/SimulationUtils';
 
@@ -41,7 +42,8 @@ const ComponentTree = ({ product }) => {
 
     // Calculate total MCF and weight whenever components or adjusted components change
     useEffect(() => {
-        calculateTotalMCF(components, adjustedComponents, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
+        const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
+        setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
         calculateTotalWeight(components, setTotalWeight);
     }, [components, adjustedComponents]);
 

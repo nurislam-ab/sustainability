@@ -43,15 +43,12 @@ export const calculateNewMCF = (component, material, weight, quantity) => {
 export const calculatePercentageChange = (newMCF, oldMCF) => (((newMCF - oldMCF) / oldMCF) * 100).toFixed(2);
 
 /**
- * Calculates the total original and adjusted MCF values, and sets the data for the charts.
+ * Calculates the total original and adjusted MCF values.
  * @param {array} components - The array of components.
  * @param {object} adjustedComponents - The object containing adjusted components data.
- * @param {function} setTotalMCFOriginal - The state setter function for total original MCF.
- * @param {function} setTotalMCFAdjusted - The state setter function for total adjusted MCF.
- * @param {function} setOriginalData - The state setter function for original data for the chart.
- * @param {function} setAdjustedData - The state setter function for adjusted data for the chart.
+ * @returns {object} - An object containing totalOriginal, totalAdjusted, originalData, and adjustedData.
  */
-export const calculateTotalMCF = (components, adjustedComponents, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData) => {
+export const calculateTotalMCF = (components, adjustedComponents) => {
     let totalOriginal = 0;
     let totalAdjusted = 0;
     let originalData = {};
@@ -94,6 +91,20 @@ export const calculateTotalMCF = (components, adjustedComponents, setTotalMCFOri
 
     components.forEach(sumMCF);
 
+    return { totalOriginal, totalAdjusted, originalData, adjustedData };
+};
+
+/**
+ * Sets the data for the charts.
+ * @param {object} totalMCFValues - An object containing totalOriginal, totalAdjusted, originalData, and adjustedData.
+ * @param {function} setTotalMCFOriginal - The state setter function for total original MCF.
+ * @param {function} setTotalMCFAdjusted - The state setter function for total adjusted MCF.
+ * @param {function} setOriginalData - The state setter function for original data for the chart.
+ * @param {function} setAdjustedData - The state setter function for adjusted data for the chart.
+ */
+export const setChartData = (totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData) => {
+    const { totalOriginal, totalAdjusted, originalData, adjustedData } = totalMCFValues;
+
     setTotalMCFOriginal(totalOriginal);
     setTotalMCFAdjusted(totalAdjusted);
 
@@ -106,6 +117,7 @@ export const calculateTotalMCF = (components, adjustedComponents, setTotalMCFOri
     setOriginalData(originalDataArray);
     setAdjustedData(adjustedDataArray);
 };
+
 
 /**
  * Calculates the total weight of all components.
