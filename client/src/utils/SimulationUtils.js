@@ -27,10 +27,11 @@ export const fetchProductComponents = async (productId, setComponents) => {
  * @param {object} material - The selected material object.
  * @returns {string} - The new MCF value.
  */
-export const calculateNewMCF = (component, material) => {
-    const weight = component.weight;
+export const calculateNewMCF = (component, material, weight, quantity) => {
+    const finalWeight = weight || component.weight;
+    const finalQuantity = quantity || component.quantity;
     const factorValue = material.factor_value;
-    return (weight * factorValue).toFixed(2);
+    return (finalWeight * finalQuantity * factorValue).toFixed(2);
 };
 
 /**
@@ -42,39 +43,57 @@ export const calculateNewMCF = (component, material) => {
 export const calculatePercentageChange = (newMCF, oldMCF) => (((newMCF - oldMCF) / oldMCF) * 100).toFixed(2);
 
 /**
- * Calculates the total original and adjusted MCF values, and sets the data for the charts.
+ * Calculates the total original and adjusted MCF values.
  * @param {array} components - The array of components.
  * @param {object} adjustedComponents - The object containing adjusted components data.
- * @param {function} setTotalMCFOriginal - The state setter function for total original MCF.
- * @param {function} setTotalMCFAdjusted - The state setter function for total adjusted MCF.
- * @param {function} setOriginalData - The state setter function for original data for the chart.
- * @param {function} setAdjustedData - The state setter function for adjusted data for the chart.
+ * @returns {object} - An object containing totalOriginal, totalAdjusted, originalData, and adjustedData.
  */
-export const calculateTotalMCF = (components, adjustedComponents, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData) => {
+export const calculateTotalMCF = (components, adjustedComponents) => {
     let totalOriginal = 0;
     let totalAdjusted = 0;
     let originalData = {};
     let adjustedData = {};
 
-    const sumMCF = (node) => {
+    const sumMCF = (node, parentQuantity = 1) => {
         if (node.is_lowest_hierarchy) {
             const materialName = node.componentMaterial?.name || 'Unknown';
             const adjustedNode = adjustedComponents[node.id];
             const originalMCF = node.total_quantity_mcf || 0;
             const adjustedMCF = adjustedNode ? parseFloat(adjustedNode.total_quantity_mcf) : originalMCF;
 
-            totalOriginal += originalMCF;
-            totalAdjusted += adjustedMCF;
+            // Adjust MCF values by the quantity of all parent components
+            const effectiveQuantity = parentQuantity * (node.quantity || 1);
+            const effectiveOriginalMCF = originalMCF * effectiveQuantity;
+            const effectiveAdjustedMCF = adjustedMCF * effectiveQuantity;
 
-            originalData[materialName] = (originalData[materialName] || 0) + originalMCF;
-            adjustedData[materialName] = (adjustedData[materialName] || 0) + adjustedMCF;
-        }
-        if (node.children) {
-            node.children.forEach(sumMCF);
+            totalOriginal += effectiveOriginalMCF;
+            totalAdjusted += effectiveAdjustedMCF;
+
+            originalData[materialName] = (originalData[materialName] || 0) + effectiveOriginalMCF;
+            adjustedData[materialName] = (adjustedData[materialName] || 0) + effectiveAdjustedMCF;
+        } else if (node.children) {
+            // Propagate the quantity of the current node to its children
+            const effectiveQuantity = parentQuantity * (node.quantity || 1);
+            node.children.forEach((child) => sumMCF(child, effectiveQuantity));
         }
     };
 
-    components.forEach(sumMCF);
+    components.forEach(component => sumMCF(component));
+
+    return { totalOriginal, totalAdjusted, originalData, adjustedData };
+};
+
+
+/**
+ * Sets the data for the charts.
+ * @param {object} totalMCFValues - An object containing totalOriginal, totalAdjusted, originalData, and adjustedData.
+ * @param {function} setTotalMCFOriginal - The state setter function for total original MCF.
+ * @param {function} setTotalMCFAdjusted - The state setter function for total adjusted MCF.
+ * @param {function} setOriginalData - The state setter function for original data for the chart.
+ * @param {function} setAdjustedData - The state setter function for adjusted data for the chart.
+ */
+export const setChartData = (totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData) => {
+    const { totalOriginal, totalAdjusted, originalData, adjustedData } = totalMCFValues;
 
     setTotalMCFOriginal(totalOriginal);
     setTotalMCFAdjusted(totalAdjusted);
@@ -88,6 +107,7 @@ export const calculateTotalMCF = (components, adjustedComponents, setTotalMCFOri
     setOriginalData(originalDataArray);
     setAdjustedData(adjustedDataArray);
 };
+
 
 /**
  * Calculates the total weight of all components.
@@ -115,6 +135,7 @@ export const calculateTotalWeight = (components, setTotalWeight) => {
  * Parses the tree data to include necessary details and actions for each node.
  * @param {object} node - The node object.
  * @param {boolean} showAdjustButton - Flag to show or hide the adjust button.
+ * @param {boolean} singleView - Flag to indicate if it's a single view.
  * @param {boolean} isRightTable - Flag to indicate if it's the right table (adjusted components).
  * @param {array} expandedKeys - Array of expanded node keys.
  * @param {function} setExpandedKeys - The state setter function for expanded keys.
@@ -122,7 +143,7 @@ export const calculateTotalWeight = (components, setTotalWeight) => {
  * @param {object} adjustedComponents - The object containing adjusted components data.
  * @returns {object} - Parsed tree data object.
  */
-export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents) => {
+export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, singleView) => {
     const adjustedNode = isRightTable ? adjustedComponents[node.id] || node : node;
     const originalNode = node;
     const isIncreased = adjustedNode.total_quantity_mcf > originalNode.total_quantity_mcf;
@@ -144,7 +165,7 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
                 <div className={`tree-node-material ${isRightTable ? materialClassName : ''}`}>
                     {isRightTable && adjustedNode.newmaterialName ? adjustedNode.newmaterialName : adjustedNode.componentMaterial?.name || (percentageChange ? '' : <MinusOutlined />)}
                 </div>
-                <div className={`tree-node-mcf ${isRightTable ? mcfClassName : ''}`}>{adjustedNode.total_quantity_mcf || (percentageChange ? '' : <MinusOutlined />)}</div>
+                <div className={`tree-node-mcf ${isRightTable ? mcfClassName : ''}`}>{Number(adjustedNode.total_quantity_mcf).toFixed(2) + " kg CO₂e" || (percentageChange ? '' : <MinusOutlined />)}</div>
                 <div className="tree-node-action">
                     {node.children && node.children.length > 0 && (
                         <span
@@ -162,7 +183,7 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
                             {expandedKeys.includes(node.id) ? <UpOutlined /> : <DownOutlined />}
                         </span>
                     )}
-                    {node.is_lowest_hierarchy && showAdjustButton && (
+                    {node.is_lowest_hierarchy && showAdjustButton && singleView && (
                         <Button
                             size="small"
                             className="adjust-button"
@@ -188,3 +209,10 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
         children: node.children ? node.children.map((child) => parseTreeData(child, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents)) : [],
     };
 };
+
+/**
+ * Updates parent components with the sum of weights and MCF values from their child components.
+ * @param {array} components - The array
+ * @returns {array} - The updated array of components.
+ */
+

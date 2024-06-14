@@ -10,3 +10,20 @@
     max-width: 80%;
     height: auto;
 }
+
+.ant-layout-header {
+    background: #fff;
+    padding: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 8px #f0f1f2;
+    color: #002766;
+    
+}
+
+.ant-layout-content {
+    background-color: white;
+    padding:0%;
+}
+

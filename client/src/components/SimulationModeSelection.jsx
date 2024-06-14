@@ -32,7 +32,7 @@ const SimulationModeSelection = ({
     };
 
     return (
-        <div className="simulation-container">
+        <div >
             {!showContent ? (
                 <Row className="simulation-content" gutter={16}>
                     <Col span={12}>
@@ -94,7 +94,7 @@ const SimulationModeSelection = ({
                     <Col span={12}>
                         <div className="simulation-panel">
                             <Title level={4}>Simulation</Title>
-                            <Paragraph>Choose a product first!</Paragraph>
+                            <Paragraph>Choose a product and simulation mode first!</Paragraph>
                         </div>
                     </Col>
                 </Row>

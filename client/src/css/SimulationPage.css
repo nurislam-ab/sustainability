@@ -1,6 +1,8 @@
 /* Container padding */
 .simulation-container {
-    padding: 20px;
+    
+    padding-bottom: 20px;
+    
 }
 
 /* Flexbox for simulation content */
@@ -61,7 +63,7 @@
 .tree-container {
     border: 1px solid #d9d9d9;
     border-radius: 4px;
-    height: 25rem; /* Set a fixed height */
+    height: 20rem; /* Set a fixed height */
     overflow-y: auto; /* Enable vertical scrolling */
     overflow-x: hidden; /* Hide horizontal overflow */
     position: relative; /* Create a containing block for the header */

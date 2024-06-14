@@ -26,14 +26,6 @@ const breadcrumbNameMap = {
   // Add more paths and their breadcrumb names as needed
 };
 
-function getItem(label, key, icon, path) {
-  return {
-    key,
-    icon,
-    label,
-    path,
-  };
-}
 
 const companyMenu = (
   <Menu>

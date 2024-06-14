@@ -1,5 +1,6 @@
 import React from 'react';
 import Plot from 'react-plotly.js';
+import { Layout, Row, Col, Card, Button, Tree } from 'antd';
 
 const WaterfallChart = ({ originalData, adjustedData }) => {
   // Calculate percentage changes
@@ -57,10 +58,14 @@ const WaterfallChart = ({ originalData, adjustedData }) => {
   };
 
   return (
+    <div style={{ display: "flex", justifyContent: "space-around"}}>
+    <Card style={{ marginBottom: 20 }}>
     <Plot
       data={data}
       layout={layout}
     />
+    </Card>
+    </div>
   );
 };
 

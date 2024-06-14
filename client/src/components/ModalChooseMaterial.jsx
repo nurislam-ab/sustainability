@@ -2,13 +2,22 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Button, Input, Radio, List, message } from 'antd';
 import axios from 'axios';
 
-const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial }) => {
+const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, singleView }) => {
     const [selectedMaterial, setSelectedMaterial] = useState(null);
     const [materials, setMaterials] = useState([]);
+    const [weight, setWeight] = useState("");
+    const [quantity, setQuantity] = useState("");
 
     useEffect(() => {
         fetchMaterials();
     }, []);
+
+    useEffect(() => {
+        if (selectedNode) {
+            setWeight(selectedNode.weight);
+            setQuantity(selectedNode.quantity);
+        }
+    }, [selectedNode]);
 
     const fetchMaterials = async () => {
         try {
@@ -21,7 +30,12 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial }) => {
 
     const handleOk = () => {
         if (selectedMaterial) {
-            onSelectMaterial(selectedMaterial);
+            const adjustedMaterial = {
+                ...selectedMaterial,
+                adjustedWeight: weight,
+                adjustedQuantity: quantity,
+            };
+            onSelectMaterial(adjustedMaterial);
         } else {
             message.error("Please select a material");
         }
@@ -56,6 +70,22 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial }) => {
                     </List.Item>
                 )}
             />
+            {singleView && (
+            <div style={{ marginTop: '20px' }}>
+                <label>Weight (kg):</label>
+                <Input 
+                    value={weight} 
+                    onChange={(e) => setWeight(e.target.value)} 
+                    style={{ marginTop: '5px', marginBottom: '10px' }} 
+                />
+                <label>Quantity:</label>
+                <Input 
+                    value={quantity} 
+                    onChange={(e) => setQuantity(e.target.value)} 
+                    style={{ marginTop: '5px' }} 
+                />
+            </div>
+            )}
         </Modal>
     );
 };

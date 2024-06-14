@@ -1,3 +1,4 @@
+// Import necessary modules and functions
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Layout, Row, Col, Card, Button, Tree } from 'antd';
@@ -6,12 +7,13 @@ import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
 import WaterfallChart from './WaterfallChart';
+import WaterfallChart2 from './WaterfallChart2';
 import { 
     fetchProductComponents, 
     calculateNewMCF, 
-    calculatePercentageChange, 
     parseTreeData, 
     calculateTotalMCF, 
+    setChartData, 
     calculateTotalWeight 
 } from '../utils/SimulationUtils';
 
@@ -40,7 +42,8 @@ const ComponentTree = ({ product }) => {
 
     // Calculate total MCF and weight whenever components or adjusted components change
     useEffect(() => {
-        calculateTotalMCF(components, adjustedComponents, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
+        const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
+        setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
         calculateTotalWeight(components, setTotalWeight);
     }, [components, adjustedComponents]);
 
@@ -58,11 +61,17 @@ const ComponentTree = ({ product }) => {
     // Handle material selection from the modal
     const handleMaterialSelect = (material) => {
         if (selectedNode) {
-            const newMCF = calculateNewMCF(selectedNode, material);
+            const newWeight = material.adjustedWeight || selectedNode.weight;
+            const newQuantity = material.adjustedQuantity || selectedNode.quantity;
+
+            const newMCF = calculateNewMCF({ ...selectedNode, weight: newWeight }, material);
+
             setAdjustedComponents((prevState) => ({
                 ...prevState,
                 [selectedNode.id]: {
                     ...selectedNode,
+                    weight: newWeight,
+                    quantity: newQuantity,
                     newmaterialName: material.name,
                     factor_value: material.factor_value,
                     total_quantity_mcf: newMCF,
@@ -73,10 +82,10 @@ const ComponentTree = ({ product }) => {
     };
 
     // Prepare data for the left tree (original components)
-    const treeDataLeft = components.map((node) => parseTreeData(node, true, false, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents));
+    const treeDataLeft = components.map((node) => parseTreeData(node, true, false, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, true));
     
     // Prepare data for the right tree (adjusted components)
-    const treeDataRight = components.map((node) => parseTreeData(node, false, true, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents));
+    const treeDataRight = components.map((node) => parseTreeData(node, false, true, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, true));
 
     return (
         <Layout>
@@ -162,13 +171,15 @@ const ComponentTree = ({ product }) => {
                         </Row>
                     </div>
                 ) : (
-                    <WaterfallChart originalData={originalData} adjustedData={adjustedData} />
+                    <WaterfallChart2 originalData={originalData} adjustedData={adjustedData} />
                 )}
             </Content>
             <ModalChooseMaterial
                 isOpen={isChooseModalOpen}
                 onClose={() => setChooseModalOpen(false)}
                 onSelectMaterial={handleMaterialSelect}
+                selectedNode={selectedNode} // <-- Pass the selectedNode to the modal
+                singleView={true}
             />
         </Layout>
     );

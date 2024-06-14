@@ -49,6 +49,8 @@ export const createSimulation = async (req, res) => {
     component_id,
     material_id,
     emission_level,
+    weight,
+    quantity,
   } = req.body;
 
   try {
@@ -57,6 +59,8 @@ export const createSimulation = async (req, res) => {
       component_id,
       material_id,
       emission_level,
+      weight,
+      quantity,
     });
     res.status(201).json(simulation);
   } catch (err) {
@@ -72,6 +76,8 @@ export const updateSimulation = async (req, res) => {
     component_id,
     material_id,
     emission_level,
+    weight,
+    quantity,
   } = req.body;
 
   try {
@@ -81,6 +87,8 @@ export const updateSimulation = async (req, res) => {
       simulation.component_id = component_id;
       simulation.material_id = material_id;
       simulation.emission_level = emission_level;
+      simulation.weight = weight;
+      simulation.quantity = quantity;
       await simulation.save();
       res.json(simulation);
     } else {
