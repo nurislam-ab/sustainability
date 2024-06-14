@@ -26,7 +26,7 @@ const SimulationPcfOverviewCard = ({ product, totalMCF, isAdjusted, originalTota
 
   const pcfClassName = isIncreased ? 'mcf-increased' : isDecreased ? 'mcf-decreased' : '';
   const pcfPerKgClassName = isIncreased ? 'mcf-increased' : isDecreased ? 'mcf-decreased' : '';
-  const arrowIcon = isIncreased ? <ArrowUpOutlined /> : isDecreased ? <ArrowDownOutlined /> : <ArrowLeftOutlined />;
+  const arrowIcon = isIncreased ? <ArrowUpOutlined /> : isDecreased ? <ArrowDownOutlined /> : '';
 
   return (
     <Card style={{ marginBottom: 20 }}>

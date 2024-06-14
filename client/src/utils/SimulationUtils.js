@@ -135,6 +135,7 @@ export const calculateTotalWeight = (components, setTotalWeight) => {
  * Parses the tree data to include necessary details and actions for each node.
  * @param {object} node - The node object.
  * @param {boolean} showAdjustButton - Flag to show or hide the adjust button.
+ * @param {boolean} singleView - Flag to indicate if it's a single view.
  * @param {boolean} isRightTable - Flag to indicate if it's the right table (adjusted components).
  * @param {array} expandedKeys - Array of expanded node keys.
  * @param {function} setExpandedKeys - The state setter function for expanded keys.
@@ -142,7 +143,7 @@ export const calculateTotalWeight = (components, setTotalWeight) => {
  * @param {object} adjustedComponents - The object containing adjusted components data.
  * @returns {object} - Parsed tree data object.
  */
-export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents) => {
+export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, singleView) => {
     const adjustedNode = isRightTable ? adjustedComponents[node.id] || node : node;
     const originalNode = node;
     const isIncreased = adjustedNode.total_quantity_mcf > originalNode.total_quantity_mcf;
@@ -182,7 +183,7 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
                             {expandedKeys.includes(node.id) ? <UpOutlined /> : <DownOutlined />}
                         </span>
                     )}
-                    {node.is_lowest_hierarchy && showAdjustButton && (
+                    {node.is_lowest_hierarchy && showAdjustButton && singleView && (
                         <Button
                             size="small"
                             className="adjust-button"
