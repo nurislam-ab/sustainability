@@ -1,19 +1,14 @@
-import React, { useState } from "react";
+import React from "react";
 
-import { Layout, Menu } from "antd";
+import { Layout } from "antd";
 import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
 
-import { Footer, Header } from "antd/es/layout/layout";
-
 import HelpPage from "./pages/HelpPage";
-import AdminContext from "./AdminContext";
 import SettingsPage from "./pages/Settings";
 import { AdminProvider } from "./AdminContext";
 import CategoryPage from "./pages/CategoryPage";
 import MaterialsPage from "./pages/MaterialsPage";
 import ProductAddPage from "./pages/ProductAddPage";
-import CategoryList from "./components/CategoryList";
-import CategoryView from "./components/CategoryView";
 import CustomLayout from "./components/CustomLayout";
 import ProductListPage from "./pages/ProductsListPage";
 import ImportPreviewPage from "./pages/ImportPreviewPage";
@@ -26,7 +21,6 @@ import Simulation4 from "./pages/SimulationStart";
 
 import "./css/index.css";
 import SimulationOverviewPage from "./pages/SimulationOverviewPage";
-
 
 const { Content } = Layout;
 
@@ -56,11 +50,14 @@ function App() {
 
                 <Route path="/help" element={<HelpPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
-                
+
                 <Route path="/simulation2" element={<Simulation2 />} />
                 <Route path="/simulation3" element={<Simulation3 />} />
                 <Route path="/simulation4" element={<Simulation4 />} />
-                <Route path="/simulations" element={<SimulationOverviewPage />} />
+                <Route
+                  path="/simulations"
+                  element={<SimulationOverviewPage />}
+                />
               </Routes>
             </div>
           </Content>
