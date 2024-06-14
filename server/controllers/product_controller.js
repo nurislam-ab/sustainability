@@ -274,3 +274,36 @@ export const getComponentsGroupedByMaterials = async (req, res) => {
     throw error;
   }
 };
+
+export const handleSaveComponents = async (req, res) => {
+  const { components } = req.body;
+  const { productId } = req.params;
+
+  try {
+    // Function to save components recursively
+    const saveComponent = async (component, parentId = null) => {
+      const { children, ...componentData } = component;
+      componentData.parent_id = parentId;
+      componentData.product_id = productId;
+
+      const [savedComponent, created] = await Component.upsert(componentData);
+      const componentId = savedComponent.id;
+
+      if (children && children.length > 0) {
+        for (const child of children) {
+          await saveComponent(child, componentId);
+        }
+      }
+    };
+
+    // Iterate over the root components
+    for (const component of components) {
+      await saveComponent(component);
+    }
+
+    res.status(200).send("Components saved successfully.");
+  } catch (error) {
+    console.error("Error saving components:", error);
+    res.status(500).send("Server error");
+  }
+};

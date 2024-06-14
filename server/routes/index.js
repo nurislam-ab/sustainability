@@ -74,6 +74,7 @@ router.get(
 );
 router.put("/products/:id", upload.single("image"), updateProduct);
 router.delete("/products/:id", deleteProduct);
+router.post("/products/:productId/components", handleSaveComponents);
 
 // Product Category Routes
 router.post("/product-categories", createProductCategory);

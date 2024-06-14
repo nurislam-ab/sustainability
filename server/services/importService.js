@@ -39,6 +39,8 @@ const saveComponentsRecursively = async (
     console.log(
       `Saving component: ${component.name} under parent ID: ${parentId}`
     );
+
+    console.log("component", component);
     const savedComponent = await Component.create({
       product_id: productId,
       parent_id: parentId,
