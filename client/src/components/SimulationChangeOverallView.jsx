@@ -429,6 +429,7 @@ const SimulationChangeOverallView = ({ product }) => {
         isOpen={isChooseModalOpen}
         onClose={() => setChooseModalOpen(false)}
         onSelectMaterial={handleMaterialSelect}
+        singleView={false}
       />
     </Layout>
   );

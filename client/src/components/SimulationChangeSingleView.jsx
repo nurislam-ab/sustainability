@@ -179,6 +179,7 @@ const ComponentTree = ({ product }) => {
                 onClose={() => setChooseModalOpen(false)}
                 onSelectMaterial={handleMaterialSelect}
                 selectedNode={selectedNode} // <-- Pass the selectedNode to the modal
+                singleView={true}
             />
         </Layout>
     );
