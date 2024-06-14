@@ -54,9 +54,9 @@ sequelize
 app.use("/api", router); // This assumes all endpoints are prefixed with /api
 
 // Basic route for testing server is working
-app.get("/", (req, res) => {
-  res.send("Hello World! Basic route ist working fine.");
-});
+// app.get("/", (req, res) => {
+//   res.send("Hello World! Basic route ist working fine.");
+// });
 
 // Error handling middleware
 app.use((err, req, res, next) => {
