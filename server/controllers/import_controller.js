@@ -82,8 +82,12 @@ const processRows = async (rows, images) => {
       continue;
     }
 
+    console.log("material name", materialName);
+
     const categoryID = await getCategoryID(productCategory); // Convert category name to ID
     const materialID = await getMaterialID(materialName); // Convert material name to ID
+
+    console.log("MaterialID", materialID);
 
     const component = {
       name,
