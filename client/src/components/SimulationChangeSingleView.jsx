@@ -82,10 +82,10 @@ const ComponentTree = ({ product }) => {
     };
 
     // Prepare data for the left tree (original components)
-    const treeDataLeft = components.map((node) => parseTreeData(node, true, false, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents));
+    const treeDataLeft = components.map((node) => parseTreeData(node, true, false, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, true));
     
     // Prepare data for the right tree (adjusted components)
-    const treeDataRight = components.map((node) => parseTreeData(node, false, true, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents));
+    const treeDataRight = components.map((node) => parseTreeData(node, false, true, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, true));
 
     return (
         <Layout>
@@ -179,6 +179,7 @@ const ComponentTree = ({ product }) => {
                 onClose={() => setChooseModalOpen(false)}
                 onSelectMaterial={handleMaterialSelect}
                 selectedNode={selectedNode} // <-- Pass the selectedNode to the modal
+                singleView={true}
             />
         </Layout>
     );

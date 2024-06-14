@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Button, Input, Radio, List, message } from 'antd';
 import axios from 'axios';
 
-const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode }) => {
+const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, singleView }) => {
     const [selectedMaterial, setSelectedMaterial] = useState(null);
     const [materials, setMaterials] = useState([]);
     const [weight, setWeight] = useState("");
@@ -70,6 +70,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode }
                     </List.Item>
                 )}
             />
+            {singleView && (
             <div style={{ marginTop: '20px' }}>
                 <label>Weight (kg):</label>
                 <Input 
@@ -84,6 +85,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode }
                     style={{ marginTop: '5px' }} 
                 />
             </div>
+            )}
         </Modal>
     );
 };

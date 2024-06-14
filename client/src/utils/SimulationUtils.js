@@ -54,45 +54,35 @@ export const calculateTotalMCF = (components, adjustedComponents) => {
     let originalData = {};
     let adjustedData = {};
 
-    const sumMCF = (node) => {
+    const sumMCF = (node, parentQuantity = 1) => {
         if (node.is_lowest_hierarchy) {
             const materialName = node.componentMaterial?.name || 'Unknown';
             const adjustedNode = adjustedComponents[node.id];
             const originalMCF = node.total_quantity_mcf || 0;
             const adjustedMCF = adjustedNode ? parseFloat(adjustedNode.total_quantity_mcf) : originalMCF;
 
-            totalOriginal += originalMCF;
-            totalAdjusted += adjustedMCF;
+            // Adjust MCF values by the quantity of all parent components
+            const effectiveQuantity = parentQuantity * (node.quantity || 1);
+            const effectiveOriginalMCF = originalMCF * effectiveQuantity;
+            const effectiveAdjustedMCF = adjustedMCF * effectiveQuantity;
 
-            originalData[materialName] = (originalData[materialName] || 0) + originalMCF;
-            adjustedData[materialName] = (adjustedData[materialName] || 0) + adjustedMCF;
-        }
+            totalOriginal += effectiveOriginalMCF;
+            totalAdjusted += effectiveAdjustedMCF;
 
-        // Recalculate for parent components
-        if (!node.is_lowest_hierarchy && node.children) {
-            let totalChildWeight = 0;
-            let totalChildMCF = 0;
-
-            node.children.forEach((child) => {
-                sumMCF(child);
-                const childNode = adjustedComponents[child.id] || child;
-                totalChildWeight += (childNode.weight || 0) * (childNode.quantity || 1);
-                totalChildMCF += (childNode.total_quantity_mcf || 0);
-            });
-
-            node.weight = totalChildWeight;
-            node.total_quantity_mcf = totalChildMCF;
-
-            const materialName = node.componentMaterial?.name || 'Unknown';
-            originalData[materialName] = (originalData[materialName] || 0) + node.total_quantity_mcf;
-            adjustedData[materialName] = (adjustedData[materialName] || 0) + node.total_quantity_mcf;
+            originalData[materialName] = (originalData[materialName] || 0) + effectiveOriginalMCF;
+            adjustedData[materialName] = (adjustedData[materialName] || 0) + effectiveAdjustedMCF;
+        } else if (node.children) {
+            // Propagate the quantity of the current node to its children
+            const effectiveQuantity = parentQuantity * (node.quantity || 1);
+            node.children.forEach((child) => sumMCF(child, effectiveQuantity));
         }
     };
 
-    components.forEach(sumMCF);
+    components.forEach(component => sumMCF(component));
 
     return { totalOriginal, totalAdjusted, originalData, adjustedData };
 };
+
 
 /**
  * Sets the data for the charts.
@@ -145,6 +135,7 @@ export const calculateTotalWeight = (components, setTotalWeight) => {
  * Parses the tree data to include necessary details and actions for each node.
  * @param {object} node - The node object.
  * @param {boolean} showAdjustButton - Flag to show or hide the adjust button.
+ * @param {boolean} singleView - Flag to indicate if it's a single view.
  * @param {boolean} isRightTable - Flag to indicate if it's the right table (adjusted components).
  * @param {array} expandedKeys - Array of expanded node keys.
  * @param {function} setExpandedKeys - The state setter function for expanded keys.
@@ -152,7 +143,7 @@ export const calculateTotalWeight = (components, setTotalWeight) => {
  * @param {object} adjustedComponents - The object containing adjusted components data.
  * @returns {object} - Parsed tree data object.
  */
-export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents) => {
+export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, singleView) => {
     const adjustedNode = isRightTable ? adjustedComponents[node.id] || node : node;
     const originalNode = node;
     const isIncreased = adjustedNode.total_quantity_mcf > originalNode.total_quantity_mcf;
@@ -174,7 +165,7 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
                 <div className={`tree-node-material ${isRightTable ? materialClassName : ''}`}>
                     {isRightTable && adjustedNode.newmaterialName ? adjustedNode.newmaterialName : adjustedNode.componentMaterial?.name || (percentageChange ? '' : <MinusOutlined />)}
                 </div>
-                <div className={`tree-node-mcf ${isRightTable ? mcfClassName : ''}`}>{adjustedNode.total_quantity_mcf + " kg CO₂e" || (percentageChange ? '' : <MinusOutlined />)}</div>
+                <div className={`tree-node-mcf ${isRightTable ? mcfClassName : ''}`}>{Number(adjustedNode.total_quantity_mcf).toFixed(2) + " kg CO₂e" || (percentageChange ? '' : <MinusOutlined />)}</div>
                 <div className="tree-node-action">
                     {node.children && node.children.length > 0 && (
                         <span
@@ -192,7 +183,7 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
                             {expandedKeys.includes(node.id) ? <UpOutlined /> : <DownOutlined />}
                         </span>
                     )}
-                    {node.is_lowest_hierarchy && showAdjustButton && (
+                    {node.is_lowest_hierarchy && showAdjustButton && singleView && (
                         <Button
                             size="small"
                             className="adjust-button"
