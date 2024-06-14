@@ -4,6 +4,7 @@ import { Card, Input, Select, Tag, Row, Col, Button, DatePicker } from "antd";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import moment from "moment";
+import GeneratePdfButton from "../components/GeneratePdfButton";
 
 const { Search } = Input;
 const { Option } = Select;
@@ -176,6 +177,7 @@ const SimulationOverviewPage = () => {
                   <>
                     <Tag>{simulation.product.productCategory?.name ?? "No category"}</Tag>
                     <Button onClick={() => navigate(`/simulations/${simulation.id}/edit`)}>Edit Simulation</Button>
+                    <GeneratePdfButton />
                   </>
                 }
               />
@@ -183,6 +185,8 @@ const SimulationOverviewPage = () => {
           </Col>
         ))}
       </Row>
+      
+
     </div>
   );
 };
