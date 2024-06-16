@@ -62,7 +62,7 @@ const SimulationModeSelection = ({
                                     onClick={() => setSimulationMode("overall")}
                                 >
                                     <Radio value="overall">
-                                        <span>Change overall material</span>
+                                        <span>Global Material Change</span>
                                         <Paragraph className="radio-description">
                                             You can change all materials used in different components at once.
                                         </Paragraph>
@@ -74,7 +74,7 @@ const SimulationModeSelection = ({
                                     onClick={() => setSimulationMode("single")}
                                 >
                                     <Radio value="single">
-                                        <span>Change single material</span>
+                                        <span>Component-by-Component Adjustment</span>
                                         <Paragraph className="radio-description">
                                             You can change a single material in every component one by one.
                                         </Paragraph>
