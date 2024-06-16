@@ -58,24 +58,26 @@ export const importProductsController = async (req, res) => {
 };
 
 const processRows = async (rows, images) => {
+  const headerRow = rows[0];
+  const columnIndices = getColumnIndices(headerRow);
+
   const products = [];
   const parentStack = [];
 
   for (const row of rows.slice(1)) {
-    const [
-      name,
-      productCategory,
-      productImage,
-      materialName,
-      level,
-      isLowestHierarchy,
-      quantity,
-      weight,
-      totalQuantityWeight,
-      singleQuantityMcf,
-      mcf,
-      totalQuantityMcf,
-    ] = row;
+    const name = row[columnIndices.name];
+    const productCategory = row[columnIndices.productCategory] || "Other";
+    const productImage = row[columnIndices.productImage];
+    const materialName = row[columnIndices.materialName];
+    const level = row[columnIndices.level];
+    const isLowestHierarchy = row[columnIndices.isLowestHierarchy];
+    const quantity = row[columnIndices.quantity];
+    const weight = row[columnIndices.weight];
+    const totalQuantityWeight = row[columnIndices.totalQuantityWeight];
+    const singleQuantityMcf = row[columnIndices.singleQuantityMcf];
+    const mcf = row[columnIndices.mcf];
+    const totalQuantityMcf = row[columnIndices.totalQuantityMcf];
+    const factorValue = row[columnIndices.factorValue]; // New column for factor value
 
     if (!name || !level) {
       console.warn(`Row is missing required fields.`);
@@ -85,7 +87,7 @@ const processRows = async (rows, images) => {
     console.log("material name", materialName);
 
     const categoryID = await getCategoryID(productCategory); // Convert category name to ID
-    const materialID = await getMaterialID(materialName); // Convert material name to ID
+    const materialID = await getMaterialID(materialName, factorValue); // Convert material name to ID with factor value
 
     console.log("MaterialID", materialID);
 
@@ -140,4 +142,81 @@ const processRows = async (rows, images) => {
   }
 
   return products;
+};
+
+const getColumnIndices = (headerRow) => {
+  const columnIndices = {};
+  headerRow.forEach((columnName, index) => {
+    switch (columnName) {
+      case "name":
+      case "description":
+      case "Product Name":
+      case "Name":
+      case "Objektname":
+        columnIndices.name = index;
+        break;
+      case "productCategory":
+      case "Product Category":
+        columnIndices.productCategory = index;
+        break;
+      case "productImage":
+      case "Product Image":
+      case "Image":
+        columnIndices.productImage = index;
+        break;
+      case "materialName":
+      case "Material Name":
+      case "Werkstoff":
+        columnIndices.materialName = index;
+        break;
+      case "level":
+      case "hierarchy":
+      case "Stufe":
+        columnIndices.level = index;
+        break;
+      case "isLowestHierarchy":
+      case "lowestHierarchy":
+      case "Lowest Hierarchy":
+        columnIndices.isLowestHierarchy = index;
+        break;
+      case "quantity":
+      case "Quantity":
+      case "Anzahl":
+        columnIndices.quantity = index;
+        break;
+      case "weight":
+      case "Gewicht":
+        columnIndices.weight = index;
+        break;
+      case "totalQuantityWeight":
+      case "Total Quantity Weight":
+        columnIndices.totalQuantityWeight = index;
+        break;
+      case "singleQuantityMcf":
+      case "Single Quantity MCF":
+      case "Single Quantity Mcf":
+        columnIndices.singleQuantityMcf = index;
+        break;
+      case "mcf":
+      case "MCF":
+        columnIndices.mcf = index;
+        break;
+      case "totalQuantityMcf":
+      case "Total Quantity MCF":
+      case "Total Quantity Mcf":
+        columnIndices.totalQuantityMcf = index;
+        break;
+      case "factorValue":
+      case "Factor Value":
+        columnIndices.factorValue = index;
+        break;
+      case "materialCategory":
+      case "Material Category":
+        columnIndices.materialCategory = index;
+        break;
+      default:
+        console.warn(`Unknown column name: ${columnName}`);
+    }
+  });
+  return columnIndices;
 };
