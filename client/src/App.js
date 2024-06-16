@@ -57,6 +57,7 @@ function App() {
                 <Route path="/simulation4" element={<Simulation4 />} />
                 <Route path="/simulations" element={<SimulationOverviewPage />} />
                 <Route path="/page-to-print" element={<PageToPrint />} /> 
+
               </Routes>
             </div>
           </Content>

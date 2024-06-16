@@ -307,6 +307,8 @@ app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
 
+
+
 // Serve static files from the React app
 app.use(express.static(path.join(__dirname, "../client/build")));
 

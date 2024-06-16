@@ -12,6 +12,7 @@ const PageToPrint = () => {
             <p>This is the page you want to print</p>
             <GeneratePdfButton />
         </div>
+        
     );
 
 }
