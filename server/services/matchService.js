@@ -1,15 +1,39 @@
-import { ProductCategory, Material } from "../models/index.js";
+import {
+  ProductCategory,
+  Material,
+  MaterialCategory,
+} from "../models/index.js";
 
 export const getCategoryID = async (categoryName) => {
-  if (!categoryName) return null;
-  const category = await ProductCategory.findOne({
+  if (!categoryName) categoryName = "Other";
+  let category = await ProductCategory.findOne({
     where: { name: categoryName },
   });
-  return category ? category.id : null;
+  if (!category) {
+    category = await ProductCategory.create({ name: categoryName });
+  }
+  return category.id;
 };
 
-export const getMaterialID = async (materialName) => {
-  if (!materialName) return null;
-  const material = await Material.findOne({ where: { name: materialName } });
-  return material ? material.id : null;
+export const getMaterialID = async (materialName, factorValue) => {
+  let material = await Material.findOne({ where: { name: materialName } });
+  if (!material) {
+    const otherCategoryID = await getOrCreateMaterialCategory("Other");
+    material = await Material.create({
+      name: materialName,
+      category_id: otherCategoryID,
+      factor_value: factorValue,
+    });
+  }
+  return material.id;
+};
+
+export const getOrCreateMaterialCategory = async (categoryName) => {
+  let category = await MaterialCategory.findOne({
+    where: { name: categoryName },
+  });
+  if (!category) {
+    category = await MaterialCategory.create({ name: categoryName });
+  }
+  return category.id;
 };
