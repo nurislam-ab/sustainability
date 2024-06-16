@@ -164,16 +164,26 @@ const SimulationChangeOverallView = ({ product }) => {
     const processedAdjustedProductMaterials = adjustedProductMaterials.map((material) => {
       const materialName = material.materialName;
       const originalMCF = originalData.find((m) => m.name == materialName)?.y || 0;
-
+      const findNode = (components) => {
+        return components.find((component) => {
+          if (component.componentMaterial?.name === materialName) {
+            return component;
+          }
+          if (component.children && component.children.length > 0) {
+            return findNode(component.children);
+          }
+        });
+      }
       const calculateAdjustedMCF = ({material,index}) => {
         let totalAdjusted = 0;
-        const node = updatedComponents.find((c) => c.id == material.components[index].id)
-
+        // const node = updatedComponents.find((c) => c.id == material.components[index].id)
+        const node = findNode(updatedComponents)
+console.log('material.components[index].id',material.components[index].id)
         const sumMCF = (node, parentQuantity = 1) =>{
           return (totalAdjusted += node.total_quantity_mcf * parentQuantity)
         }
-        sumMCF(node);
-        // console.log("node.name",node.name, "node.total_quantity_mcf",node.total_quantity_mcf, "sumMCF(node)",sumMCF(node))
+        // sumMCF(node);
+        console.log("node.name",node.name, "node.total_quantity_mcf",node.total_quantity_mcf, "sumMCF(node)",sumMCF(node))
         return totalAdjusted;
       }
 
