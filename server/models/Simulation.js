@@ -3,6 +3,7 @@ import sequelize from "../config/database.js";
 import Product from "./Product.js";
 import Material from "./Material.js";
 import Component from "./Component.js";
+import ProductCategory from "./ProductCategory.js";
 
 const Simulation = sequelize.define(
   "Simulation",
@@ -43,15 +44,23 @@ const Simulation = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
     },
+    category_id: {
+      type: DataTypes.INTEGER,
+      references: {
+        model: ProductCategory,
+        key: "id",
+      },
+    },
   },
   {
     timestamps: true,
   }
 );
 
-// Define associations with unique aliases
-Simulation.belongsTo(Product, { as: "simulationProduct", foreignKey: "product_id" });
-Simulation.belongsTo(Component, { as: "simulationComponent", foreignKey: "component_id" });
-Simulation.belongsTo(Material, { as: "simulationMaterial", foreignKey: "material_id" });
+// Define associations
+Simulation.belongsTo(Product, { foreignKey: "product_id" });
+Simulation.belongsTo(Component, { foreignKey: "component_id" });
+Simulation.belongsTo(Material, { foreignKey: "material_id" });
+Simulation.belongsTo(ProductCategory, { foreignKey: "category_id", as: "category" });
 
 export default Simulation;

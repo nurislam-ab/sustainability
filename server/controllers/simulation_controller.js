@@ -3,6 +3,7 @@ import {
   Product,
   Component,
   Material,
+  ProductCategory,
 } from "../models/index.js";
 
 export const getSimulationById = async (req, res) => {
@@ -11,7 +12,13 @@ export const getSimulationById = async (req, res) => {
   try {
     const simulation = await Simulation.findByPk(id, {
       include: [
-        { model: Product, as: "product" },
+        {
+          model: Product,
+          as: "product",
+          include: [
+            { model: ProductCategory, as: "productCategory" }
+          ]
+        },
         { model: Component, as: "component" },
         { model: Material, as: "material" },
       ],
@@ -31,7 +38,13 @@ export const getSimulations = async (req, res) => {
   try {
     const simulations = await Simulation.findAll({
       include: [
-        { model: Product, as: "product" },
+        {
+          model: Product,
+          as: "product",
+          include: [
+            { model: ProductCategory, as: "productCategory" }
+          ]
+        },
         { model: Component, as: "component" },
         { model: Material, as: "material" },
       ],
