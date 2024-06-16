@@ -245,9 +245,10 @@ sequelize
 
 app.use('/api', router);
 
-app.get('/', (req, res) => {
-  res.send('Hello World! Basic route is working fine.');
-});
+// Basic route for testing server is working
+// app.get("/", (req, res) => {
+//   res.send("Hello World! Basic route ist working fine.");
+// });
 
 app.use((err, req, res, next) => {
   console.error(err.stack);
@@ -306,3 +307,9 @@ app.listen(PORT, () => {
   console.log(`Server running at http://localhost:${PORT}`);
 });
 
+// Serve static files from the React app
+app.use(express.static(path.join(__dirname, "../client/build")));
+
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "../client/build/index.html"));
+});

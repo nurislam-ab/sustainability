@@ -7,14 +7,17 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import store from "./store/store";
 import reportWebVitals from "./reportWebVitals";
+// import ErrorBoundary from "./ErrorBoundary";
 
-const container = document.getElementById('root');
+const container = document.getElementById("root");
 const root = createRoot(container);
 
 root.render(
   <React.StrictMode>
     <Provider store={store}>
+      {/* <ErrorBoundary> */}
       <App />
+      {/* </ErrorBoundary> */}
     </Provider>
   </React.StrictMode>
 );
