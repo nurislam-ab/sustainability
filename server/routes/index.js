@@ -63,7 +63,6 @@ const storage = multer.memoryStorage();
 const upload = multer({ storage });
 
 // Product routes
-// router.post("/products/import", upload.single("file"), importProduct);
 router.post("/products", uploadImage.single("image"), createProduct);
 router.get("/products", getProducts);
 router.get("/products/:id", getProductById);

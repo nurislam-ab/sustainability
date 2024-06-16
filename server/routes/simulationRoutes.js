@@ -1,4 +1,11 @@
 import express from "express";
+import {
+  getSimulationById,
+  getSimulations,
+  createSimulation,
+  updateSimulation,
+  deleteSimulation
+} from "../controllers/simulation_controller.js";
 
 const router = express.Router();
 
@@ -22,9 +29,7 @@ const router = express.Router();
  *                   type: string
  *                   example: Simulation 1
  */
-router.get("/simulation", (req, res) => {
-  // Logic to get simulation data
-});
+router.get("/simulation", getSimulations);
 
 /**
  * @swagger
@@ -53,9 +58,7 @@ router.get("/simulation", (req, res) => {
  *                   type: string
  *                   example: Simulation 1
  */
-router.get("/simulation/:id", (req, res) => {
-  // Logic to get a simulation by ID
-});
+router.get("/simulation/:id", getSimulationById);
 
 /**
  * @swagger
@@ -69,25 +72,29 @@ router.get("/simulation/:id", (req, res) => {
  *           schema:
  *             type: object
  *             properties:
- *               name:
- *                 type: string
- *                 example: Simulation 1
- *               category_id:
+ *               product_id:
  *                 type: integer
  *                 example: 1
- *               duration:
+ *               component_id:
+ *                 type: integer
+ *                 example: 1
+ *               material_id:
+ *                 type: integer
+ *                 example: 1
+ *               emission_level:
  *                 type: number
- *                 example: 60
- *               participants:
+ *                 example: 100.5
+ *               weight:
+ *                 type: number
+ *                 example: 50
+ *               quantity:
  *                 type: integer
  *                 example: 10
  *     responses:
  *       201:
  *         description: Simulation created successfully
  */
-router.post("/simulation", (req, res) => {
-  // Logic to create a new simulation
-});
+router.post("/simulation", createSimulation);
 
 /**
  * @swagger
@@ -108,25 +115,29 @@ router.post("/simulation", (req, res) => {
  *           schema:
  *             type: object
  *             properties:
- *               name:
- *                 type: string
- *                 example: Simulation 1
- *               category_id:
+ *               product_id:
  *                 type: integer
  *                 example: 1
- *               duration:
+ *               component_id:
+ *                 type: integer
+ *                 example: 1
+ *               material_id:
+ *                 type: integer
+ *                 example: 1
+ *               emission_level:
  *                 type: number
- *                 example: 60
- *               participants:
+ *                 example: 100.5
+ *               weight:
+ *                 type: number
+ *                 example: 50
+ *               quantity:
  *                 type: integer
  *                 example: 10
  *     responses:
  *       200:
  *         description: Simulation updated successfully
  */
-router.put("/simulation/:id", (req, res) => {
-  // Logic to update a simulation by ID
-});
+router.put("/simulation/:id", updateSimulation);
 
 /**
  * @swagger
@@ -144,8 +155,6 @@ router.put("/simulation/:id", (req, res) => {
  *       204:
  *         description: Simulation deleted successfully
  */
-router.delete("/simulation/:id", (req, res) => {
-  // Logic to delete a simulation by ID
-});
+router.delete("/simulation/:id", deleteSimulation);
 
 export default router;

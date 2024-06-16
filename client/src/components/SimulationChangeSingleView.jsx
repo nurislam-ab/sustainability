@@ -2,12 +2,12 @@
 import React, { useEffect, useState } from 'react';
 import PropTypes from 'prop-types';
 import { Layout, Row, Col, Card, Button, Tree } from 'antd';
-import { Typography } from 'antd';
+import { Typography, message } from 'antd';
 import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
-import WaterfallChart from './WaterfallChart';
 import WaterfallChart2 from './WaterfallChart2';
+import axios from 'axios';
 import { 
     fetchProductComponents, 
     calculateNewMCF, 
@@ -73,11 +73,38 @@ const ComponentTree = ({ product }) => {
                     weight: newWeight,
                     quantity: newQuantity,
                     newmaterialName: material.name,
+                    material_id: material.id,  // Ensure the material ID is correct
                     factor_value: material.factor_value,
                     total_quantity_mcf: newMCF,
                 },
             }));
             setChooseModalOpen(false);
+        }
+    };
+
+    // Handle save simulation
+    const handleSaveSimulation = async () => {
+        const simulationData = {
+            product_id: product.id,
+            components: Object.keys(adjustedComponents).map(key => {
+                const component = adjustedComponents[key];
+                return {
+                    component_id: component.id,
+                    material_id: component.material_id,
+                    emission_level: component.total_quantity_mcf,
+                    weight: component.weight,
+                    quantity: component.quantity
+                };
+            })
+        };
+
+        try {
+            const response = await axios.post('http://localhost:3001/api/simulations', simulationData);
+            message.success('Simulation saved successfully!');
+            console.log('Simulation saved successfully:', response.data);
+        } catch (error) {
+            message.error('Failed to save simulation');
+            console.error('Error saving simulation:', error);
         }
     };
 
@@ -137,6 +164,7 @@ const ComponentTree = ({ product }) => {
                                         <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
                                         <Button
                                             style={{ backgroundColor: '#4c6ef5', color: '#fff', borderColor: '#4c6ef5', borderRadius: '4px', fontSize: '16px' }}
+                                            onClick={handleSaveSimulation} // <-- Add onClick handler
                                         >
                                             Save Simulation
                                         </Button>

@@ -35,10 +35,23 @@ const Simulation = sequelize.define(
       type: DataTypes.FLOAT,
       allowNull: false,
     },
+    weight: {
+      type: DataTypes.FLOAT,
+      allowNull: false,
+    },
+    quantity: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+    },
   },
   {
     timestamps: true,
   }
 );
+
+// Define associations with unique aliases
+Simulation.belongsTo(Product, { as: "simulationProduct", foreignKey: "product_id" });
+Simulation.belongsTo(Component, { as: "simulationComponent", foreignKey: "component_id" });
+Simulation.belongsTo(Material, { as: "simulationMaterial", foreignKey: "material_id" });
 
 export default Simulation;
