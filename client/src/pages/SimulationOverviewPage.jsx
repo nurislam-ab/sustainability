@@ -168,7 +168,7 @@ const SimulationOverviewPage = () => {
           <Col span={8} key={simulation.id}>
             <Card
               hoverable
-              cover={<img alt={simulation.product.name} src={simulation.product.image} />}
+              cover={<img alt={simulation.product.name} src={`http://localhost:3001/uploads/${simulation.product.image}`} />}
               onClick={() => navigate(`/simulations/${simulation.id}`)}
             >
               <Card.Meta
@@ -185,8 +185,6 @@ const SimulationOverviewPage = () => {
           </Col>
         ))}
       </Row>
-      
-
     </div>
   );
 };
