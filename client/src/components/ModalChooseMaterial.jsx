@@ -65,7 +65,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                         style={{ background: selectedMaterial?.id === item.id ? '#e6f7ff' : 'transparent', cursor: 'pointer' }}
                     >
                         <Radio checked={selectedMaterial?.id === item.id}>
-                            {item.name} - {item.emissionCategory} - {item.mcf} kg CO₂e per kg
+                            {item.name} - {item.emissionCategory} - {item.factor_value} kg CO₂e per kg
                         </Radio>
                     </List.Item>
                 )}
