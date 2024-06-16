@@ -23,6 +23,7 @@ import MaterialCategoryPage from "./pages/MaterialCategoryPage";
 import Simulation2 from "./pages/SimulationStackedBar";
 import Simulation3 from "./pages/SimulationWaterfall";
 import Simulation4 from "./pages/SimulationStart";
+import PageToPrint from './pages/PageToPrint'; 
 
 import "./css/index.css";
 import SimulationOverviewPage from "./pages/SimulationOverviewPage";
@@ -61,6 +62,7 @@ function App() {
                 <Route path="/simulation3" element={<Simulation3 />} />
                 <Route path="/simulation4" element={<Simulation4 />} />
                 <Route path="/simulations" element={<SimulationOverviewPage />} />
+                <Route path="/page-to-print" element={<PageToPrint />} /> 
               </Routes>
             </div>
           </Content>
