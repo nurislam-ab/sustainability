@@ -62,7 +62,7 @@ export const calculateTotalMCF = (components, adjustedComponents) => {
             const adjustedMCF = adjustedNode ? parseFloat(adjustedNode.total_quantity_mcf) : originalMCF;
 
             // Adjust MCF values by the quantity of all parent components
-            const effectiveQuantity = parentQuantity * (node.quantity || 1);
+            const effectiveQuantity = parentQuantity;
             const effectiveOriginalMCF = originalMCF * effectiveQuantity;
             const effectiveAdjustedMCF = adjustedMCF * effectiveQuantity;
 
