@@ -206,7 +206,7 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
             </div>
         ),
         key: node.id,
-        children: node.children ? node.children.map((child) => parseTreeData(child, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents)) : [],
+        children: node.children ? node.children.map((child) => parseTreeData(child, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, singleView)) : [],
     };
 };
 

@@ -172,8 +172,8 @@ const SimulationChangeOverallView = ({ product }) => {
         const sumMCF = (node, parentQuantity = 1) =>{
           return (totalAdjusted += node.total_quantity_mcf * parentQuantity)
         }
-        // sumMCF(node);
-        console.log("node.name",node.name, "node.total_quantity_mcf",node.total_quantity_mcf, "sumMCF(node)",sumMCF(node))
+        sumMCF(node);
+        // console.log("node.name",node.name, "node.total_quantity_mcf",node.total_quantity_mcf, "sumMCF(node)",sumMCF(node))
         return totalAdjusted;
       }
 
