@@ -31,7 +31,7 @@ const Product = sequelize.define(
       allowNull: true,
     },
     quantity: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.FLOAT,
       allowNull: true,
     },
     single_quantity_mcf: {
