@@ -1,9 +1,14 @@
-import React from 'react';
+import React, { useEffect, useState } from "react";
 import { Layout, Typography, Row, Col } from 'antd';
 import TelusioLogo from "../assets/Telusio.svg";
 import { Link } from "react-router-dom";
+import axios from "axios";
 import WaterfallChart from '../components/WaterfallChart2';
 import '../css/PdfReportPage.css';
+
+import { useDispatch } from "react-redux";
+
+import { fetchSimulation } from "../store/actions/simulationActions";
 
 const { Header, Content } = Layout;
 const { Title, Paragraph, Text } = Typography;
@@ -56,22 +61,22 @@ const product = {
   ]
 };
 
-const simulation = {
-  "id": 1,
-  "product_id": 1,
-  "simulation_name": "Eco-friendly Water Bottle - CO2 Simulation",
-  "total_emissions": 6597.48,
-  "emissions_per_unit": 5.43,
-  "calculation_method": "Activity-based",
-  "system_boundaries": "Cradle-to-Gate",
-  "emission_categories": "Scope 1 + 2, Purchased Goods (3.1)",
-  "reference_year": 2022,
-  "calculated_on": currentDate,
-  "calculated_by": "Telusio GmbH",
-  "client": "HAWE Hydraulik SE",
-  "client_address": "Einsteinring 17, 85609 Aschheim/München",
-  "client_website": "https://www.hawe.com"
-};
+// const simulation = {
+//   "id": 1,
+//   "product_id": 1,
+//   "simulation_name": "Eco-friendly Water Bottle - CO2 Simulation",
+//   "total_emissions": 6597.48,
+//   "emissions_per_unit": 5.43,
+//   "calculation_method": "Activity-based",
+//   "system_boundaries": "Cradle-to-Gate",
+//   "emission_categories": "Scope 1 + 2, Purchased Goods (3.1)",
+//   "reference_year": 2022,
+//   "calculated_on": currentDate,
+//   "calculated_by": "Telusio GmbH",
+//   "client": "HAWE Hydraulik SE",
+//   "client_address": "Einsteinring 17, 85609 Aschheim/München",
+//   "client_website": "https://www.hawe.com"
+// };
 
 const originalData = [
   { name: 'Motor', y: 500, isSum: false },
@@ -101,7 +106,64 @@ const LogoText = () => {
   );
 };
 
+
+
+
 const PdfReportPage = () => {
+  const  id  = 2; // Replace with actual ID or logic to obtain it
+    const [simulation, setSimulation] = useState(null);
+    const dispatch = useDispatch();
+  
+    // useEffect(() => {
+    //    fetchSimulation();
+    //   // const simulationId = 0; // Replace with actual ID or logic to obtain it
+    //   // dispatch(fetchSimulation(simulationId))
+    //   //   .then(action => {
+    //   //     if (action.type === 'FETCH_SIMULATION_BY_ID_SUCCESS') {
+    //   //       setSimulation(action.payload);
+    //   //     }
+    //   //   });
+    // }, [id]);
+
+
+    const fetchSimulation = async () => {
+      try {
+        const response = await axios.get(`http://localhost:3001/api/simulations/${id}`);
+        console.log(response.data);
+        setSimulation(response.data);
+        console.log(response.data)
+        console.log(response.data.client)
+      } catch (error) {
+        console.error("Failed to fetch simulations", error);
+      }
+    };
+
+    useEffect(() => {
+      fetchSimulation();
+    }, [id]);
+      
+  
+  
+    if (!simulation) {
+      return (
+        <Layout style={{ backgroundColor: '#fff' }}>
+          <Header className="custom-header">
+            <div className="trapezoid">
+              <div className="logo-container">
+                <LogoText />
+                <img src="/path/to/telusio-logo.png" alt="Telusio Logo" className="logo" />
+              </div>
+            </div>
+          </Header>
+          <Content style={{ padding: '20px' }}>
+            <div className="title-container">
+              <Title level={1}>Loading...</Title>
+            </div>
+          </Content>
+        </Layout>
+      );
+    }
+
   return (
     <Layout style={{ backgroundColor: '#fff' }}>
       <Header className="custom-header">
