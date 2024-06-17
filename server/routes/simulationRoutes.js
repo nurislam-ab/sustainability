@@ -29,7 +29,7 @@ const router = express.Router();
  *                   type: string
  *                   example: Simulation 1
  */
-router.get("/simulation", getSimulations);
+router.get("/simulations", getSimulations);
 
 /**
  * @swagger
@@ -58,7 +58,7 @@ router.get("/simulation", getSimulations);
  *                   type: string
  *                   example: Simulation 1
  */
-router.get("/simulation/:id", getSimulationById);
+router.get("/simulations/:id", getSimulationById);
 
 /**
  * @swagger
