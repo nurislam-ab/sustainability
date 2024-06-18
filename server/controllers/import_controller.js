@@ -58,7 +58,8 @@ export const importProductsController = async (req, res) => {
 };
 
 const processRows = async (rows, images) => {
-  const headerRow = rows[0];
+  const headerRow = rows[0].map((col) => col.toLowerCase());
+  console.log("headerRow", headerRow);
   const columnIndices = getColumnIndices(headerRow);
 
   const products = [];
@@ -87,9 +88,12 @@ const processRows = async (rows, images) => {
     console.log("material name", materialName);
 
     const categoryID = await getCategoryID(productCategory); // Convert category name to ID
-    const materialID = await getMaterialID(materialName, factorValue); // Convert material name to ID with factor value
+    let materialID = null;
 
-    console.log("MaterialID", materialID);
+    if (isLowestHierarchy === "ja") {
+      materialID = await getMaterialID(materialName, factorValue); // Convert material name to ID with factor value
+      console.log("MaterialID", materialID);
+    }
 
     const component = {
       name,
@@ -150,68 +154,64 @@ const getColumnIndices = (headerRow) => {
     switch (columnName) {
       case "name":
       case "description":
-      case "Product Name":
-      case "Name":
-      case "Objektname":
+      case "product name":
+      case "objektname":
         columnIndices.name = index;
         break;
       case "productCategory":
-      case "Product Category":
+      case "product category":
         columnIndices.productCategory = index;
         break;
       case "productImage":
-      case "Product Image":
-      case "Image":
+      case "product image":
+      case "image":
         columnIndices.productImage = index;
         break;
       case "materialName":
-      case "Material Name":
-      case "Werkstoff":
+      case "material name":
+      case "werkstoff":
         columnIndices.materialName = index;
         break;
       case "level":
       case "hierarchy":
-      case "Stufe":
+      case "stufe":
         columnIndices.level = index;
         break;
       case "isLowestHierarchy":
+      case "is lowest hierarchy":
       case "lowestHierarchy":
-      case "Lowest Hierarchy":
+      case "lowest hierarchy":
         columnIndices.isLowestHierarchy = index;
         break;
       case "quantity":
-      case "Quantity":
-      case "Anzahl":
+      case "anzahl":
         columnIndices.quantity = index;
         break;
       case "weight":
-      case "Gewicht":
+      case "gewicht":
         columnIndices.weight = index;
         break;
       case "totalQuantityWeight":
-      case "Total Quantity Weight":
+      case "total quantity weight":
         columnIndices.totalQuantityWeight = index;
         break;
       case "singleQuantityMcf":
-      case "Single Quantity MCF":
-      case "Single Quantity Mcf":
+      case "single quantity mcf":
         columnIndices.singleQuantityMcf = index;
         break;
       case "mcf":
-      case "MCF":
         columnIndices.mcf = index;
         break;
       case "totalQuantityMcf":
-      case "Total Quantity MCF":
-      case "Total Quantity Mcf":
+      case "total quantity mcf":
         columnIndices.totalQuantityMcf = index;
         break;
       case "factorValue":
-      case "Factor Value":
+      case "factor value":
         columnIndices.factorValue = index;
         break;
       case "materialCategory":
-      case "Material Category":
+      case "material category":
         columnIndices.materialCategory = index;
         break;
       default:
