@@ -164,23 +164,30 @@ const SimulationChangeOverallView = ({ product }) => {
     const processedAdjustedProductMaterials = adjustedProductMaterials.map((material) => {
       const materialName = material.materialName;
       const originalMCF = originalData.find((m) => m.name == materialName)?.y || 0;
-      const findNode = (components) => {
-        return components.find((component) => {
-          if (component.componentMaterial?.name === materialName) {
-            return component;
-          }
-          if (component.children && component.children.length > 0) {
-            return findNode(component.children);
-          }
-        });
-      }
+      
       const calculateAdjustedMCF = ({material,index}) => {
         let totalAdjusted = 0;
-        // const node = updatedComponents.find((c) => c.id == material.components[index].id)
-        const node = findNode(updatedComponents)
-console.log('material.components[index].id',material.components[index].id)
-        const sumMCF = (node, parentQuantity = 1) =>{
-          return (totalAdjusted += node.total_quantity_mcf * parentQuantity)
+        const findNode = (components, id) => {
+          for (let component of components) {
+            if (component.id === id) {
+              return component;
+            }
+            if (component.children && component.children.length > 0) {
+              const found = findNode(component.children, id);
+              if (found) {
+                return found;
+              }
+            }
+          }
+          return null;
+        };
+        
+        // Use the modified findNode function
+        const node = findNode(updatedComponents, material.components[index].id);
+        console.log('material.components[index].id',material.components[index].id)
+        const sumMCF = (node) =>{
+          
+          totalAdjusted += node.total_quantity_mcf
         }
         // sumMCF(node);
         console.log("node.name",node.name, "node.total_quantity_mcf",node.total_quantity_mcf, "sumMCF(node)",sumMCF(node))
@@ -192,9 +199,9 @@ console.log('material.components[index].id',material.components[index].id)
       return material;
     } else if (materialName === selectedMaterial.materialName) {  
       
-      let newMaterialName = null;
-      let adjustedMCF = originalMCF;
-      let percentageChange = 0;
+      let newMaterialName = newMaterial.name || null;
+      let adjustedMCF = calculateAdjustedMCF({material,index:0}) || originalMCF;
+      let percentageChange = calculatePercentageChange(adjustedMCF, originalMCF) || null;
       let isAdjusted = false;
       let isIncreased = false;
       let isDecreased = false;
@@ -202,17 +209,12 @@ console.log('material.components[index].id',material.components[index].id)
       let materialClassName = "";
       let arrowIcon = null;
   
-        
-          newMaterialName = newMaterial.name || materialName;
-          // adjustedMCF = adjustedData.find((m) => m.name == newMaterial.name)?.y || 0;
-          adjustedMCF = calculateAdjustedMCF({material,index:0}) || originalMCF;
-          percentageChange = calculatePercentageChange(adjustedMCF, originalMCF);
           isAdjusted = materialName !== newMaterial.name;
           isIncreased = adjustedMCF > originalMCF;
           isDecreased = adjustedMCF < originalMCF;
           mcfClassName = isIncreased ? "mcf-increased" : isDecreased ? "mcf-decreased" : "";
           materialClassName = isIncreased ? "material-increased" : isDecreased ? "material-decreased" : "";
-          arrowIcon = isIncreased ? <ArrowUpOutlined /> : isDecreased ? <ArrowDownOutlined /> : null;
+          arrowIcon = percentageChange > 0 ? <ArrowUpOutlined /> : percentageChange < 0 ? <ArrowDownOutlined /> : null;
       
   
       return {
@@ -308,7 +310,7 @@ console.log('material.components[index].id',material.components[index].id)
                 </Button>
               ):(
                 <span className={material.isIncreased || material.isDecreased ? material.materialClassName : ''} style={{ marginLeft: '10px' }}>
-                  {material.percentageChange && material.percentageChange !== 0 ?  `${material.percentageChange}%`:''} {material.arrowIcon}
+                  {material.percentageChange && material.percentageChange !== "0.00" ?  `${material.percentageChange}%`:''} {material.arrowIcon}
                 </span>
               )}
             </div>

@@ -73,7 +73,7 @@ export const calculateTotalMCF = (components, adjustedComponents) => {
             adjustedData[materialName] = (adjustedData[materialName] || 0) + effectiveAdjustedMCF;
         } else if (node.children) {
             // Propagate the quantity of the current node to its children
-            const effectiveQuantity = parentQuantity * (node.quantity || 1);
+            const effectiveQuantity = parentQuantity;
             node.children.forEach((child) => sumMCF(child, effectiveQuantity));
         }
     };
