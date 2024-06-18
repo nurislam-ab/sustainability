@@ -3,7 +3,22 @@ import React, { useContext, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Breadcrumb, Divider, Dropdown, Layout, Menu, Typography } from "antd";
 
-import { AppstoreOutlined, BarsOutlined, DatabaseOutlined, DownOutlined, FileTextOutlined, HomeOutlined, ImportOutlined, PlayCircleOutlined, PlusOutlined, ProductOutlined, ProfileOutlined, QuestionCircleOutlined, SettingOutlined, ShoppingCartOutlined } from "@ant-design/icons";
+import {
+  AppstoreOutlined,
+  BarsOutlined,
+  DatabaseOutlined,
+  DownOutlined,
+  FileTextOutlined,
+  HomeOutlined,
+  ImportOutlined,
+  PlayCircleOutlined,
+  PlusOutlined,
+  ProductOutlined,
+  ProfileOutlined,
+  QuestionCircleOutlined,
+  SettingOutlined,
+  ShoppingCartOutlined,
+} from "@ant-design/icons";
 
 import { AdminContext } from "../AdminContext";
 import TelusioLogo from "../assets/Telusio.svg";
@@ -25,7 +40,6 @@ const breadcrumbNameMap = {
   "/settings": "Settings",
   // Add more paths and their breadcrumb names as needed
 };
-
 
 const companyMenu = (
   <Menu>
@@ -50,7 +64,7 @@ const LogoText = () => {
 
 function CustomLayout({ children }) {
   const [collapsed, setCollapsed] = useState(false);
-  const [ isAdmin ] = useContext(AdminContext);
+  const [isAdmin] = useContext(AdminContext);
   const location = useLocation();
   const pathSnippets = location.pathname.split("/").filter((i) => i);
 
@@ -70,9 +84,12 @@ function CustomLayout({ children }) {
         collapsed={collapsed}
         onCollapse={(value) => setCollapsed(value)}
         theme="light"
-        style={{ backgroundColor: "#F5F5F5", height: '100vh', 
-        position: 'sticky', top: 0}}
-        
+        style={{
+          backgroundColor: "#F5F5F5",
+          height: "100vh",
+          position: "sticky",
+          top: 0,
+        }}
       >
         <LogoText />
         <Menu
@@ -83,15 +100,15 @@ function CustomLayout({ children }) {
           style={{ backgroundColor: "#F5F5F5" }}
         >
           <Menu.Item key="0" icon={<PlayCircleOutlined />}>
-          <Link to="/simulations">Simulations</Link>
+            <Link to="/simulations">Simulations</Link>
           </Menu.Item>
 
           <SubMenu key="sub10" icon={<HomeOutlined />} title="Products">
             <Menu.Item key="11" icon={<ProfileOutlined />}>
-              <Link to="/products">Products Overview</Link>
+              <Link to="/products">All Products</Link>
             </Menu.Item>
             <Menu.Item key="12" icon={<ProductOutlined />}>
-              <Link to="/categories">Product Categories</Link>
+              <Link to="/categories">Categories</Link>
             </Menu.Item>
             <Menu.Item key="13" icon={<PlusOutlined />}>
               <Link to="/products/new">Add Product</Link>
@@ -100,11 +117,11 @@ function CustomLayout({ children }) {
 
           <SubMenu key="sub20" icon={<DatabaseOutlined />} title="Materials">
             <Menu.Item key="21" icon={<DatabaseOutlined />}>
-              <Link to="/materials">Materials</Link>
+              <Link to="/materials">All Materials</Link>
             </Menu.Item>
 
             <Menu.Item key="22" icon={<BarsOutlined />}>
-              <Link to="/material-categories">Material Categories</Link>
+              <Link to="/material-categories">Categories</Link>
             </Menu.Item>
           </SubMenu>
 
