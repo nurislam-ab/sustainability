@@ -72,7 +72,7 @@ const product = {
 //   "emission_categories": "Scope 1 + 2, Purchased Goods (3.1)",
 //   "reference_year": 2022,
 //   "calculated_on": currentDate,
-//   "calculated_by": "Telusio GmbH",
+
 //   "client": "HAWE Hydraulik SE",
 //   "client_address": "Einsteinring 17, 85609 Aschheim/München",
 //   "client_website": "https://www.hawe.com"
@@ -108,10 +108,10 @@ const LogoText = () => {
 
 
 
-
 const PdfReportPage = () => {
-  const  id  = 2; // Replace with actual ID or logic to obtain it
+  const  simulation_id  = 4; // Replace with actual ID or logic to obtain it
     const [simulation, setSimulation] = useState(null);
+    const [company, setCompany] = useState(null);
     const dispatch = useDispatch();
   
     // useEffect(() => {
@@ -126,21 +126,43 @@ const PdfReportPage = () => {
     // }, [id]);
 
 
+    // const fetchSimulation = async () => {
+    //   try {
+    //     const response = await axios.get(`http://localhost:3001/api/simulations/${simulation_id}`);
+    //     console.log(response.data);
+    //     setSimulation(response.data);
+    //     console.log(response.data)
+    //     console.log(response.data.id)
+    //     setCompanyId(response.data.company_id);
+    //   } catch (error) {
+    //     console.error("Failed to fetch simulations", error);
+    //   }
+    // };
+
     const fetchSimulation = async () => {
       try {
-        const response = await axios.get(`http://localhost:3001/api/simulations/${id}`);
-        console.log(response.data);
+        const response = await axios.get(`http://localhost:3001/api/simulations/${simulation_id}`);
         setSimulation(response.data);
-        console.log(response.data)
-        console.log(response.data.client)
+        if (response.data.company_id) {
+          fetchCompany(response.data.company_id);
+        }
       } catch (error) {
         console.error("Failed to fetch simulations", error);
+      }
+    };
+  
+    const fetchCompany = async (company_id) => {
+      try {
+        const response = await axios.get(`http://localhost:3001/api/companies/${company_id}`);
+        setCompany(response.data);
+      } catch (error) {
+        console.error("Failed to fetch company", error);
       }
     };
 
     useEffect(() => {
       fetchSimulation();
-    }, [id]);
+    }, [simulation_id]);
       
   
   
@@ -223,11 +245,11 @@ const PdfReportPage = () => {
               </div>
               <div className="info-row">
                 <div className="info-label">Berechnet durch:</div>
-                <div className="info-value">{simulation.calculated_by}, Clemensstraße 18, 80803 München</div>
+                <div className="info-value">Telusio GmbH, Clemensstraße 18, 80803 München</div>
               </div>
               <div className="info-row">
                 <div className="info-label">Im Auftrag von:</div>
-                <div className="info-value">{simulation.client}, {simulation.client_address}, <a href="{simulation.client_website}">{simulation.client_website}</a></div>
+                <div className="info-value">{company.name}, {company.address}, <a href="{company.website}">{company.website}</a></div>
               </div>
             </Col>
           </Row>
