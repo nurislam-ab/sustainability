@@ -9,7 +9,7 @@ const { Title } = Typography;
 // different admin view function needs to be implemented
 
 const SettingsPage = () => {
-  const [isAdmin, setIsAdmin] = useContext(AdminContext);
+  const { isAdmin, setIsAdmin, selectedCompanyId, setSelectedCompanyId } = useContext(AdminContext);
 
   const handleSwitchChange = (checked) => {
     setIsAdmin(checked);
@@ -27,5 +27,7 @@ const SettingsPage = () => {
       </div>
   );
 };
+
+//TBD adding of new companies, also with the backend stuff
 
 export default SettingsPage;
