@@ -1,6 +1,7 @@
 // Import necessary modules and functions
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import PropTypes from 'prop-types';
+import { AdminContext } from "../AdminContext.js";
 import { Layout, Row, Col, Card, Button, Tree } from 'antd';
 import { Typography, message } from 'antd';
 import SimulationHeader from './SimulationHeader';
@@ -22,6 +23,9 @@ const { Title } = Typography;
 
 // Main component to display the component tree of a product
 const ComponentTree = ({ product }) => {
+
+    const { selectedCompanyId } = useContext(AdminContext);
+
     // State variables
     const [components, setComponents] = useState([]); // Components of the product
     const [expandedKeys, setExpandedKeys] = useState([]); // Keys of the expanded tree nodes
@@ -85,6 +89,7 @@ const ComponentTree = ({ product }) => {
     // Handle save simulation
     const handleSaveSimulation = async () => {
         const simulationData = {
+            company_id: selectedCompanyId,
             product_id: product.id,
             components: Object.keys(adjustedComponents).map(key => {
                 const component = adjustedComponents[key];
