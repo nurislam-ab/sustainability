@@ -4,6 +4,7 @@ import {
   Component,
   Material,
   ProductCategory,
+  CompanyProfile,
 } from "../models/index.js";
 
 export const getSimulationById = async (req, res) => {
@@ -21,6 +22,7 @@ export const getSimulationById = async (req, res) => {
         },
         { model: Component, as: "component" },
         { model: Material, as: "material" },
+        { model: CompanyProfile, as: "company" }, 
       ],
     });
     if (simulation) {
@@ -47,6 +49,7 @@ export const getSimulations = async (req, res) => {
         },
         { model: Component, as: "component" },
         { model: Material, as: "material" },
+        { model: CompanyProfile, as: "company" },
       ],
     });
     res.json(simulations);
@@ -57,15 +60,24 @@ export const getSimulations = async (req, res) => {
 };
 
 export const createSimulation = async (req, res) => {
-  const { product_id, components } = req.body;
+  const { product_id, components, company_id } = req.body;
 
   // Log the received request body
-  console.log('Received request body:', req.body);
+  //console.log('Received request body:', req.body);
 
   try {
     // Validate inputs
-    if (!product_id || !components || !Array.isArray(components) || components.length === 0) {
-      return res.status(400).send('Missing required fields');
+    if (!product_id || !components || !Array.isArray(components) || components.length === 0 || !company_id) {
+      return res.status(400).send('Missing required fields in request body');
+    }
+
+
+    //Including check, when there are companies in the backend
+    console.log(company_id);
+    // Check if the company exists
+    const companyProfile = await CompanyProfile.findByPk(company_id);
+    if (!companyProfile) {
+      return res.status(404).send('Company not found');
     }
 
     // Create an array to hold the created simulations
@@ -93,6 +105,10 @@ export const createSimulation = async (req, res) => {
         emission_level: parseFloat(emission_level),
         weight: parseFloat(weight),
         quantity: parseInt(quantity, 10),
+        company_id: company_id, 
+
+        //should also work
+        //company_id,
       });
 
       // Log the created simulation object
@@ -112,17 +128,26 @@ export const createSimulation = async (req, res) => {
 
 export const updateSimulation = async (req, res) => {
   const { id } = req.params;
-  const { product_id, component_id, material_id, emission_level, weight, quantity } = req.body;
+  const { product_id, component_id, material_id, emission_level, weight, quantity, company_id } = req.body;
 
   try {
     const simulation = await Simulation.findByPk(id);
     if (simulation) {
+
+      //When company is in backend
+      // // Check if the company exists
+      // const companyProfile = await CompanyProfile.findByPk(company_id);
+      // if (!companyProfile) {
+      //   return res.status(404).send('Company not found');
+      // }
+
       simulation.product_id = product_id;
       simulation.component_id = component_id;
       simulation.material_id = parseInt(material_id, 10);
       simulation.emission_level = parseFloat(emission_level);
       simulation.weight = parseFloat(weight);
       simulation.quantity = parseInt(quantity, 10);
+      simulation.company_id = company_id; 
       await simulation.save();
       res.json(simulation);
     } else {
