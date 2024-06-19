@@ -4,6 +4,7 @@ import Product from "./Product.js";
 import Material from "./Material.js";
 import Component from "./Component.js";
 import ProductCategory from "./ProductCategory.js";
+import CompanyProfile from "./CompanyProfile.js";
 
 const Simulation = sequelize.define(
   "Simulation",
@@ -51,16 +52,19 @@ const Simulation = sequelize.define(
         key: "id",
       },
     },
+    company_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: CompanyProfile,
+        key: 'id',
+      },
+    },
   },
   {
+    tableName: 'Simulations',
     timestamps: true,
   }
 );
-
-// Define associations
-Simulation.belongsTo(Product, { foreignKey: "product_id" });
-Simulation.belongsTo(Component, { foreignKey: "component_id" });
-Simulation.belongsTo(Material, { foreignKey: "material_id" });
-Simulation.belongsTo(ProductCategory, { foreignKey: "category_id", as: "category" });
 
 export default Simulation;
