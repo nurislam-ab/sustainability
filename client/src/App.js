@@ -17,7 +17,6 @@ import MaterialCategoryPage from "./pages/MaterialCategoryPage";
 import Simulation2 from "./pages/SimulationStackedBar";
 import Simulation3 from "./pages/SimulationWaterfall";
 import Simulation4 from "./pages/SimulationStart";
-import PageToPrint from './pages/PageToPrint'; 
 import SimulationOverviewPage from "./pages/SimulationOverviewPage";
 import PdfReportPage from "./pages/PdfReportPage";
 
@@ -31,8 +30,7 @@ const App = () => {
       <Router>
         <Routes>
           {/* Routes without CustomLayout */}
-          <Route path="/page-to-print" element={<PageToPrint />} />
-          <Route path="/pdf" element={<PdfReportPage />} />
+          <Route path="/pdf/:simulation_id" element={<PdfReportPage />} />
 
           {/* Routes with CustomLayout */}
           <Route

@@ -1,24 +1,24 @@
-import React, { useEffect, useState } from 'react';
-import HelpPage from './HelpPage';
-import GeneratePdfButton from '../components/GeneratePdfButton';
+// import React, { useEffect, useState } from 'react';
+// import HelpPage from './HelpPage';
+// import GeneratePdfButton from '../components/GeneratePdfButton';
 
-const PageToPrint = () => {
-    return (
-        // <div>
-        //     <HelpPage />
-        // </div>
-        <div>
-            <h1>Page to Print</h1>
-            <p>This is the page you want to print</p>
-            <GeneratePdfButton />
-        </div>
+// const PageToPrint = () => {
+//     return (
+//         // <div>
+//         //     <HelpPage />
+//         // </div>
+//         <div>
+//             <h1>Page to Print</h1>
+//             <p>This is the page you want to print</p>
+//             <GeneratePdfButton />
+//         </div>
         
-    );
+//     );
 
-}
+// }
 
 
-export default PageToPrint;
+// export default PageToPrint;
 
 //   const [userData, setUserData] = useState(null);
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { Layout, Typography, Row, Col } from 'antd';
 import TelusioLogo from "../assets/Telusio.svg";
 import { Link } from "react-router-dom";
@@ -109,7 +110,9 @@ const LogoText = () => {
 
 
 const PdfReportPage = () => {
-  const  simulation_id  = 1; // Replace with actual ID or logic to obtain it
+ // const  simulation_id  = 1; // Replace with actual ID or logic to obtain it
+  const { simulation_id } = useParams(); // This line is changed
+
     const [simulation, setSimulation] = useState(null);
     const [company, setCompany] = useState(null);
     const dispatch = useDispatch();
