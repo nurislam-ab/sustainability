@@ -171,7 +171,7 @@ const SimulationOverviewPage = () => {
               onClick={() => navigate(`/simulations/${simulation.id}`)}
             >
               <Card.Meta
-                title={simulation.product.name}
+                title={simulation.name}
                 description={
                   <>
                     <Tag>{simulation.product.productCategory?.name ?? "No category"}</Tag>

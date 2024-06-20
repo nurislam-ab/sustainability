@@ -109,7 +109,7 @@ const LogoText = () => {
 
 
 const PdfReportPage = () => {
-  const  simulation_id  = 4; // Replace with actual ID or logic to obtain it
+  const  simulation_id  = 1; // Replace with actual ID or logic to obtain it
     const [simulation, setSimulation] = useState(null);
     const [company, setCompany] = useState(null);
     const dispatch = useDispatch();
@@ -202,7 +202,7 @@ const PdfReportPage = () => {
         </div>
         <div className="subheading-container">
           <Title level={2}>{simulation.client}</Title>
-          <Title level={2}>{simulation.simulation_name}</Title>
+          <Title level={2}>{simulation.name}</Title>
         </div>
 
         <Row>
@@ -249,7 +249,7 @@ const PdfReportPage = () => {
               </div>
               <div className="info-row">
                 <div className="info-label">Im Auftrag von:</div>
-                <div className="info-value">{company.name}, {company.address}, <a href="{company.website}">{company.website}</a></div>
+                {/* <div className="info-value">{company.name}, {company.address}, <a href="{company.website}">{company.website}</a></div> */}
               </div>
             </Col>
           </Row>
