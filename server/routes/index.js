@@ -53,6 +53,14 @@ import {
   deleteSimulation,
 } from "../controllers/simulation_controller.js";
 
+import {
+  getCompanyById,
+  getCompanyProfiles,
+  createCompanyProfile,
+  updateCompanyProfile,
+  deleteCompanyProfile,
+} from "../controllers/company_controller.js";
+
 import uploadImage from "../config/upload.js";
 import { importProductsController } from "../controllers/import_controller.js";
 // import { importProduct } from "../controllers/import_product_controller.js";
@@ -111,6 +119,13 @@ router.get("/simulations/:id", getSimulationById);
 router.post("/simulations", createSimulation);
 router.put("/simulations/:id", updateSimulation);
 router.delete("/simulations/:id", deleteSimulation);
+
+// Company routes
+router.get("/companies/:id", getCompanyById);
+router.get("/companies", getCompanyProfiles);
+router.post("/companies", createCompanyProfile);
+router.put("/companies/:id", updateCompanyProfile);
+router.delete("/companies/:id", deleteCompanyProfile);
 
 router.post("/import", upload.single("file"), importProductsController);
 

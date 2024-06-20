@@ -1,4 +1,6 @@
-import React, { useContext, useState } from "react";
+import React, { useContext, useState, useEffect } from "react";
+import axios from 'axios';
+
 
 import { Link, useLocation } from "react-router-dom";
 import { Breadcrumb, Divider, Dropdown, Layout, Menu, Typography } from "antd";
@@ -27,17 +29,6 @@ const breadcrumbNameMap = {
 };
 
 
-const companyMenu = (
-  <Menu>
-    <Menu.Item key="1">Audi</Menu.Item>
-    <Menu.Item key="2">BMW</Menu.Item>
-    <Menu.Item key="1">Mercedes</Menu.Item>
-    <Menu.Item key="2">Porsche</Menu.Item>
-    <Menu.Item key="1">VW</Menu.Item>
-    <Menu.Item key="2">Skoda</Menu.Item>
-  </Menu>
-);
-
 const LogoText = () => {
   return (
     <Link to="/products">
@@ -49,10 +40,57 @@ const LogoText = () => {
 };
 
 function CustomLayout({ children }) {
-  const [collapsed, setCollapsed] = useState(false);
-  const [ isAdmin ] = useContext(AdminContext);
+  const [collapsed, setCollapsed] = useState(false)
+  const { isAdmin, selectedCompanyId, setSelectedCompanyId } = useContext(AdminContext);
+  const [companyProfiles, setCompanyProfiles] = useState([]); 
   const location = useLocation();
   const pathSnippets = location.pathname.split("/").filter((i) => i);
+
+  const getCompanyProfiles = async () => {
+    try {
+      const response = await axios.get(`http://localhost:3001/api/companies`);
+      return Array.isArray(response.data) ? response.data : [];
+    } catch (error) {
+      console.error("Failed to fetch company profiles", error);
+      return []; 
+    }
+  };
+
+  useEffect(() => {
+    const loadCompanyProfiles = async () => {
+      try {
+        const profiles = await getCompanyProfiles();
+        console.log("Company profiles:", profiles);
+        setCompanyProfiles(profiles);
+      } catch (error) {
+        console.error("Error fetching company profiles:", error);
+      }
+    };
+
+    loadCompanyProfiles();
+  }, []); 
+
+  
+  const handleMenuClick = ({ key }) => {
+    const selectedCompany = companyProfiles[key];
+    setSelectedCompanyId(selectedCompany.id);
+  };
+
+  // const companyMenu = (
+  //   <Menu onClick={handleMenuClick}>
+  //     {Array.isArray(companyProfiles) && companyProfiles.map((company, index) => (
+  //       <Menu.Item key={index}>{company.name}</Menu.Item>
+  //     ))}
+  //   </Menu>
+  // );
+
+  const companyMenu = (
+    <Menu onClick={handleMenuClick}>
+        {companyProfiles.map((company, index) => (
+        <Menu.Item key={index}>{company.name}</Menu.Item>
+      ))}
+    </Menu>
+  );
 
   const breadcrumbItems = pathSnippets.map((_, index) => {
     const url = `/${pathSnippets.slice(0, index + 1).join("/")}`;
@@ -83,15 +121,15 @@ function CustomLayout({ children }) {
           style={{ backgroundColor: "#F5F5F5" }}
         >
           <Menu.Item key="0" icon={<PlayCircleOutlined />}>
-          <Link to="/simulations">Simulations</Link>
+            <Link to="/simulations">Simulations</Link>
           </Menu.Item>
 
           <SubMenu key="sub10" icon={<HomeOutlined />} title="Products">
             <Menu.Item key="11" icon={<ProfileOutlined />}>
-              <Link to="/products">Products Overview</Link>
+              <Link to="/products">All Products</Link>
             </Menu.Item>
             <Menu.Item key="12" icon={<ProductOutlined />}>
-              <Link to="/categories">Product Categories</Link>
+              <Link to="/categories">Categories</Link>
             </Menu.Item>
             <Menu.Item key="13" icon={<PlusOutlined />}>
               <Link to="/products/new">Add Product</Link>
@@ -100,11 +138,11 @@ function CustomLayout({ children }) {
 
           <SubMenu key="sub20" icon={<DatabaseOutlined />} title="Materials">
             <Menu.Item key="21" icon={<DatabaseOutlined />}>
-              <Link to="/materials">Materials</Link>
+              <Link to="/materials">All Materials</Link>
             </Menu.Item>
 
             <Menu.Item key="22" icon={<BarsOutlined />}>
-              <Link to="/material-categories">Material Categories</Link>
+              <Link to="/material-categories">Categories</Link>
             </Menu.Item>
           </SubMenu>
 
@@ -134,12 +172,14 @@ function CustomLayout({ children }) {
           {isAdmin ? (
             <Dropdown overlay={companyMenu}>
               <Text strong style={{ fontSize: "16px", cursor: "pointer" }}>
-                Company name <DownOutlined />
+                {companyProfiles.find(company => company.id === selectedCompanyId)?.name}
+                <DownOutlined />
               </Text>
             </Dropdown>
           ) : (
-            <div></div>
-          )}
+          <Text strong style={{ fontSize: "16px", cursor: "pointer" }}>
+                {companyProfiles.find(company => company.id === selectedCompanyId)?.name}</Text>
+                          )}
           <Breadcrumb>
             <Breadcrumb.Item key="home">
               <Link to="/">Home</Link>

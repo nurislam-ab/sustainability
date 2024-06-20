@@ -1,13 +1,16 @@
 // Import necessary modules and functions
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import PropTypes from 'prop-types';
-import { Layout, Row, Col, Card, Button, Tree } from 'antd';
+import { AdminContext } from "../AdminContext.js";
+import { Layout, Row, Col, Card, Button, Tree, Modal, Input } from 'antd';
 import { Typography, message } from 'antd';
 import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
 import WaterfallChart2 from './WaterfallChart2';
 import axios from 'axios';
+import moment from "moment"; // Import moment
+
 import { 
     fetchProductComponents, 
     calculateNewMCF, 
@@ -22,6 +25,9 @@ const { Title } = Typography;
 
 // Main component to display the component tree of a product
 const ComponentTree = ({ product }) => {
+
+    const { selectedCompanyId } = useContext(AdminContext);
+
     // State variables
     const [components, setComponents] = useState([]); // Components of the product
     const [expandedKeys, setExpandedKeys] = useState([]); // Keys of the expanded tree nodes
@@ -34,6 +40,11 @@ const ComponentTree = ({ product }) => {
     const [totalWeight, setTotalWeight] = useState(0); // Total weight of components
     const [originalData, setOriginalData] = useState([]); // Original data for chart
     const [adjustedData, setAdjustedData] = useState([]); // Adjusted data for chart
+    const [simulationName, setSimulationName] = useState(''); // Name of the simulation
+    const [isNameChangeModalOpen, setIsNameChangeModalOpen] = useState(false); // State of the name change modal
+    const [tempSimulationName, setTempSimulationName] = useState(''); // Temporary name input state for the modal
+
+
 
     // Fetch product components when the product ID changes
     useEffect(() => {
@@ -45,6 +56,8 @@ const ComponentTree = ({ product }) => {
         const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
         setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
         calculateTotalWeight(components, setTotalWeight);
+        const currentDate = moment().format("YYYY-MM-DD");
+        setSimulationName(`${product.name} ${currentDate}`);
     }, [components, adjustedComponents]);
 
     // Handle tree node expand/collapse
@@ -85,7 +98,9 @@ const ComponentTree = ({ product }) => {
     // Handle save simulation
     const handleSaveSimulation = async () => {
         const simulationData = {
+            company_id: selectedCompanyId,
             product_id: product.id,
+            name: simulationName,
             components: Object.keys(adjustedComponents).map(key => {
                 const component = adjustedComponents[key];
                 return {
@@ -106,6 +121,23 @@ const ComponentTree = ({ product }) => {
             message.error('Failed to save simulation');
             console.error('Error saving simulation:', error);
         }
+    };
+
+    // Handle name change modal visibility
+    const handleNameChangeModal = () => {
+        setTempSimulationName(simulationName);
+        setIsNameChangeModalOpen(true);
+    };
+
+    // Handle name change input
+    const handleTempNameChange = (e) => {
+        setTempSimulationName(e.target.value);
+    };
+
+    // Handle saving the new simulation name
+    const handleSaveNewName = () => {
+        setSimulationName(tempSimulationName);
+        setIsNameChangeModalOpen(false);
     };
 
     // Prepare data for the left tree (original components)
@@ -161,13 +193,28 @@ const ComponentTree = ({ product }) => {
                             <Col span={12}>
                                 <Card style={{ marginBottom: 20 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
-                                        <Title level={2} style={{ margin: 0 }}>{product.name}</Title>
+                                        <Title level={2} style={{ margin: 0 }}>{simulationName}</Title>
+                                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
+                                        <Button
+                                            value="changeName"
+                                            style={{
+                                                backgroundColor: selectedView === "showTable" ? "#002766" : "#fff",
+                                                color: selectedView === "showTable" ? "#fff" : "#002766",
+                                                borderColor: "#002766",
+                                                borderRadius: "4px 4px 4px 4px",
+                                                marginBottom: "10px", // Add margin to separate the buttons
+                                            }}
+                                            onClick={handleNameChangeModal}
+
+                                        >Change name
+                                        </Button>
                                         <Button
                                             style={{ backgroundColor: '#4c6ef5', color: '#fff', borderColor: '#4c6ef5', borderRadius: '4px', fontSize: '16px' }}
-                                            onClick={handleSaveSimulation} // <-- Add onClick handler
+                                            onClick={handleSaveSimulation}
                                         >
                                             Save Simulation
                                         </Button>
+                                    </div>
                                     </div>
                                     <SimulationPcfOverviewCard
                                         product={product}
@@ -209,6 +256,18 @@ const ComponentTree = ({ product }) => {
                 selectedNode={selectedNode} // <-- Pass the selectedNode to the modal
                 singleView={true}
             />
+             <Modal
+                title="Change Simulation Name"
+                visible={isNameChangeModalOpen}
+                onOk={handleSaveNewName}
+                onCancel={() => setIsNameChangeModalOpen(false)}
+            >
+                <Input
+                    placeholder="Enter new simulation name"
+                    value={tempSimulationName}
+                    onChange={handleTempNameChange}
+                />
+            </Modal>
         </Layout>
     );
 };

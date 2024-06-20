@@ -5,10 +5,29 @@ import { useSelector, useDispatch } from "react-redux";
 import { fetchProducts } from "../store/actions/productActions";
 import { fetchProductCategories } from "../store/actions/productCategoryActions";
 import moment from "moment";
+import styled from "styled-components";
+import ImagePlaceholder from "../assets/Placeholder.svg";
 
 const { Search } = Input;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
+
+const ProductsRow = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  margin-top: 2rem;
+`;
+
+const ProductCol = styled.div`
+  width: calc(33.3333% - 25px);
+  margin-bottom: 1rem;
+
+  img {
+    object-fit: contain;
+    height: 200px;
+  }
+`;
 
 const ProductListPage = () => {
   const dispatch = useDispatch();
@@ -143,15 +162,19 @@ const ProductListPage = () => {
           />
         </Col>
       </Row>
-      <Row gutter={16}>
+      <ProductsRow>
         {filteredProducts.map((product) => (
-          <Col span={8} key={product.id}>
+          <ProductCol span={8} key={product.id}>
             <Card
               hoverable
               cover={
                 <img
                   alt={product.name}
-                  src={`${process.env.REACT_APP_BASE_URL}/uploads/${product.image}`}
+                  src={
+                    product.image
+                      ? `${process.env.REACT_APP_BASE_URL}/uploads/${product.image}`
+                      : ImagePlaceholder
+                  }
                 />
               }
               onClick={() => navigate(`/products/${product.id}`)}
@@ -166,9 +189,9 @@ const ProductListPage = () => {
                 }
               />
             </Card>
-          </Col>
+          </ProductCol>
         ))}
-      </Row>
+      </ProductsRow>
     </div>
   );
 };

@@ -7,6 +7,9 @@ import {
   deleteSimulation
 } from "../controllers/simulation_controller.js";
 
+//Companies and name not included here yet
+
+
 const router = express.Router();
 
 /**
@@ -29,7 +32,7 @@ const router = express.Router();
  *                   type: string
  *                   example: Simulation 1
  */
-router.get("/simulation", getSimulations);
+router.get("/simulations", getSimulations);
 
 /**
  * @swagger
@@ -58,7 +61,7 @@ router.get("/simulation", getSimulations);
  *                   type: string
  *                   example: Simulation 1
  */
-router.get("/simulation/:id", getSimulationById);
+router.get("/simulations/:id", getSimulationById);
 
 /**
  * @swagger

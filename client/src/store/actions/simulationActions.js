@@ -3,6 +3,9 @@ import {
   FETCH_SIMULATIONS,
   FETCH_SIMULATIONS_SUCCESS,
   FETCH_SIMULATIONS_FAILURE,
+  FETCH_SIMULATION,
+  FETCH_SIMULATION_SUCCESS,
+  FETCH_SIMULATION_FAILURE,
   CREATE_SIMULATION,
   CREATE_SIMULATION_SUCCESS,
   CREATE_SIMULATION_FAILURE,
@@ -23,6 +26,16 @@ export const fetchSimulations = () => async (dispatch) => {
     dispatch({ type: FETCH_SIMULATIONS_FAILURE, error });
   }
 };
+
+export const fetchSimulation = (id) => async (dispatch) => {
+  dispatch({ type: FETCH_SIMULATION });
+  try {
+    const response = await api.get(`/simulations/${id}`);
+    dispatch({ type: FETCH_SIMULATION_SUCCESS, payload: response.data });
+  } catch (error) {
+    dispatch({ type: FETCH_SIMULATION_FAILURE, error });
+  }
+}
 
 export const createSimulation = (simulation) => async (dispatch) => {
   dispatch({ type: CREATE_SIMULATION });

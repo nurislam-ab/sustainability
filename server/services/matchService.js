@@ -4,6 +4,16 @@ import {
   MaterialCategory,
 } from "../models/index.js";
 
+export const getOrCreateMaterialCategory = async (categoryName) => {
+  let category = await MaterialCategory.findOne({
+    where: { name: categoryName },
+  });
+  if (!category) {
+    category = await MaterialCategory.create({ name: categoryName });
+  }
+  return category.id;
+};
+
 export const getCategoryID = async (categoryName) => {
   if (!categoryName) categoryName = "Other";
   let category = await ProductCategory.findOne({
@@ -26,14 +36,4 @@ export const getMaterialID = async (materialName, factorValue) => {
     });
   }
   return material.id;
-};
-
-export const getOrCreateMaterialCategory = async (categoryName) => {
-  let category = await MaterialCategory.findOne({
-    where: { name: categoryName },
-  });
-  if (!category) {
-    category = await MaterialCategory.create({ name: categoryName });
-  }
-  return category.id;
 };

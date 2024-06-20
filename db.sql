@@ -86,14 +86,30 @@ CREATE TABLE Components (
     FOREIGN KEY (material_id) REFERENCES Materials(id)
 );
 
--- Create Simulations table
+-- Create Simulations table with company_id
 CREATE TABLE Simulations (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
     product_id INT,
     component_id INT,
     material_id INT,
+    -- company_id INT,
     emission_level FLOAT,
     FOREIGN KEY (product_id) REFERENCES Products(id),
     FOREIGN KEY (component_id) REFERENCES Components(id),
-    FOREIGN KEY (material_id) REFERENCES Materials(id)
+    FOREIGN KEY (material_id) REFERENCES Materials(id),
+    -- FOREIGN KEY (company_id) REFERENCES Companies(id)
 );
+
+CREATE TABLE Companies (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    -- name VARCHAR(255) NOT NULL UNIQUE,
+    logo BLOB,
+    website VARCHAR(2048),
+    address VARCHAR(255),
+
+    -- to be implemented
+    -- CONSTRAINT uc_Companies_name UNIQUE (name) -- Ensures company names are unique
+);
+

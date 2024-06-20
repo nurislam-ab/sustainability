@@ -63,10 +63,10 @@ const MaterialList = ({ onSelectMaterial }) => {
     },
     {
       title: "Category",
-      dataIndex: ["MaterialCategory", "name"],
+      dataIndex: ["materialCategory", "name"],
       key: "category",
       sorter: (a, b) =>
-        a.MaterialCategory.name.localeCompare(b.MaterialCategory.name),
+        a.materialCategory.name.localeCompare(b.materialCategory.name),
     },
     {
       title: "Actions",
