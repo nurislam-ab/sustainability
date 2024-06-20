@@ -176,8 +176,7 @@ const SimulationOverviewPage = () => {
                   <>
                     <Tag>{simulation.product.productCategory?.name ?? "No category"}</Tag>
                     <Button onClick={() => navigate(`/simulations/${simulation.id}/edit`)}>Edit Simulation</Button>
-                    <GeneratePdfButton />
-                  </>
+                    <GeneratePdfButton id={simulation.id} simulationName={simulation.name} />                  </>
                 }
               />
             </Card>

@@ -55,14 +55,15 @@ sequelize
 app.use("/api", router); // This assumes all endpoints are prefixed with /api
 
 // Add the PDF generation endpoint
-app.get('/api/generate-pdf', async (req, res) => {
+app.get('/api/generate-pdf/', async (req, res) => {
+  const { id } = req.query;
   try {
     const browser = await puppeteer.launch({
       headless: true,
       args: ["--no-sandbox", "--disable-setuid-sandbox"],
     });
     const page = await browser.newPage();
-    await page.goto("http://localhost:3000/pdf", {
+    await page.goto(`http://localhost:3000/pdf/${id}`, { 
       waitUntil: "networkidle2",
     });
 
@@ -75,7 +76,7 @@ app.get('/api/generate-pdf', async (req, res) => {
 
     res.set({
       'Content-Type': 'application/pdf',
-      'Content-Disposition': 'attachment; filename="report.pdf"',
+      'Content-Disposition': `attachment; filename="report-${id}.pdf"`, 
     });
 
     res.send(pdfBuffer);
