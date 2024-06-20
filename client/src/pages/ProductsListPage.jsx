@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Card, Input, Select, Tag, Row, Col, Button, DatePicker } from "antd";
+import { Layout, Card, Input, Select, Tag, Row, Col, Button, DatePicker } from "antd";
 import { useNavigate } from "react-router-dom";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchProducts } from "../store/actions/productActions";
@@ -11,6 +11,7 @@ import ImagePlaceholder from "../assets/Placeholder.svg";
 const { Search } = Input;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
+const { Header, Content } = Layout;
 
 const ProductsRow = styled.div`
   display: flex;
@@ -116,6 +117,11 @@ const ProductListPage = () => {
   };
 
   return (
+    <Layout>
+    <Header>  
+      <h1>Products</h1>
+    </Header>
+    <Content>
     <div>
       <Row gutter={16} style={{ marginBottom: 16 }}>
         <Col span={6}>
@@ -193,6 +199,8 @@ const ProductListPage = () => {
         ))}
       </ProductsRow>
     </div>
+    </Content>
+    </Layout>
   );
 };
 

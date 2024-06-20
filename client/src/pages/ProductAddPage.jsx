@@ -9,13 +9,14 @@ import {
   Switch,
   Upload,
   Modal,
+  Layout,
 } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 const { Option } = Select;
-
+const { Header, Content } = Layout;
 const ProductAddPage = () => {
   const [form] = Form.useForm();
   const [categories, setCategories] = useState([]);
@@ -104,6 +105,11 @@ const ProductAddPage = () => {
   );
 
   return (
+    <Layout>
+      <Header>
+        <h1>Add Product</h1>
+      </Header>
+      <Content>
     <div>
       <Form form={form} layout="vertical" onFinish={handleAddProduct}>
         <Form.Item
@@ -198,6 +204,8 @@ const ProductAddPage = () => {
         </Form.Item>
       </Form>
     </div>
+    </Content>
+    </Layout>
   );
 };
 

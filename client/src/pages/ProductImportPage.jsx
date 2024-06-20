@@ -1,11 +1,13 @@
 import React, { useState } from "react";
-import { Form, Input, Button, Table, Select, message, Upload } from "antd";
+import { Layout, Form, Input, Button, Table, Select, message, Upload } from "antd";
 import { InboxOutlined } from "@ant-design/icons";
 import axios from "axios";
 import JSZip from "jszip";
-
+const { Header, Content } = Layout;
 const { Dragger } = Upload;
 const { Option } = Select;
+
+
 
 function ProductImportPage() {
   const [components, setComponents] = useState([]);
@@ -44,6 +46,13 @@ function ProductImportPage() {
   ];
 
   return (
+    <Layout>
+    
+    <Header>
+      <h1>Help Page</h1>
+      </Header>
+
+    <Content>
     <Form form={form} layout="vertical">
       <Form.Item name="name" label="Product Name">
         <Input />
@@ -66,6 +75,10 @@ function ProductImportPage() {
         </Button>
       </Form.Item>
     </Form>
+
+   
+    </Content>
+    </Layout>
   );
 }
 

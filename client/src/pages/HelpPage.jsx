@@ -1,13 +1,15 @@
 import React from 'react';
 import CustomLayout from '../components/CustomLayout';
 import { Layout, Typography, Divider } from 'antd';
-
+const { Header } = Layout;
 const { Title, Paragraph } = Typography;
 
 const HelpPage = () => {
   return (
    <div>
-      <Title>Help Page</Title>
+      <Header>
+      <h1>Help Page</h1>
+      </Header>
       <Divider />
       <Title level={2}>Frequently Asked Questions</Title>
       <Title level={3}>Question 1</Title>

@@ -12,7 +12,7 @@ const MaterialsPage = () => {
   return (
     <Layout>
       <Header>
-        <div style={{ color: "white", fontSize: "20px" }}>Materials</div>
+        <h1>Materials</h1>
       </Header>
       <Content style={{ padding: "20px" }}>
         {!selectedMaterial ? (

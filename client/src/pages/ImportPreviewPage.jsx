@@ -1,8 +1,8 @@
 import React, { useState } from "react";
 import axios from "axios";
-import { Upload, Button, message } from "antd";
+import { Layout, Upload, Button, message } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
-
+const { Header, Content } = Layout;
 const ImportPage = () => {
   const [fileList, setFileList] = useState([]);
   const [uploading, setUploading] = useState(false);
@@ -53,6 +53,11 @@ const ImportPage = () => {
   };
 
   return (
+    <Layout>
+      <Header>
+        <h1>Import Page</h1>
+      </Header>
+      <Content>
     <div>
       <Upload {...uploadProps}>
         <Button icon={<UploadOutlined />}>Select ZIP File</Button>
@@ -67,6 +72,8 @@ const ImportPage = () => {
         {uploading ? "Uploading" : "Start Import"}
       </Button>
     </div>
+      </Content>
+    </Layout>
   );
 };
 

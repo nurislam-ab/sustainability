@@ -1,10 +1,10 @@
 import React from "react";
-import { Typography, Radio } from "antd";
-
-const { Title } = Typography;
-
+import { Layout, Radio } from "antd";
+import "../css/Layout.css"
+const { Header } = Layout;
 const SimulationHeader = ({ selectedView, setSelectedView }) => {
   return (
+    
     <div style={{backgroundColor:"white"}}>
       <div
         style={{
@@ -13,7 +13,9 @@ const SimulationHeader = ({ selectedView, setSelectedView }) => {
           alignItems: "center",
         }}
       >
-        <Title style={{color:"#002766"}}level={1}>Simulation</Title>
+        <Header>
+         <h1>Simulation</h1> 
+        </Header>
         <Radio.Group
           onChange={(e) => setSelectedView(e.target.value)}
           value={selectedView}
@@ -42,8 +44,10 @@ const SimulationHeader = ({ selectedView, setSelectedView }) => {
             Show graph
           </Radio.Button>
         </Radio.Group>
+        
       </div>
     </div>
+    
   );
 };
 

@@ -12,9 +12,7 @@ const MaterialCategoryPage = () => {
   return (
     <Layout>
       <Header>
-        <div style={{ color: "white", fontSize: "20px" }}>
-          Material Categories
-        </div>
+        <h1>Material Categories</h1>
       </Header>
       <Content style={{ padding: "20px" }}>
         {!selectedCategory ? (

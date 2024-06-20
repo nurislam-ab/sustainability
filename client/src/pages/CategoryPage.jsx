@@ -1,20 +1,19 @@
 // src/pages/CategoryPage.js
 import React, { useState } from "react";
-import { Layout } from "antd";
+import { Layout , Typography} from "antd";
 import CategoryList from "../components/CategoryList";
 import CategoryView from "../components/CategoryView";
 
-const { Header, Content } = Layout;
 
+const { Header, Content } = Layout;
+const { Title } = Typography;
 const CategoryPage = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
 
   return (
     <Layout>
       <Header>
-        <div style={{ color: "white", fontSize: "20px" }}>
-          Product Categories
-        </div>
+        <h1>Product Categories</h1> 
       </Header>
       <Content style={{ padding: "20px" }}>
         {!selectedCategory ? (

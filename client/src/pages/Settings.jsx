@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 import CustomLayout from "../components/CustomLayout";
-import { Switch, Typography } from "antd";
+import { Layout, Switch, Typography } from "antd";
 import {AdminContext} from "../AdminContext";
 import { useContext } from "react";
+const { Header,Content } = Layout;
 
-const { Title } = Typography;
 
 // different admin view function needs to be implemented
 
@@ -16,8 +16,12 @@ const SettingsPage = () => {
   };
 
   return (
+    <Layout>
+    <Header>
+      <h1>Settings</h1>
+    </Header>
+    <Content>
     <div>
-      <Title>Settings</Title>
       <div>
         <Switch checked={isAdmin} onChange={handleSwitchChange} />
         <span style={{ marginLeft: 8 }}>
@@ -25,6 +29,8 @@ const SettingsPage = () => {
         </span>
       </div>
       </div>
+      </Content>
+      </Layout>
   );
 };
 

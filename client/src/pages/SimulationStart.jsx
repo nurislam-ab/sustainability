@@ -4,7 +4,7 @@ import SimulationChangeOverallView from "../components/SimulationChangeOverallVi
 import SimulationChangeSingleView from "../components/SimulationChangeSingleView";
 import SimulationModeSelection from "../components/SimulationModeSelection";
 import "../css/SimulationPage.css";
-import SimulationHeader from "../components/SimulationHeader";
+
 
 const { Title } = Typography;
 const { Header, Content } = Layout;
@@ -20,7 +20,7 @@ const SimulationSelection = () => {
       
         {!showContent && (
           <Header>
-          <Title style={{ color:"#002766"}} level={1}>New Simulation</Title>
+          <h1>New Simulation</h1> 
           </Header>
         )}
       
