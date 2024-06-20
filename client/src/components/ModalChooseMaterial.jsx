@@ -90,7 +90,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
 
     return (
         <Modal
-            title="Choose an alternative material"
+            title={<div style={{ textAlign: 'center' }}>Choose an alternative material</div>}
             visible={isOpen}
             onCancel={onClose}
             bodyStyle={{ maxHeight: '70vh', overflowY: 'auto' }}
@@ -141,16 +141,16 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                 {singleView && (
                     <div style={{ marginTop: '20px' }}>
                         <label>Weight (kg):</label>
-                        <Input 
-                            value={weight} 
-                            onChange={(e) => setWeight(e.target.value)} 
-                            style={{ marginTop: '5px', marginBottom: '10px' }} 
+                        <Input
+                            value={weight}
+                            onChange={(e) => setWeight(e.target.value)}
+                            style={{ marginTop: '5px', marginBottom: '10px' }}
                         />
                         <label>Quantity:</label>
-                        <Input 
-                            value={quantity} 
-                            onChange={(e) => setQuantity(e.target.value)} 
-                            style={{ marginTop: '5px' }} 
+                        <Input
+                            value={quantity}
+                            onChange={(e) => setQuantity(e.target.value)}
+                            style={{ marginTop: '5px' }}
                         />
                     </div>
                 )}
