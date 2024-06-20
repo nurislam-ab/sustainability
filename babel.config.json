@@ -1,0 +1,15 @@
+// {
+//     "presets": [
+//       "@babel/preset-env",
+//       "@babel/preset-react"
+//     ],
+//     "plugins": [
+//       "@babel/plugin-transform-runtime"
+//     ],
+//     "scripts": {
+//   "start": "node ./backend/server.js",
+//   "dev": "nodemon --exec babel-node ./backend/server.js"
+// }
+
+//   }
+  
