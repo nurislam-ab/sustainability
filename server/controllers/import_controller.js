@@ -169,6 +169,7 @@ const getColumnIndices = (headerRow) => {
         break;
       case "materialName":
       case "material name":
+      case "Werkstoff":
       case "werkstoff":
         columnIndices.materialName = index;
         break;
@@ -181,6 +182,7 @@ const getColumnIndices = (headerRow) => {
       case "is lowest hierarchy":
       case "lowestHierarchy":
       case "lowest hierarchy":
+      case "lowesthierarchy":
         columnIndices.isLowestHierarchy = index;
         break;
       case "quantity":
@@ -192,10 +194,12 @@ const getColumnIndices = (headerRow) => {
         columnIndices.weight = index;
         break;
       case "totalQuantityWeight":
+      case "totalquantityweight":
       case "total quantity weight":
         columnIndices.totalQuantityWeight = index;
         break;
       case "singleQuantityMcf":
+      case "singlequantitymcf":
       case "single quantity mcf":
         columnIndices.singleQuantityMcf = index;
         break;
@@ -203,10 +207,12 @@ const getColumnIndices = (headerRow) => {
         columnIndices.mcf = index;
         break;
       case "totalQuantityMcf":
+      case "totalquantitymcf":
       case "total quantity mcf":
         columnIndices.totalQuantityMcf = index;
         break;
       case "factorValue":
+      case "factorvalue":
       case "factor value":
         columnIndices.factorValue = index;
         break;
