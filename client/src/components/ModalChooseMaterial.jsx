@@ -104,7 +104,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
             ]}
         >
             <div className="modal-content">
-                <p className="modal-title">Choose an alternative material and the adjusted product carbon footprint will be shown in the right column.</p>
+                <p className="modal-title">Choose an alternative material</p>
                 <Input.Search
                     placeholder="Search materials"
                     onSearch={handleSearch}

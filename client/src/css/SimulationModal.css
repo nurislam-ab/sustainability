@@ -1,4 +1,4 @@
-/* ModalChooseMaterial.css */
+/* SimulationModal.css */
 
 .modal-title {
     font-size: 18px;
@@ -7,7 +7,7 @@
 }
 
 .modal-content {
-    padding: 20px;
+    padding: 0px;
 }
 
 .material-list-header {
@@ -28,6 +28,7 @@
     display: flex;
     justify-content: space-between;
     padding: 10px;
+    padding-right: 20px; /* Add padding to the right to avoid overlap with scrollbar */
     border-bottom: 1px solid #f0f0f0;
     cursor: pointer;
 }
@@ -51,6 +52,8 @@
 }
 
 .scrollable-list {
-    max-height: 50vh;
+    max-height: 25vh;
     overflow-y: auto;
+    margin-top: 10px;
+    padding-right: 10px;;
 }
