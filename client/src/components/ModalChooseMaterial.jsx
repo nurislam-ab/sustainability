@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, Input, Radio, List, message } from 'antd';
 import axios from 'axios';
+import '../css/SimulationModal.css';
 
 const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, singleView }) => {
     const [selectedMaterial, setSelectedMaterial] = useState(null);
     const [materials, setMaterials] = useState([]);
+    const [sortedMaterials, setSortedMaterials] = useState([]);
+    const [filteredMaterials, setFilteredMaterials] = useState([]);
     const [weight, setWeight] = useState("");
     const [quantity, setQuantity] = useState("");
+    const [searchTerm, setSearchTerm] = useState("");
 
     useEffect(() => {
         fetchMaterials();
@@ -16,8 +20,13 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
         if (selectedNode) {
             setWeight(selectedNode.weight);
             setQuantity(selectedNode.quantity);
+            sortMaterials(materials);
         }
-    }, [selectedNode]);
+    }, [selectedNode, materials]);
+
+    useEffect(() => {
+        filterMaterials(searchTerm);
+    }, [searchTerm, sortedMaterials]);
 
     const fetchMaterials = async () => {
         try {
@@ -26,6 +35,44 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
         } catch (error) {
             message.error("Failed to fetch materials");
         }
+    };
+
+    const sortMaterials = (materials) => {
+        if (selectedNode && selectedNode.componentMaterial) {
+            const sameCategory = [];
+            const otherCategory = [];
+            const selectedCategoryId = selectedNode.componentMaterial.category_id;
+
+            materials.forEach(material => {
+                if (material.materialCategory.id === selectedCategoryId) {
+                    sameCategory.push(material);
+                } else {
+                    otherCategory.push(material);
+                }
+            });
+
+            const sorted = [...sameCategory, ...otherCategory];
+            setSortedMaterials(sorted);
+            setFilteredMaterials(sorted);
+        } else {
+            setSortedMaterials(materials);
+            setFilteredMaterials(materials);
+        }
+    };
+
+    const filterMaterials = (searchTerm) => {
+        if (searchTerm) {
+            const filtered = sortedMaterials.filter(material =>
+                material.name.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+            setFilteredMaterials(filtered);
+        } else {
+            setFilteredMaterials(sortedMaterials);
+        }
+    };
+
+    const handleSearch = (value) => {
+        setSearchTerm(value);
     };
 
     const handleOk = () => {
@@ -46,6 +93,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
             title="Choose an alternative material"
             visible={isOpen}
             onCancel={onClose}
+            bodyStyle={{ maxHeight: '70vh', overflowY: 'auto' }}
             footer={[
                 <Button key="cancel" onClick={onClose}>
                     Cancel
@@ -55,37 +103,58 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                 </Button>,
             ]}
         >
-            <p>You can choose an alternative material and the adjusted product carbon footprint will be shown in the right column.</p>
-            <Input.Search placeholder="Search" style={{ marginBottom: '20px' }} />
-            <List
-                dataSource={materials}
-                renderItem={item => (
-                    <List.Item
-                        onClick={() => setSelectedMaterial(item)}
-                        style={{ background: selectedMaterial?.id === item.id ? '#e6f7ff' : 'transparent', cursor: 'pointer' }}
-                    >
-                        <Radio checked={selectedMaterial?.id === item.id}>
-                            {item.name} - {item.emissionCategory} - {item.factor_value} kg CO₂e per kg
-                        </Radio>
-                    </List.Item>
+            <div className="modal-content">
+                <p className="modal-title">Choose an alternative material and the adjusted product carbon footprint will be shown in the right column.</p>
+                <Input.Search
+                    placeholder="Search materials"
+                    onSearch={handleSearch}
+                    onChange={(e) => handleSearch(e.target.value)}
+                    style={{ marginBottom: '20px' }}
+                />
+                <div className="material-list-header">
+                    <div>Material</div>
+                    <div>Emission category</div>
+                    <div>Mcf (kg CO₂e per kg)</div>
+                    <div>Choose</div>
+                </div>
+                <div className="scrollable-list">
+                    <List
+                        dataSource={filteredMaterials}
+                        renderItem={(item) => (
+                            <List.Item
+                                onClick={() => setSelectedMaterial(item)}
+                                className={`material-list-item ${selectedMaterial?.id === item.id ? 'selected' : ''}`}
+                            >
+                                <div>{item.name}</div>
+                                <div>{item.materialCategory.name}</div>
+                                <div>{item.factor_value}</div>
+                                <div>
+                                    <Radio checked={selectedMaterial?.id === item.id} />
+                                    {item.materialCategory.id === selectedNode.componentMaterial.category_id && (
+                                        <span className="material-category-label">Fit</span>
+                                    )}
+                                </div>
+                            </List.Item>
+                        )}
+                    />
+                </div>
+                {singleView && (
+                    <div style={{ marginTop: '20px' }}>
+                        <label>Weight (kg):</label>
+                        <Input 
+                            value={weight} 
+                            onChange={(e) => setWeight(e.target.value)} 
+                            style={{ marginTop: '5px', marginBottom: '10px' }} 
+                        />
+                        <label>Quantity:</label>
+                        <Input 
+                            value={quantity} 
+                            onChange={(e) => setQuantity(e.target.value)} 
+                            style={{ marginTop: '5px' }} 
+                        />
+                    </div>
                 )}
-            />
-            {singleView && (
-            <div style={{ marginTop: '20px' }}>
-                <label>Weight (kg):</label>
-                <Input 
-                    value={weight} 
-                    onChange={(e) => setWeight(e.target.value)} 
-                    style={{ marginTop: '5px', marginBottom: '10px' }} 
-                />
-                <label>Quantity:</label>
-                <Input 
-                    value={quantity} 
-                    onChange={(e) => setQuantity(e.target.value)} 
-                    style={{ marginTop: '5px' }} 
-                />
             </div>
-            )}
         </Modal>
     );
 };
