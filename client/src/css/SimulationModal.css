@@ -1,9 +1,10 @@
 /* SimulationModal.css */
 
 .modal-title {
-    font-size: 18px;
-    font-weight: bold;
+    font-size: 14px;
+    color: #6D717F;
     margin-bottom: 20px;
+    text-align: left;
 }
 
 .modal-content {
