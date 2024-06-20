@@ -4,6 +4,7 @@ import PropTypes from 'prop-types';
 import { AdminContext } from "../AdminContext.js";
 import { Layout, Row, Col, Card, Button, Tree, Modal, Input } from 'antd';
 import { Typography, message } from 'antd';
+import { EditOutlined } from '@ant-design/icons';
 import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
@@ -11,13 +12,13 @@ import WaterfallChart2 from './WaterfallChart2';
 import axios from 'axios';
 import moment from "moment"; // Import moment
 
-import { 
-    fetchProductComponents, 
-    calculateNewMCF, 
-    parseTreeData, 
-    calculateTotalMCF, 
-    setChartData, 
-    calculateTotalWeight 
+import {
+    fetchProductComponents,
+    calculateNewMCF,
+    parseTreeData,
+    calculateTotalMCF,
+    setChartData,
+    calculateTotalWeight
 } from '../utils/SimulationUtils';
 
 const { Content } = Layout;
@@ -142,7 +143,7 @@ const ComponentTree = ({ product }) => {
 
     // Prepare data for the left tree (original components)
     const treeDataLeft = components.map((node) => parseTreeData(node, true, false, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, true));
-    
+
     // Prepare data for the right tree (adjusted components)
     const treeDataRight = components.map((node) => parseTreeData(node, false, true, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, true));
 
@@ -193,21 +194,20 @@ const ComponentTree = ({ product }) => {
                             <Col span={12}>
                                 <Card style={{ marginBottom: 20 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
-                                        <Title level={2} style={{ margin: 0 }}>{simulationName}</Title>
-                                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-                                        <Button
-                                            value="changeName"
-                                            style={{
-                                                backgroundColor: selectedView === "showTable" ? "#002766" : "#fff",
-                                                color: selectedView === "showTable" ? "#fff" : "#002766",
-                                                borderColor: "#002766",
-                                                borderRadius: "4px 4px 4px 4px",
-                                                marginBottom: "10px", // Add margin to separate the buttons
-                                            }}
-                                            onClick={handleNameChangeModal}
-
-                                        >Change name
-                                        </Button>
+                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                            <Title level={2} style={{ margin: 0 }}>{simulationName}</Title>
+                                            <Button
+                                                value="changeName"
+                                                style={{
+                                                    backgroundColor: selectedView === "showTable" ? "#002766" : "#fff",
+                                                    color: selectedView === "showTable" ? "#fff" : "#002766",
+                                                    marginLeft: '10px', // Add margin to separate the buttons
+                                                }}
+                                                onClick={handleNameChangeModal}
+                                            >
+                                                <EditOutlined />
+                                            </Button>
+                                        </div>
                                         <Button
                                             style={{ backgroundColor: '#4c6ef5', color: '#fff', borderColor: '#4c6ef5', borderRadius: '4px', fontSize: '16px' }}
                                             onClick={handleSaveSimulation}
@@ -215,7 +215,7 @@ const ComponentTree = ({ product }) => {
                                             Save Simulation
                                         </Button>
                                     </div>
-                                    </div>
+
                                     <SimulationPcfOverviewCard
                                         product={product}
                                         totalMCF={totalMCFAdjusted}
@@ -256,7 +256,7 @@ const ComponentTree = ({ product }) => {
                 selectedNode={selectedNode} // <-- Pass the selectedNode to the modal
                 singleView={true}
             />
-             <Modal
+            <Modal
                 title="Change Simulation Name"
                 visible={isNameChangeModalOpen}
                 onOk={handleSaveNewName}
