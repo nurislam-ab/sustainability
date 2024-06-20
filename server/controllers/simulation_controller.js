@@ -50,6 +50,7 @@ export const getSimulations = async (req, res) => {
         { model: Component, as: "component" },
         { model: Material, as: "material" },
         { model: CompanyProfile, as: "company" },
+        
       ],
     });
     res.json(simulations);
@@ -60,7 +61,7 @@ export const getSimulations = async (req, res) => {
 };
 
 export const createSimulation = async (req, res) => {
-  const { product_id, components, company_id } = req.body;
+  const { product_id, components, company_id, name } = req.body;
 
   // Log the received request body
   //console.log('Received request body:', req.body);
@@ -88,7 +89,7 @@ export const createSimulation = async (req, res) => {
       const { component_id, material_id, emission_level, weight, quantity } = component;
 
       // Validate each component's inputs
-      if (!component_id || !material_id || !emission_level || !weight || !quantity) {
+      if (!component_id || !material_id || !emission_level || !weight || !quantity || !name) {
         return res.status(400).send('Missing required fields in component');
       }
 
@@ -106,6 +107,7 @@ export const createSimulation = async (req, res) => {
         weight: parseFloat(weight),
         quantity: parseInt(quantity, 10),
         company_id: company_id, 
+        name: name,
 
         //should also work
         //company_id,
@@ -128,7 +130,7 @@ export const createSimulation = async (req, res) => {
 
 export const updateSimulation = async (req, res) => {
   const { id } = req.params;
-  const { product_id, component_id, material_id, emission_level, weight, quantity, company_id } = req.body;
+  const { product_id, component_id, material_id, emission_level, weight, quantity, company_id, name } = req.body;
 
   try {
     const simulation = await Simulation.findByPk(id);
@@ -148,6 +150,7 @@ export const updateSimulation = async (req, res) => {
       simulation.weight = parseFloat(weight);
       simulation.quantity = parseInt(quantity, 10);
       simulation.company_id = company_id; 
+      simulation.name = name;
       await simulation.save();
       res.json(simulation);
     } else {

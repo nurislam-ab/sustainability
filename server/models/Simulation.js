@@ -9,6 +9,11 @@ import CompanyProfile from "./CompanyProfile.js";
 const Simulation = sequelize.define(
   "Simulation",
   {
+    name: {
+      type: DataTypes.STRING,
+      required: true,
+      trim: true
+  },
     product_id: {
       type: DataTypes.INTEGER,
       allowNull: false,

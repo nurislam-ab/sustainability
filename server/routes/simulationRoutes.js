@@ -7,6 +7,9 @@ import {
   deleteSimulation
 } from "../controllers/simulation_controller.js";
 
+//Companies and name not included here yet
+
+
 const router = express.Router();
 
 /**

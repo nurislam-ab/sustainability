@@ -89,6 +89,7 @@ CREATE TABLE Components (
 -- Create Simulations table with company_id
 CREATE TABLE Simulations (
     id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
     product_id INT,
     component_id INT,
     material_id INT,
