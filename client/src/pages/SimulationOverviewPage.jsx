@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
-import { Layout, Card, Input, Select, Tag, Row, Col, Button, DatePicker } from "antd";
+import { Layout, Card, Input, Select, Tag, Row, Col, Button, DatePicker, Typography  } from "antd";
 import { useNavigate } from "react-router-dom";
+
 import axios from "axios";
 import moment from "moment";
 import GeneratePdfButton from "../components/GeneratePdfButton";
@@ -9,6 +10,8 @@ const { Search } = Input;
 const { Option } = Select;
 const { RangePicker } = DatePicker;
 const { Header, Content } = Layout;
+const { Title } = Typography;
+
 
 const SimulationOverviewPage = () => {
   const [simulations, setSimulations] = useState([]);
@@ -18,6 +21,8 @@ const SimulationOverviewPage = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [sortOrder, setSortOrder] = useState("name_asc");
   const [dateRange, setDateRange] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -30,21 +35,27 @@ const SimulationOverviewPage = () => {
   }, [searchTerm, selectedCategory, sortOrder, dateRange, simulations]);
 
   const fetchSimulations = async () => {
+    setLoading(true);
     try {
       const response = await axios.get("http://localhost:3001/api/simulations");
       setSimulations(response.data);
       setFilteredSimulations(response.data);
     } catch (error) {
       console.error("Failed to fetch simulations", error);
+    } finally {
+      setLoading(false);
     }
   };
 
   const fetchCategories = async () => {
+    setLoading(true);
     try {
       const response = await axios.get("http://localhost:3001/api/product-categories");
       setCategories(response.data);
     } catch (error) {
       console.error("Failed to fetch categories", error);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -120,8 +131,19 @@ const SimulationOverviewPage = () => {
           Add Simulation
         </Button>
       </Header>
-        <Content>
-          <Row gutter={16} style={{ marginBottom: 16 }}>
+      
+      <Content style={{ padding: '20px' }}>
+      {loading ? (
+          <div className="title-container">
+            <Title level={1}>Loading...</Title>
+          </div>
+        ) : simulations.length === 0 ? (
+          <div className="title-container">
+            <Title level={1}>No simulations yet, please create one</Title>
+          </div>
+        ) : (
+          <div className="simulation-list">
+             <Row gutter={16} style={{ marginBottom: 16 }}>
             <Col span={6}>
               <Search
                 placeholder="Search simulations"
@@ -165,6 +187,7 @@ const SimulationOverviewPage = () => {
               />
             </Col>
           </Row>
+          
           <Row gutter={16}>
             {filteredSimulations.map((simulation) => (
               <Col span={8} key={simulation.id}>
@@ -179,15 +202,17 @@ const SimulationOverviewPage = () => {
                       <>
                         <Tag>{simulation.product.productCategory?.name ?? "No category"}</Tag>
                         <Button onClick={() => navigate(`/simulations/${simulation.id}/edit`)}>Edit Simulation</Button>
-                        <GeneratePdfButton />
-                      </>
+                    <GeneratePdfButton id={simulation.id} simulationName={simulation.name} />                  
+                    </>
                     }
                   />
                 </Card>
               </Col>
             ))}
           </Row>
-
+            
+          </div>
+        )}
         </Content>
       
     </Layout>
