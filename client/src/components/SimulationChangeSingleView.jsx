@@ -8,7 +8,7 @@ import { EditOutlined } from '@ant-design/icons';
 import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
-import WaterfallChart2 from './WaterfallChart2';
+import SimulationGraphPage from '../pages/SimulationGraphPage';
 import axios from 'axios';
 import moment from "moment"; // Import moment
 
@@ -250,7 +250,7 @@ const ComponentTree = ({ product }) => {
                         </Row>
                     </div>
                 ) : (
-                    <WaterfallChart2 originalData={originalData} adjustedData={adjustedData} />
+                    <SimulationGraphPage originalData={originalData} adjustedData={adjustedData} />
                 )}
             </Content>
             <ModalChooseMaterial

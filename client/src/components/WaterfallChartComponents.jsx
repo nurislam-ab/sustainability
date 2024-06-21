@@ -1,9 +1,6 @@
-
 import React from 'react';
-import { Card} from "antd";
+import { Card } from 'antd';
 import { BarChart, Label, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, ResponsiveContainer } from 'recharts';
-
-// Helper function to process the data
 const processData = (originalData, adjustedData) => {
   let cumulativeAdjusted = 0;
 
@@ -59,14 +56,13 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
-const WaterfallChart = ({ originalData, adjustedData }) => {
+const WaterfallChartComponents = ({ originalData, adjustedData }) => {
   const data = processData(originalData, adjustedData);
 
   return (
     <div>
-      
       <Card style={{ marginBottom: 20 }}>
-        <h1>CO₂e Emission per Material</h1>
+        <h1>CO₂e Emission Adjustments</h1>
         <ResponsiveContainer width="100%" height={400}>
           <BarChart
             data={data}
@@ -94,13 +90,13 @@ const WaterfallChart = ({ originalData, adjustedData }) => {
             <Tooltip content={<CustomTooltip />} />
             <Bar dataKey="pv" stackId="a" fill="transparent" />
             <Bar dataKey="uv" stackId="a">
-            {data.map((item, index) => (
-              <Cell 
-                key={index} 
-                fill={item.name === 'Total' ? '#589BD3' : '#4172C2'} // Different color for Total bar
-              /> // Dark blue for original data, gold for Total
-            ))}
-          </Bar>
+              {data.map((item, index) => (
+                <Cell 
+                  key={index} 
+                  fill={item.name === 'Total' ? '#589BD3' : '#4172C2'} // Different color for Total bar
+                /> // Dark blue for original data, gold for Total
+              ))}
+            </Bar>
             <Bar dataKey="adjustment" stackId="a">
               {data.map((item, index) => {
                 if (item.adjustment < 0) {
@@ -142,4 +138,4 @@ const WaterfallChart = ({ originalData, adjustedData }) => {
   );
 };
 
-export default WaterfallChart;
+export default WaterfallChartComponents;

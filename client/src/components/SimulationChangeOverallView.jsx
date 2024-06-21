@@ -21,11 +21,10 @@ import {
 
 import "../css/SimulationPage.css"; // Ensure this path matches your project structure
 import SimulationHeader from "./SimulationHeader";
-import SimulationChart from "./SimulationChart"; // Ensure this path matches your project structure
 import SimulationPcfOverviewCard from "./SimulationPcfOverviewCard";
 import ComponentTree from "./SimulationChangeSingleView"
 import ModalChooseMaterial from "./ModalChooseMaterial";
-import WaterfallChart2 from './WaterfallChart2';
+import SimulationGraphPage from '../pages/SimulationGraphPage';
 import { 
   fetchProductComponents, 
   calculateNewMCF, 
@@ -450,7 +449,7 @@ const SimulationChangeOverallView = ({ product }) => {
             </Row>
           </div>
         ) : (
-          <WaterfallChart2 originalData={originalData} adjustedData={adjustedData} />
+          <SimulationGraphPage originalData={originalData} adjustedData={adjustedData} />
         )}
       </Content>
       <ModalChooseMaterial

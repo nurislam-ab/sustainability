@@ -4,7 +4,7 @@ import { Layout, Typography, Row, Col } from 'antd';
 import TelusioLogo from "../assets/Telusio.svg";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import WaterfallChart from '../components/WaterfallChart2';
+import WaterfallChartMaterials from "../components/WaterfallChartMaterials";
 import '../css/PdfReportPage.css';
 
 import { useDispatch } from "react-redux";
@@ -218,7 +218,7 @@ const PdfReportPage = () => {
         {/* <div>Chart</div> */}
 
         <div style={{ margin: '20px 0' }}>
-          <WaterfallChart originalData={originalData} adjustedData={adjustedData} />
+          <WaterfallChartMaterials originalData={originalData} adjustedData={adjustedData} />
         </div>
 
         
