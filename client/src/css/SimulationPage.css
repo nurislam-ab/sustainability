@@ -60,7 +60,7 @@
 }
 
 /* Tree container adjustments */
-.tree-container {
+.tree-container{
     border: 1px solid #d9d9d9;
     border-radius: 4px;
     height: 20rem; /* Set a fixed height */
@@ -75,6 +75,25 @@
     justify-content: start;
     align-items: start;
     background-color: #002766;
+    color: white;
+    padding: 10px;
+    font-weight: bold;
+    position: sticky;
+    top: 0; /* Fix it to the top */
+    z-index: 1; /* Ensure it stays above the other content */
+}
+.mcf-container {
+    height: 20rem; /* Set a fixed height */
+    overflow-y: auto; /* Enable vertical scrolling */
+    overflow-x: hidden; /* Hide horizontal overflow */
+    position: relative; /* Create a containing block for the header */
+}
+
+.mcf-header{
+    display: flex;
+    justify-content: start;
+    align-items: start;
+    background-color: #fff;
     color: white;
     padding: 10px;
     font-weight: bold;

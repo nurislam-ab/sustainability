@@ -80,6 +80,7 @@ const SimulationChangeOverallView = ({ product }) => {
       const fetchedProductMaterials = Object.entries(response.data).map(
         ([key, material]) => ({
           materialName: material.materialName,
+          category_id: material.category_id,
           components: material.components.map((component) => ({
             ...component,
             key: component.id,
@@ -250,8 +251,8 @@ const SimulationChangeOverallView = ({ product }) => {
 
   const SimulationMcfOverviewCard = ({adjustedProductMaterials, isRightTable = false }) => {
     return (
-      <Card style={{ marginBottom: 20 }}>
-        <Title level={4}>Material Carbon Footprint</Title>
+      <Card className='mcf-container' style={{ marginBottom: 20 }}>
+        <Title className='mcf-header' level={4}>Material Carbon Footprint</Title>
         {adjustedProductMaterials.map((material) => (
           <div
             key={material.materialName}
@@ -456,6 +457,7 @@ const SimulationChangeOverallView = ({ product }) => {
         isOpen={isChooseModalOpen}
         onClose={() => setChooseModalOpen(false)}
         onSelectMaterial={handleMaterialSelect}
+        selectedOriginalMaterial={selectedMaterial} 
         singleView={false}
       />
     </Layout>

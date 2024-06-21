@@ -256,6 +256,7 @@ export const getComponentsGroupedByMaterials = async (req, res) => {
       if (!acc[materialId]) {
         acc[materialId] = {
           materialName: component.componentMaterial.name,
+          category_id: component.componentMaterial.category_id,
           components: [],
         };
       }

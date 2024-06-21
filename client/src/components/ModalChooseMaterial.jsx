@@ -3,7 +3,7 @@ import { Modal, Button, Input, Radio, List, message } from 'antd';
 import axios from 'axios';
 import '../css/SimulationModal.css';
 
-const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, singleView }) => {
+const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, selectedOriginalMaterial, singleView }) => {
     const [selectedMaterial, setSelectedMaterial] = useState(null);
     const [materials, setMaterials] = useState([]);
     const [sortedMaterials, setSortedMaterials] = useState([]);
@@ -15,14 +15,15 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
     useEffect(() => {
         fetchMaterials();
     }, []);
-
+    
     useEffect(() => {
-        if (selectedNode) {
-            setWeight(selectedNode.weight);
-            setQuantity(selectedNode.quantity);
+        if (selectedNode || selectedOriginalMaterial) {
+            setWeight(selectedNode ? selectedNode.weight : '');
+            setQuantity(selectedNode ? selectedNode.quantity : '');
             sortMaterials(materials);
-        }
-    }, [selectedNode, materials]);
+            console.log("selectedOriginalMaterial:", selectedOriginalMaterial);
+        } 
+    }, [selectedNode, selectedOriginalMaterial, materials]);
 
     useEffect(() => {
         filterMaterials(searchTerm);
@@ -54,7 +55,24 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
             const sorted = [...sameCategory, ...otherCategory];
             setSortedMaterials(sorted);
             setFilteredMaterials(sorted);
-        } else {
+        } else if (!singleView){
+            const sameCategory = [];
+            const otherCategory = [];
+            const selectedCategoryId = selectedOriginalMaterial.category_id;
+            console.log(selectedOriginalMaterial)
+
+            materials.forEach(material => {
+                if (material.materialCategory.id === selectedCategoryId) {
+                    sameCategory.push(material);
+                } else {
+                    otherCategory.push(material);
+                }
+            });
+
+            const sorted = [...sameCategory, ...otherCategory];
+            setSortedMaterials(sorted);
+            setFilteredMaterials(sorted);
+        }else{
             setSortedMaterials(materials);
             setFilteredMaterials(materials);
         }
@@ -130,7 +148,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                                 <div>{item.factor_value}</div>
                                 <div>
                                     <Radio checked={selectedMaterial?.id === item.id} />
-                                    {item.materialCategory.id === selectedNode.componentMaterial.category_id && (
+                                    {item.materialCategory.id === selectedNode?.componentMaterial.category_id || item.materialCategory.id === selectedOriginalMaterial.category_id && (
                                         <span className="material-category-label">Fit</span>
                                     )}
                                 </div>
