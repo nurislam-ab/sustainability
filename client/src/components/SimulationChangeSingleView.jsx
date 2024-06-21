@@ -52,13 +52,17 @@ const ComponentTree = ({ product }) => {
         fetchProductComponents(product.id, setComponents);
     }, [product.id]);
 
+    // Set initial simulation name when component mounts
+    useEffect(() => {
+        const currentDate = moment().format("YYYY-MM-DD");
+        setSimulationName(`${product.name} ${currentDate}`);
+    }, [product.name]);
+
     // Calculate total MCF and weight whenever components or adjusted components change
     useEffect(() => {
         const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
         setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
         calculateTotalWeight(components, setTotalWeight);
-        const currentDate = moment().format("YYYY-MM-DD");
-        setSimulationName(`${product.name} ${currentDate}`);
     }, [components, adjustedComponents]);
 
     // Handle tree node expand/collapse
