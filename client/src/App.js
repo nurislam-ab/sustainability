@@ -1,6 +1,6 @@
 import React from "react";
 import { Layout } from "antd";
-import { Route, BrowserRouter as Router, Routes } from "react-router-dom";
+import { Route, BrowserRouter as Router, Routes, Navigate } from "react-router-dom";
 
 import HelpPage from "./pages/HelpPage";
 import SettingsPage from "./pages/Settings";
@@ -40,11 +40,9 @@ const App = () => {
                 <Content style={{ margin: "24px 16px 0", overflow: "initial" }}>
                   <div className="site-layout-content">
                     <Routes>
+                      <Route path="/" element={<Navigate replace to="/simulations" />} />
                       <Route path="/categories" element={<CategoryPage />} />
-                      <Route
-                        path="/material-categories"
-                        element={<MaterialCategoryPage />}
-                      />
+                      <Route path="/material-categories" element={<MaterialCategoryPage />} />
                       <Route path="/materials" element={<MaterialsPage />} />
                       <Route path="/products" element={<ProductListPage />} />
                       <Route path="/products/testm" element={<ProductImportPage />} />
