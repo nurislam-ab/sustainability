@@ -95,6 +95,9 @@
     text-align: justify;
   }
   
+  .page-break{
+    page-break-before: always;
+  }
   
   a {
     color: inherit; /* Ensure links match the surrounding text color */

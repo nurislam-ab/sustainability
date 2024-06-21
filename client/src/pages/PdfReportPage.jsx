@@ -63,20 +63,20 @@ const product = {
 };
 
 // const simulation = {
-//   "id": 1,
-//   "product_id": 1,
-//   "simulation_name": "Eco-friendly Water Bottle - CO2 Simulation",
+//   D"id": 1,
+//   D"product_id": 1,
+//   D"simulation_name": "Eco-friendly Water Bottle - CO2 Simulation",
 //   "total_emissions": 6597.48,
 //   "emissions_per_unit": 5.43,
 //   "calculation_method": "Activity-based",
 //   "system_boundaries": "Cradle-to-Gate",
 //   "emission_categories": "Scope 1 + 2, Purchased Goods (3.1)",
 //   "reference_year": 2022,
-//   "calculated_on": currentDate,
+//   D"calculated_on": currentDate,
 
-//   "client": "HAWE Hydraulik SE",
-//   "client_address": "Einsteinring 17, 85609 Aschheim/München",
-//   "client_website": "https://www.hawe.com"
+//   D"client": "HAWE Hydraulik SE",
+//   D"client_address": "Einsteinring 17, 85609 Aschheim/München",
+//   D"client_website": "https://www.hawe.com"
 // };
 
 const originalData = [
@@ -222,53 +222,54 @@ const PdfReportPage = () => {
         </div>
 
         
+        <div className="page-break">
+          <div className="paragraph-group">
+            <Row>
+              <Col span={24}>
+                <div className="info-row">
+                  <div className="info-label">Berechnungsmethode:</div>
+                  <div className="info-value">{simulation.calculation_method} in Anlehnung das GHG Protocol und ISO 14067</div>
+                </div>
+                <div className="info-row">
+                  <div className="info-label">Systemgrenzen:</div>
+                  <div className="info-value">{simulation.system_boundaries}</div>
+                </div>
+                <div className="info-row">
+                  <div className="info-label">Emissionskategorien:</div>
+                  <div className="info-value">Interne Emissionen {simulation.emission_categories}</div>
+                </div>
+                <div className="info-row">
+                  <div className="info-label">Bezugsjahr:</div>
+                  <div className="info-value">{simulation.reference_year}</div>
+                </div>
+                <div className="info-row">
+                  <div className="info-label">Berechnung erstellt am:</div>
+                  <div className="info-value">{simulation.calculated_on}</div>
+                </div>
+                <div className="info-row">
+                  <div className="info-label">Berechnet durch:</div>
+                  <div className="info-value">Telusio GmbH, Clemensstraße 18, 80803 München</div>
+                </div>
+                <div className="info-row">
+                  <div className="info-label">Im Auftrag von:</div>
+                  {/* <div className="info-value">{company.name}, {company.address}, <a href="{company.website}">{company.website}</a></div> */}
+                </div>
+              </Col>
+            </Row>
+          </div>
 
-        <div className="paragraph-group">
-          <Row>
-            <Col span={24}>
-              <div className="info-row">
-                <div className="info-label">Berechnungsmethode:</div>
-                <div className="info-value">{simulation.calculation_method} in Anlehnung das GHG Protocol und ISO 14067</div>
-              </div>
-              <div className="info-row">
-                <div className="info-label">Systemgrenzen:</div>
-                <div className="info-value">{simulation.system_boundaries}</div>
-              </div>
-              <div className="info-row">
-                <div className="info-label">Emissionskategorien:</div>
-                <div className="info-value">Interne Emissionen {simulation.emission_categories}</div>
-              </div>
-              <div className="info-row">
-                <div className="info-label">Bezugsjahr:</div>
-                <div className="info-value">{simulation.reference_year}</div>
-              </div>
-              <div className="info-row">
-                <div className="info-label">Berechnung erstellt am:</div>
-                <div className="info-value">{simulation.calculated_on}</div>
-              </div>
-              <div className="info-row">
-                <div className="info-label">Berechnet durch:</div>
-                <div className="info-value">Telusio GmbH, Clemensstraße 18, 80803 München</div>
-              </div>
-              <div className="info-row">
-                <div className="info-label">Im Auftrag von:</div>
-                {/* <div className="info-value">{company.name}, {company.address}, <a href="{company.website}">{company.website}</a></div> */}
-              </div>
-            </Col>
-          </Row>
-        </div>
-
-        <div className="paragraph-group">
-          <Row>
-            <Col span={24}>
-              <Paragraph>
-                Dem auftraggebenden Unternehmen wird bestätigt, dass die Berechnung der CO₂-Emissionen in Anlehnung an das "Greenhouse Gas Protocol - Product Life Cycle Accounting and Reporting Standard" (GHG Protocol) und ISO 14067 durchgeführt wurde. Die Berechnung folgt dem Cradle-to-Gate-Ansatz und beinhaltet Emissionen entlang der Lieferkette von der Gewinnung der Rohstoffe, über die Produktion, bis hin zum Werkstor des Unternehmens.
-              </Paragraph>
-              <Paragraph>
-                Der Berechnung liegt eine detaillierte Stückliste zugrunde, deren Einträge nach Möglichkeit mit Primärdaten, andernfalls mit Sekundärdaten berechnet wurden. Die zugrundeliegenden Emissionsfaktoren stammen aus wissenschaftlich anerkannten Datenbanken sowie Werten von Referenzprodukten. Es wurden alle relevanten Treibhausgase betrachtet, für eine bessere Vergleichbarkeit wurde jedoch mit CO2-Äquivalenten gerechnet (CO2e).
-              </Paragraph>
-            </Col>
-          </Row>
+          <div className="paragraph-group">
+            <Row>
+              <Col span={24}>
+                <Paragraph>
+                  Dem auftraggebenden Unternehmen wird bestätigt, dass die Berechnung der CO₂-Emissionen in Anlehnung an das "Greenhouse Gas Protocol - Product Life Cycle Accounting and Reporting Standard" (GHG Protocol) und ISO 14067 durchgeführt wurde. Die Berechnung folgt dem Cradle-to-Gate-Ansatz und beinhaltet Emissionen entlang der Lieferkette von der Gewinnung der Rohstoffe, über die Produktion, bis hin zum Werkstor des Unternehmens.
+                </Paragraph>
+                <Paragraph>
+                  Der Berechnung liegt eine detaillierte Stückliste zugrunde, deren Einträge nach Möglichkeit mit Primärdaten, andernfalls mit Sekundärdaten berechnet wurden. Die zugrundeliegenden Emissionsfaktoren stammen aus wissenschaftlich anerkannten Datenbanken sowie Werten von Referenzprodukten. Es wurden alle relevanten Treibhausgase betrachtet, für eine bessere Vergleichbarkeit wurde jedoch mit CO2-Äquivalenten gerechnet (CO2e).
+                </Paragraph>
+              </Col>
+            </Row>
+          </div>
         </div>
       </Content>
     </Layout>
