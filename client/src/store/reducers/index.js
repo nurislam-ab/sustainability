@@ -8,6 +8,8 @@ import simulationReducer from "./simulationReducer";
 import importReducer from "./importReducer";
 import productCategoriesReducer from "./productCategoriesReducer";
 import materialCategoriesReducer from "./materialCategoriesReducer";
+import productComponentsReducer from "./productComponentsReducer";
+import supplierReducer from "./supplierReducer";
 
 const rootReducer = combineReducers({
   products: productReducer,
@@ -19,6 +21,8 @@ const rootReducer = combineReducers({
   imports: importReducer,
   productCategory: productCategoryReducer,
   materialCategory: materialCategoryReducer,
+  productComponents: productComponentsReducer,
+  suppliers: supplierReducer,
 });
 
 export default rootReducer;
