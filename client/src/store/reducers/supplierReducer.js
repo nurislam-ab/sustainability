@@ -7,7 +7,7 @@ import {
   CREATE_SUPPLIER_SUCCESS,
   UPDATE_SUPPLIER_SUCCESS,
   DELETE_SUPPLIER_SUCCESS,
-} from "../actions/actionTypes";
+} from "../actionTypes";
 
 const initialState = {
   suppliers: [],

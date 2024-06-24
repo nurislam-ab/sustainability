@@ -9,7 +9,7 @@ import {
   CREATE_SUPPLIER_SUCCESS,
   UPDATE_SUPPLIER_SUCCESS,
   DELETE_SUPPLIER_SUCCESS,
-} from "./actionTypes";
+} from "../actionTypes";
 
 const apiUrl = process.env.REACT_APP_API_URL;
 
