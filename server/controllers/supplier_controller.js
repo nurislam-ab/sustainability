@@ -73,3 +73,55 @@ export const getMaterialsBySupplier = async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 };
+
+export const bulkDeleteSuppliers = async (req, res) => {
+  const supplierIds = req.body.ids;
+
+  try {
+    // Check if "Other" supplier exists
+    let otherSupplier = await Supplier.findOne({
+      where: {
+        name: "Other",
+      },
+    });
+
+    // If "Other" supplier does not exist, create it
+    if (!otherSupplier) {
+      otherSupplier = await Supplier.create({
+        name: "Other",
+        address: "N/A",
+        website: "N/A",
+        email: "N/A",
+        phone: "N/A",
+      });
+    }
+
+    // Find all materials related to the suppliers to be deleted
+    const materials = await Material.findAll({
+      where: {
+        supplier_id: supplierIds,
+      },
+    });
+
+    // Update materials to set their supplier to 'Other' and store the original supplier name
+    await Promise.all(
+      materials.map(async (material) => {
+        await material.update({
+          supplier_id: otherSupplier.id,
+          original_supplier: material.supplier.name,
+        });
+      })
+    );
+
+    // Delete suppliers
+    await Supplier.destroy({
+      where: {
+        id: supplierIds,
+      },
+    });
+
+    res.status(200).json({ message: "Suppliers deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ error: "Failed to delete suppliers" });
+  }
+};
