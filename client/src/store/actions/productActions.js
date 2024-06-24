@@ -1,4 +1,4 @@
-import { api } from '../../utils/api';
+import { api } from "../../utils/api";
 import {
   FETCH_PRODUCTS,
   FETCH_PRODUCTS_SUCCESS,
@@ -15,12 +15,12 @@ import {
   DELETE_PRODUCT,
   DELETE_PRODUCT_SUCCESS,
   DELETE_PRODUCT_FAILURE,
-} from '../actionTypes';
+} from "../actionTypes";
 
 export const fetchProducts = () => async (dispatch) => {
   dispatch({ type: FETCH_PRODUCTS });
   try {
-    const response = await api.get('/products');
+    const response = await api.get("/products");
     dispatch({ type: FETCH_PRODUCTS_SUCCESS, payload: response.data });
   } catch (error) {
     dispatch({ type: FETCH_PRODUCTS_FAILURE, error });
@@ -40,7 +40,7 @@ export const fetchProduct = (id) => async (dispatch) => {
 export const createProduct = (product) => async (dispatch) => {
   dispatch({ type: CREATE_PRODUCT });
   try {
-    const response = await api.post('/products', product);
+    const response = await api.post("/products", product);
     dispatch({ type: CREATE_PRODUCT_SUCCESS, payload: response.data });
   } catch (error) {
     dispatch({ type: CREATE_PRODUCT_FAILURE, error });
