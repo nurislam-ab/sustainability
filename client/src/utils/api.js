@@ -4,9 +4,7 @@ import axios from "axios";
 
 export const fetchComponentData = async (productId) => {
   try {
-    const response = await axios.get(
-      `http://localhost:3001/api/products/${productId}/components`
-    );
+    const response = await api.get(`/products/${productId}/components`);
     return response.data;
   } catch (error) {
     console.error("Failed to fetch components", error);
@@ -16,7 +14,7 @@ export const fetchComponentData = async (productId) => {
 
 export const fetchMaterialData = async () => {
   try {
-    const response = await axios.get("http://localhost:3001/api/materials");
+    const response = await api.get("/materials");
     return response.data;
   } catch (error) {
     console.error("Failed to fetch materials", error);
@@ -26,7 +24,7 @@ export const fetchMaterialData = async () => {
 
 export const fetchProductData = async () => {
   try {
-    const response = await axios.get("http://localhost:3001/api/products");
+    const response = await api.get("/products");
     return response.data;
   } catch (error) {
     console.error("Failed to fetch products", error);
