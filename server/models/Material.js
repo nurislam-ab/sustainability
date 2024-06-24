@@ -25,6 +25,13 @@ const Material = sequelize.define(
         key: "id",
       },
     },
+    supplier_id: {
+      type: DataTypes.INTEGER,
+      references: {
+        model: Supplier,
+        key: "id",
+      },
+    },
   },
   {
     tableName: "Materials",
