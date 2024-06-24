@@ -63,6 +63,14 @@ import {
 
 import uploadImage from "../config/upload.js";
 import { importProductsController } from "../controllers/import_controller.js";
+import {
+  createSupplier,
+  getSuppliers,
+  getSupplierById,
+  updateSupplier,
+  deleteSupplier,
+  getMaterialsBySupplier,
+} from "../controllers/supplier_controller.js";
 // import { importProduct } from "../controllers/import_product_controller.js";
 
 const router = express.Router();
@@ -128,5 +136,13 @@ router.put("/companies/:id", updateCompanyProfile);
 router.delete("/companies/:id", deleteCompanyProfile);
 
 router.post("/import", upload.single("file"), importProductsController);
+
+// Supplier routes
+router.post("/suppliers", createSupplier);
+router.get("/suppliers", getSuppliers);
+router.get("/suppliers/:id", getSupplierById);
+router.put("/suppliers/:id", updateSupplier);
+router.delete("/suppliers/:id", deleteSupplier);
+router.get("/suppliers/:id/materials", getMaterialsBySupplier);
 
 export default router;

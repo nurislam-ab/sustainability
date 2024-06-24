@@ -1,6 +1,7 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/database.js";
 import MaterialCategory from "./MaterialCategory.js";
+import Supplier from "./Supplier.js";
 
 const Material = sequelize.define(
   "Material",
@@ -22,6 +23,13 @@ const Material = sequelize.define(
       type: DataTypes.INTEGER,
       references: {
         model: MaterialCategory,
+        key: "id",
+      },
+    },
+    supplier_id: {
+      type: DataTypes.INTEGER,
+      references: {
+        model: Supplier,
         key: "id",
       },
     },

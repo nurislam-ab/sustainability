@@ -118,16 +118,16 @@ const SimulationChangeOverallView = ({ product }) => {
         // Check if the component's material matches the selected material
         if (component.componentMaterial?.name === selectedMaterial.materialName) {
           // Calculate the new MCF
-          const newMCF = component.total_quantity_weight * newMaterial.factor_value;
-          console.log('component.total_quantity_weight', component.total_quantity_weight);
+          // const newMCF = component.total_quantity_weight * newMaterial.factor_value;
+          // console.log('component.total_quantity_weight', component.total_quantity_weight);
   
           // Only update if there is a change in material
-          if (component.componentMaterial?.name !== newMaterial.materialName || component.total_quantity_mcf !== newMCF) {
+          if (component.componentMaterial?.name !== newMaterial.materialName ) {
             updatedComponent = {
               ...component,
               newmaterialName: newMaterial.name,
               factor_value: newMaterial.factor_value,
-              total_quantity_mcf: newMCF,
+              // total_quantity_mcf_new: newMCF,
             };
   
             setAdjustedComponents((prevState) => ({
@@ -165,7 +165,7 @@ const SimulationChangeOverallView = ({ product }) => {
       const materialName = material.materialName;
       const originalMCF = originalData.find((m) => m.name == materialName)?.y || 0;
       
-      const calculateAdjustedMCF = ({material,index}) => {
+      const calculateAdjustedMCF = (material) => {
         let totalAdjusted = 0;
         const findNode = (components, id) => {
           for (let component of components) {
@@ -182,15 +182,22 @@ const SimulationChangeOverallView = ({ product }) => {
           return null;
         };
         
-        // Use the modified findNode function
-        const node = findNode(updatedComponents, material.components[index].id);
-        console.log('material.components[index].id',material.components[index].id)
-        const sumMCF = (node) =>{
-          
-          totalAdjusted += node.total_quantity_mcf
+        // Iterate through all indices of material.components
+        for (let i = 0; i < material.components.length; i++) {
+          const component = material.components[i];
+          const node = findNode(updatedComponents, component.id);
+
+          if (node) {
+            if (material.materialName == newMaterial.materialName) {
+              totalAdjusted += node.total_quantity_mcf
+            } else {
+              totalAdjusted += node.total_quantity_weight * newMaterial.factor_value;
+            console.log(`node.name: ${node.name}, node.total_quantity_mcf: ${node.total_quantity_mcf}, totalAdjusted: ${totalAdjusted}`);
+            }
+          } else {
+            console.error(`Node with id ${component.id} not found`);
+          }
         }
-        // sumMCF(node);
-        console.log("node.name",node.name, "node.total_quantity_mcf",node.total_quantity_mcf, "sumMCF(node)",sumMCF(node))
         return totalAdjusted;
       }
 
@@ -200,7 +207,7 @@ const SimulationChangeOverallView = ({ product }) => {
     } else if (materialName === selectedMaterial.materialName) {  
       
       let newMaterialName = newMaterial.name || null;
-      let adjustedMCF = calculateAdjustedMCF({material,index:0}) || originalMCF;
+      let adjustedMCF = calculateAdjustedMCF(material) || originalMCF;
       let percentageChange = calculatePercentageChange(adjustedMCF, originalMCF) || null;
       let isAdjusted = false;
       let isIncreased = false;

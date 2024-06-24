@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, Input, Radio, List, message } from 'antd';
+import { Modal, Button, Input, Radio, List, message, Tooltip } from 'antd';
 import axios from 'axios';
 import '../css/SimulationModal.css';
 
@@ -21,7 +21,6 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
             setWeight(selectedNode ? selectedNode.weight : '');
             setQuantity(selectedNode ? selectedNode.quantity : '');
             sortMaterials(materials);
-            console.log("selectedOriginalMaterial:", selectedOriginalMaterial);
         } 
     }, [selectedNode, selectedOriginalMaterial, materials]);
 
@@ -59,10 +58,12 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
             const sameCategory = [];
             const otherCategory = [];
             const selectedCategoryId = selectedOriginalMaterial.category_id;
-            console.log(selectedOriginalMaterial)
 
             materials.forEach(material => {
-                if (material.materialCategory.id === selectedCategoryId) {
+                // Exclude the material that is the same as the selectedNode
+                if (material.name === selectedOriginalMaterial.materialName) {
+                    return;
+                }  else if (material.materialCategory.id === selectedCategoryId) {
                     sameCategory.push(material);
                 } else {
                     otherCategory.push(material);
@@ -148,9 +149,9 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                                 <div>{item.factor_value}</div>
                                 <div>
                                     <Radio checked={selectedMaterial?.id === item.id} />
-                                    {item.materialCategory.id === selectedNode?.componentMaterial.category_id || item.materialCategory.id === selectedOriginalMaterial.category_id && (
-                                        <span className="material-category-label">Fit</span>
-                                    )}
+                                   {(item.materialCategory.id === selectedNode?.componentMaterial.category_id || item.materialCategory.id === selectedOriginalMaterial?.category_id) && (
+                                      <span className="material-category-label">Fit</span>
+                                   )}
                                 </div>
                             </List.Item>
                         )}
@@ -159,17 +160,23 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                 {singleView && (
                     <div style={{ marginTop: '20px' }}>
                         <label>Weight (kg):</label>
-                        <Input
-                            value={weight}
-                            onChange={(e) => setWeight(e.target.value)}
-                            style={{ marginTop: '5px', marginBottom: '10px' }}
-                        />
+                        <Tooltip title="Enter weight in format 0.75">
+                            <Input
+                                value={weight}
+                                placeholder="0.75"
+                                onChange={(e) => setWeight(e.target.value)}
+                                style={{ marginTop: '5px', marginBottom: '10px' }}
+                            />
+                        </Tooltip>
                         <label>Quantity:</label>
-                        <Input
-                            value={quantity}
-                            onChange={(e) => setQuantity(e.target.value)}
-                            style={{ marginTop: '5px' }}
-                        />
+                        <Tooltip title="Enter quantity in format 1.5">
+                            <Input
+                                value={quantity}
+                                placeholder="1.5"
+                                onChange={(e) => setQuantity(e.target.value)}
+                                style={{ marginTop: '5px' }}
+                            />
+                        </Tooltip>
                     </div>
                 )}
             </div>
