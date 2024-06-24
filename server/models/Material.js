@@ -1,6 +1,7 @@
 import { DataTypes } from "sequelize";
 import sequelize from "../config/database.js";
 import MaterialCategory from "./MaterialCategory.js";
+import Supplier from "./Supplier.js";
 
 const Material = sequelize.define(
   "Material",
