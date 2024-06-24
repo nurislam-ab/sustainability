@@ -11,7 +11,7 @@ import swaggerSpec from "./swaggerConfig.js";
 import productRoutes from "./routes/productRoutes.js";
 import componentRoutes from "./routes/componentRoutes.js";
 import materialRoutes from "./routes/materialRoutes.js";
-import puppeteer from 'puppeteer'; // Import Puppeteer
+import puppeteer from "puppeteer"; // Import Puppeteer
 
 // Load environment variables
 dotenv.config();
@@ -55,7 +55,7 @@ sequelize
 app.use("/api", router); // This assumes all endpoints are prefixed with /api
 
 // Add the PDF generation endpoint
-app.get('/api/generate-pdf/', async (req, res) => {
+app.get("/api/generate-pdf/", async (req, res) => {
   const { id } = req.query;
   try {
     const browser = await puppeteer.launch({
@@ -63,7 +63,7 @@ app.get('/api/generate-pdf/', async (req, res) => {
       args: ["--no-sandbox", "--disable-setuid-sandbox"],
     });
     const page = await browser.newPage();
-    await page.goto(`http://localhost:3000/pdf/${id}`, { 
+    await page.goto(`http://localhost:3000/pdf/${id}`, {
       waitUntil: "networkidle2",
     });
 
@@ -75,21 +75,21 @@ app.get('/api/generate-pdf/', async (req, res) => {
     await browser.close();
 
     res.set({
-      'Content-Type': 'application/pdf',
-      'Content-Disposition': `attachment; filename="report-${id}.pdf"`, 
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="report-${id}.pdf"`,
     });
 
     res.send(pdfBuffer);
   } catch (error) {
-    console.error('Error generating PDF:', error);
-    res.status(500).send('Error generating PDF');
+    console.error("Error generating PDF:", error);
+    res.status(500).send("Error generating PDF");
   }
 });
 
 // Basic route for testing server is working
-app.get("/", (req, res) => {
-  res.send("Hello World! Basic route is working fine.");
-});
+// app.get("/", (req, res) => {
+//   res.send("Hello World! Basic route is working fine.");
+// });
 
 // Error handling middleware
 app.use((err, req, res, next) => {
@@ -103,12 +103,6 @@ app.use(express.static(path.join(__dirname, "../client/build")));
 app.get("*", (req, res) => {
   res.sendFile(path.join(__dirname, "../client/build/index.html"));
 });
-
-
-
-
-
-
 
 // // Import necessary modules
 // import express from "express";
@@ -183,7 +177,6 @@ app.get("*", (req, res) => {
 //   res.sendFile(path.join(__dirname, "../client/build/index.html"));
 // });
 
-
 // app.get("/generate-pdf", async (req, res) => {
 //   try {
 //     console.log("Starting PDF generation");
@@ -221,17 +214,6 @@ app.get("*", (req, res) => {
 //   }
 // });
 
-
-
-
-
-
-
-
-
-
-
-
 // app.get("/generate-pdf", async (req, res) => {
 //   try {
 //     // Launch a headless browser
@@ -267,8 +249,6 @@ app.get("*", (req, res) => {
 //   }
 // });
 
-
-
 // app.get("/generate-pdf", async (req, res) => {
 //   try {
 //     console.log("Starting PDF generation");
@@ -303,4 +283,3 @@ app.get("*", (req, res) => {
 //     res.status(500).send("An error occurred while generating the PDF");
 //   }
 // });
-
