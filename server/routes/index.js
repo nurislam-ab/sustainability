@@ -70,6 +70,7 @@ import {
   updateSupplier,
   deleteSupplier,
   getMaterialsBySupplier,
+  bulkDeleteSuppliers,
 } from "../controllers/supplier_controller.js";
 // import { importProduct } from "../controllers/import_product_controller.js";
 
@@ -144,5 +145,5 @@ router.get("/suppliers/:id", getSupplierById);
 router.put("/suppliers/:id", updateSupplier);
 router.delete("/suppliers/:id", deleteSupplier);
 router.get("/suppliers/:id/materials", getMaterialsBySupplier);
-
+router.post("/suppliers/bulk-delete", bulkDeleteSuppliers);
 export default router;
