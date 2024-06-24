@@ -1,11 +1,25 @@
 import React, { useContext, useState, useEffect } from "react";
-import axios from 'axios';
-
+import axios from "axios";
 
 import { Link, useLocation } from "react-router-dom";
 import { Breadcrumb, Divider, Dropdown, Layout, Menu, Typography } from "antd";
 
-import { AppstoreOutlined, BarsOutlined, DatabaseOutlined, DownOutlined, FileTextOutlined, HomeOutlined, ImportOutlined, PlayCircleOutlined, PlusOutlined, ProductOutlined, ProfileOutlined, QuestionCircleOutlined, SettingOutlined, ShoppingCartOutlined } from "@ant-design/icons";
+import {
+  AppstoreOutlined,
+  BarsOutlined,
+  DatabaseOutlined,
+  DownOutlined,
+  FileTextOutlined,
+  HomeOutlined,
+  ImportOutlined,
+  PlayCircleOutlined,
+  PlusOutlined,
+  ProductOutlined,
+  ProfileOutlined,
+  QuestionCircleOutlined,
+  SettingOutlined,
+  ShoppingCartOutlined,
+} from "@ant-design/icons";
 
 import { AdminContext } from "../AdminContext";
 import TelusioLogo from "../assets/Telusio.svg";
@@ -25,9 +39,9 @@ const breadcrumbNameMap = {
   "/import": "Import",
   "/help": "Help & Support",
   "/settings": "Settings",
+  "/suppliers": "Suppliers",
   // Add more paths and their breadcrumb names as needed
 };
-
 
 const LogoText = () => {
   return (
@@ -40,9 +54,10 @@ const LogoText = () => {
 };
 
 function CustomLayout({ children }) {
-  const [collapsed, setCollapsed] = useState(false)
-  const { isAdmin, selectedCompanyId, setSelectedCompanyId } = useContext(AdminContext);
-  const [companyProfiles, setCompanyProfiles] = useState([]); 
+  const [collapsed, setCollapsed] = useState(false);
+  const { isAdmin, selectedCompanyId, setSelectedCompanyId } =
+    useContext(AdminContext);
+  const [companyProfiles, setCompanyProfiles] = useState([]);
   const location = useLocation();
   const pathSnippets = location.pathname.split("/").filter((i) => i);
 
@@ -52,7 +67,7 @@ function CustomLayout({ children }) {
       return Array.isArray(response.data) ? response.data : [];
     } catch (error) {
       console.error("Failed to fetch company profiles", error);
-      return []; 
+      return [];
     }
   };
 
@@ -68,9 +83,8 @@ function CustomLayout({ children }) {
     };
 
     loadCompanyProfiles();
-  }, []); 
+  }, []);
 
-  
   const handleMenuClick = ({ key }) => {
     const selectedCompany = companyProfiles[key];
     setSelectedCompanyId(selectedCompany.id);
@@ -86,7 +100,7 @@ function CustomLayout({ children }) {
 
   const companyMenu = (
     <Menu onClick={handleMenuClick}>
-        {companyProfiles.map((company, index) => (
+      {companyProfiles.map((company, index) => (
         <Menu.Item key={index}>{company.name}</Menu.Item>
       ))}
     </Menu>
@@ -108,9 +122,12 @@ function CustomLayout({ children }) {
         collapsed={collapsed}
         onCollapse={(value) => setCollapsed(value)}
         theme="light"
-        style={{ backgroundColor: "#F5F5F5", height: '100vh', 
-        position: 'sticky', top: 0}}
-        
+        style={{
+          backgroundColor: "#F5F5F5",
+          height: "100vh",
+          position: "sticky",
+          top: 0,
+        }}
       >
         <LogoText />
         <Menu
@@ -122,6 +139,10 @@ function CustomLayout({ children }) {
         >
           <Menu.Item key="0" icon={<PlayCircleOutlined />}>
             <Link to="/simulations">Simulations</Link>
+          </Menu.Item>
+
+          <Menu.Item key="100" icon={<AppstoreOutlined />}>
+            <Link to="/suppliers">Suppliers</Link>
           </Menu.Item>
 
           <SubMenu key="sub10" icon={<HomeOutlined />} title="Products">
@@ -172,14 +193,23 @@ function CustomLayout({ children }) {
           {isAdmin ? (
             <Dropdown overlay={companyMenu}>
               <Text strong style={{ fontSize: "16px", cursor: "pointer" }}>
-                {companyProfiles.find(company => company.id === selectedCompanyId)?.name}
+                {
+                  companyProfiles.find(
+                    (company) => company.id === selectedCompanyId
+                  )?.name
+                }
                 <DownOutlined />
               </Text>
             </Dropdown>
           ) : (
-          <Text strong style={{ fontSize: "16px", cursor: "pointer" }}>
-                {companyProfiles.find(company => company.id === selectedCompanyId)?.name}</Text>
-                          )}
+            <Text strong style={{ fontSize: "16px", cursor: "pointer" }}>
+              {
+                companyProfiles.find(
+                  (company) => company.id === selectedCompanyId
+                )?.name
+              }
+            </Text>
+          )}
           <Breadcrumb>
             <Breadcrumb.Item key="home">
               <Link to="/">Home</Link>
