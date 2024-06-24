@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Modal, Button, Input, Radio, List, message } from 'antd';
+import { Modal, Button, Input, Radio, List, message, Tooltip } from 'antd';
 import axios from 'axios';
 import '../css/SimulationModal.css';
 
@@ -160,17 +160,23 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                 {singleView && (
                     <div style={{ marginTop: '20px' }}>
                         <label>Weight (kg):</label>
-                        <Input
-                            value={weight}
-                            onChange={(e) => setWeight(e.target.value)}
-                            style={{ marginTop: '5px', marginBottom: '10px' }}
-                        />
+                        <Tooltip title="Enter weight in format 0.75">
+                            <Input
+                                value={weight}
+                                placeholder="0.75"
+                                onChange={(e) => setWeight(e.target.value)}
+                                style={{ marginTop: '5px', marginBottom: '10px' }}
+                            />
+                        </Tooltip>
                         <label>Quantity:</label>
-                        <Input
-                            value={quantity}
-                            onChange={(e) => setQuantity(e.target.value)}
-                            style={{ marginTop: '5px' }}
-                        />
+                        <Tooltip title="Enter quantity as a whole number">
+                            <Input
+                                value={quantity}
+                                placeholder="1"
+                                onChange={(e) => setQuantity(e.target.value)}
+                                style={{ marginTop: '5px' }}
+                            />
+                        </Tooltip>
                     </div>
                 )}
             </div>
