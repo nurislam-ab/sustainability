@@ -169,10 +169,10 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                             />
                         </Tooltip>
                         <label>Quantity:</label>
-                        <Tooltip title="Enter quantity as a whole number">
+                        <Tooltip title="Enter quantity in format 1.5">
                             <Input
                                 value={quantity}
-                                placeholder="1"
+                                placeholder="1.5"
                                 onChange={(e) => setQuantity(e.target.value)}
                                 style={{ marginTop: '5px' }}
                             />
