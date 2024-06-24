@@ -33,6 +33,10 @@ const Material = sequelize.define(
         key: "id",
       },
     },
+    original_supplier: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
   },
   {
     tableName: "Materials",
