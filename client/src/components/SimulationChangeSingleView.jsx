@@ -18,7 +18,9 @@ import {
     parseTreeData,
     calculateTotalMCF,
     setChartData,
-    calculateTotalWeight
+    calculateTotalWeight,
+    setMaterialChartData,
+    setComponentChartData
 } from '../utils/SimulationUtils';
 
 const { Content } = Layout;
@@ -41,6 +43,10 @@ const ComponentTree = ({ product }) => {
     const [totalWeight, setTotalWeight] = useState(0); // Total weight of components
     const [originalData, setOriginalData] = useState([]); // Original data for chart
     const [adjustedData, setAdjustedData] = useState([]); // Adjusted data for chart
+    const [materialOriginalData, setMaterialOriginalData] = useState([]);
+    const [materialAdjustedData, setMaterialAdjustedData] = useState([]);
+    const [componentOriginalData, setComponentOriginalData] = useState([]);
+    const [componentAdjustedData, setComponentAdjustedData] = useState([]);
     const [simulationName, setSimulationName] = useState(''); // Name of the simulation
     const [isNameChangeModalOpen, setIsNameChangeModalOpen] = useState(false); // State of the name change modal
     const [tempSimulationName, setTempSimulationName] = useState(''); // Temporary name input state for the modal
@@ -61,7 +67,9 @@ const ComponentTree = ({ product }) => {
     // Calculate total MCF and weight whenever components or adjusted components change
     useEffect(() => {
         const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
-        setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
+        //setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
+        setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setMaterialOriginalData, setMaterialAdjustedData);
+        //setComponentChartData(, setComponentOriginalData, setComponentAdjustedData);
         calculateTotalWeight(components, setTotalWeight);
     }, [components, adjustedComponents]);
 
@@ -250,7 +258,12 @@ const ComponentTree = ({ product }) => {
                         </Row>
                     </div>
                 ) : (
-                    <SimulationGraphPage originalData={originalData} adjustedData={adjustedData} />
+                    <SimulationGraphPage
+                        materialOriginalData={materialOriginalData}
+                        materialAdjustedData={materialAdjustedData}
+                        componentOriginalData={componentOriginalData}
+                        componentAdjustedData={componentAdjustedData}
+                    />
                 )}
             </Content>
             <ModalChooseMaterial
@@ -258,7 +271,7 @@ const ComponentTree = ({ product }) => {
                 onClose={() => setChooseModalOpen(false)}
                 onSelectMaterial={handleMaterialSelect}
                 selectedNode={selectedNode} // <-- Pass the selectedNode to the modal
-                selectedOriginalMaterial = {selectedNode?.componentMaterial} // <-- Pass the selectedOriginalMaterial to the modal
+                selectedOriginalMaterial={selectedNode?.componentMaterial} // <-- Pass the selectedOriginalMaterial to the modal
                 singleView={true}
             />
             <Modal

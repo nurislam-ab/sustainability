@@ -106,8 +106,54 @@ export const setChartData = (totalMCFValues, setTotalMCFOriginal, setTotalMCFAdj
 
     setOriginalData(originalDataArray);
     setAdjustedData(adjustedDataArray);
+    
 };
 
+/**
+ * Sets the data for the charts.
+ * @param {object} totalMCFValues - An object containing totalOriginal, totalAdjusted, originalData, and adjustedData.
+ * @param {function} setTotalMCFOriginal - The state setter function for total original MCF.
+ * @param {function} setTotalMCFAdjusted - The state setter function for total adjusted MCF.
+ * @param {function} setOriginalData - The state setter function for original data for the chart.
+ * @param {function} setAdjustedData - The state setter function for adjusted data for the chart.
+ */
+export const setMaterialChartData = (totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData) => {
+    const { totalOriginal, totalAdjusted, originalData, adjustedData } = totalMCFValues;
+
+    setTotalMCFOriginal(totalOriginal);
+    setTotalMCFAdjusted(totalAdjusted);
+
+    const originalDataArray = Object.keys(originalData).map((key) => ({ name: key, y: originalData[key] }));
+    const adjustedDataArray = Object.keys(adjustedData).map((key) => ({ name: key, y: adjustedData[key] }));
+
+    originalDataArray.push({ name: 'Total', isSum: true, y: totalOriginal });
+    adjustedDataArray.push({ name: 'Total', isSum: true, y: totalAdjusted });
+
+    setOriginalData(originalDataArray);
+    setAdjustedData(adjustedDataArray);
+    
+};
+
+/**
+ * Sets the data for the components chart.
+ * @param {object} componentsData - An object containing components data.
+ * @param {function} setOriginalData - The state setter function for original data for the chart.
+ * @param {function} setAdjustedData - The state setter function for adjusted data for the chart.
+ */
+export const setComponentChartData = (componentsData, setOriginalData, setAdjustedData) => {
+    const { components, adjustedComponents } = componentsData;
+
+    const originalDataArray = components.filter(component => component.is_lowest_hierarchy)
+                                         .map(component => ({ name: component.name, y: component.total_quantity_mcf, supplier: component.supplier, material: component.material }));
+    const adjustedDataArray = adjustedComponents.filter(component => component.is_lowest_hierarchy)
+                                                .map(component => ({ name: component.name, y: component.total_quantity_mcf, supplier: component.supplier, material: component.material }));
+
+    setOriginalData(originalDataArray);
+    setAdjustedData(adjustedDataArray);
+    console.log("originalDataArray",originalDataArray);
+    console.log("adjustedDataArray",adjustedDataArray);
+
+};
 
 /**
  * Calculates the total weight of all components.

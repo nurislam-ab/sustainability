@@ -25,14 +25,16 @@ import SimulationPcfOverviewCard from "./SimulationPcfOverviewCard";
 import ComponentTree from "./SimulationChangeSingleView"
 import ModalChooseMaterial from "./ModalChooseMaterial";
 import SimulationGraphPage from '../pages/SimulationGraphPage';
-import { 
-  fetchProductComponents, 
-  calculateNewMCF, 
-  parseTreeData, 
+import {
+  fetchProductComponents,
+  calculateNewMCF,
+  parseTreeData,
   calculatePercentageChange,
-  calculateTotalMCF, 
-  setChartData, 
-  calculateTotalWeight 
+  calculateTotalMCF,
+  setChartData,
+  setComponentChartData,
+  setMaterialChartData,
+  calculateTotalWeight
 } from '../utils/SimulationUtils';
 
 const { Header, Content } = Layout;
@@ -50,11 +52,15 @@ const SimulationChangeOverallView = ({ product }) => {
   const [totalWeight, setTotalWeight] = useState(0); // Total weight of components
   const [originalData, setOriginalData] = useState([]); // Original data for chart
   const [adjustedData, setAdjustedData] = useState([]); // Adjusted data for chart
+  const [materialOriginalData, setMaterialOriginalData] = useState([]);
+  const [materialAdjustedData, setMaterialAdjustedData] = useState([]);
+  const [componentOriginalData, setComponentOriginalData] = useState([]);
+  const [componentAdjustedData, setComponentAdjustedData] = useState([]);
   const [productMaterials, setProductMaterials] = useState([]);
   const [adjustedProductMaterials, setAdjustedProductMaterials] = useState([]);
   const [selectedMaterial, setSelectedMaterial] = useState(null);
   const [processedAdjustedProductMaterials, setProcessedAdjustedProductMaterials] = useState(null);
-  
+
 
 
   useEffect(() => {
@@ -66,8 +72,10 @@ const SimulationChangeOverallView = ({ product }) => {
     const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
     console.log('totalMCFValues', totalMCFValues);
     setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
+    setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setMaterialOriginalData, setMaterialAdjustedData);
+    //setComponentChartData(, setComponentOriginalData, setComponentAdjustedData);
     calculateTotalWeight(components, setTotalWeight);
-}, [components, adjustedComponents]);
+  }, [components, adjustedComponents]);
 
 
   const fetchProductMaterials = async (productId) => {
@@ -75,7 +83,7 @@ const SimulationChangeOverallView = ({ product }) => {
       const response = await axios.get(
         `http://localhost:3001/api/products/${productId}/component-materials`
       );
-  
+
       const fetchedProductMaterials = Object.entries(response.data).map(
         ([key, material]) => ({
           materialName: material.materialName,
@@ -86,24 +94,24 @@ const SimulationChangeOverallView = ({ product }) => {
           })),
         })
       );
-  
+
       // Set the initial state with fetched data without MCF calculation
       setProductMaterials(fetchedProductMaterials);
       setAdjustedProductMaterials(fetchedProductMaterials);
-  
+
       // Now calculate the MCF
       // updateMCFForProductMaterials(fetchedProductMaterials);
-      
+
     } catch (error) {
       message.error("Failed to fetch product materials");
     }
   };
-  
 
-   // Handle tree node expand/collapse
-   const handleExpand = (keys) => {
+
+  // Handle tree node expand/collapse
+  const handleExpand = (keys) => {
     setExpandedKeys(keys);
-};
+  };
 
   const handleAdjustClick = (material) => {
     setSelectedMaterial(material);
@@ -114,22 +122,22 @@ const SimulationChangeOverallView = ({ product }) => {
     const updateComponents = (components) => {
       return components.map((component) => {
         let updatedComponent = { ...component };
-  
+
         // Check if the component's material matches the selected material
         if (component.componentMaterial?.name === selectedMaterial.materialName) {
           // Calculate the new MCF
           // const newMCF = component.total_quantity_weight * newMaterial.factor_value;
           // console.log('component.total_quantity_weight', component.total_quantity_weight);
-  
+
           // Only update if there is a change in material
-          if (component.componentMaterial?.name !== newMaterial.materialName ) {
+          if (component.componentMaterial?.name !== newMaterial.materialName) {
             updatedComponent = {
               ...component,
               newmaterialName: newMaterial.name,
               factor_value: newMaterial.factor_value,
               // total_quantity_mcf_new: newMCF,
             };
-  
+
             setAdjustedComponents((prevState) => ({
               ...prevState,
               [updatedComponent.id]: updatedComponent,
@@ -142,7 +150,7 @@ const SimulationChangeOverallView = ({ product }) => {
             });
           }
         }
-  
+
         // If the component has children, recursively update them as well
         if (component.children && component.children.length > 0) {
           updatedComponent = {
@@ -150,21 +158,21 @@ const SimulationChangeOverallView = ({ product }) => {
             children: updateComponents(component.children),
           };
         }
-  
+
         return updatedComponent;
       });
     };
-  
+
     // Update the components with the new material information
     const updatedComponents = updateComponents(components);
     console.log('updatedComponents', updatedComponents);
-    console.log('adjustedComponents',adjustedComponents)
-  
+    console.log('adjustedComponents', adjustedComponents)
+
     // Calculate the new total MCF
     const processedAdjustedProductMaterials = adjustedProductMaterials.map((material) => {
       const materialName = material.materialName;
       const originalMCF = originalData.find((m) => m.name == materialName)?.y || 0;
-      
+
       const calculateAdjustedMCF = (material) => {
         let totalAdjusted = 0;
         const findNode = (components, id) => {
@@ -181,7 +189,7 @@ const SimulationChangeOverallView = ({ product }) => {
           }
           return null;
         };
-        
+
         // Iterate through all indices of material.components
         for (let i = 0; i < material.components.length; i++) {
           const component = material.components[i];
@@ -192,7 +200,7 @@ const SimulationChangeOverallView = ({ product }) => {
               totalAdjusted += node.total_quantity_mcf
             } else {
               totalAdjusted += node.total_quantity_weight * newMaterial.factor_value;
-            console.log(`node.name: ${node.name}, node.total_quantity_mcf: ${node.total_quantity_mcf}, totalAdjusted: ${totalAdjusted}`);
+              console.log(`node.name: ${node.name}, node.total_quantity_mcf: ${node.total_quantity_mcf}, totalAdjusted: ${totalAdjusted}`);
             }
           } else {
             console.error(`Node with id ${component.id} not found`);
@@ -202,29 +210,29 @@ const SimulationChangeOverallView = ({ product }) => {
       }
 
       // Retain previous state for materials that are not changed
-    if (materialName !== selectedMaterial.materialName) {
-      return material;
-    } else if (materialName === selectedMaterial.materialName) {  
-      
-      let newMaterialName = newMaterial.name || null;
-      let adjustedMCF = calculateAdjustedMCF(material) || originalMCF;
-      let percentageChange = calculatePercentageChange(adjustedMCF, originalMCF) || null;
-      let isAdjusted = false;
-      let isIncreased = false;
-      let isDecreased = false;
-      let mcfClassName = "";
-      let materialClassName = "";
-      let arrowIcon = null;
-  
-          isAdjusted = materialName !== newMaterial.name;
-          isIncreased = adjustedMCF > originalMCF;
-          isDecreased = adjustedMCF < originalMCF;
-          mcfClassName = isIncreased ? "mcf-increased" : isDecreased ? "mcf-decreased" : "";
-          materialClassName = isIncreased ? "material-increased" : isDecreased ? "material-decreased" : "";
-          arrowIcon = percentageChange > 0 ? <ArrowUpOutlined /> : percentageChange < 0 ? <ArrowDownOutlined /> : null;
-      
-  
-      return {
+      if (materialName !== selectedMaterial.materialName) {
+        return material;
+      } else if (materialName === selectedMaterial.materialName) {
+
+        let newMaterialName = newMaterial.name || null;
+        let adjustedMCF = calculateAdjustedMCF(material) || originalMCF;
+        let percentageChange = calculatePercentageChange(adjustedMCF, originalMCF) || null;
+        let isAdjusted = false;
+        let isIncreased = false;
+        let isDecreased = false;
+        let mcfClassName = "";
+        let materialClassName = "";
+        let arrowIcon = null;
+
+        isAdjusted = materialName !== newMaterial.name;
+        isIncreased = adjustedMCF > originalMCF;
+        isDecreased = adjustedMCF < originalMCF;
+        mcfClassName = isIncreased ? "mcf-increased" : isDecreased ? "mcf-decreased" : "";
+        materialClassName = isIncreased ? "material-increased" : isDecreased ? "material-decreased" : "";
+        arrowIcon = percentageChange > 0 ? <ArrowUpOutlined /> : percentageChange < 0 ? <ArrowDownOutlined /> : null;
+
+
+        return {
           ...material,
           newMaterialName: newMaterialName,
           originalMCF,
@@ -236,26 +244,26 @@ const SimulationChangeOverallView = ({ product }) => {
           arrowIcon,
           isIncreased,
           isDecreased,
-      };
-    }
-  });
-  
+        };
+      }
+    });
+
     setAdjustedProductMaterials(processedAdjustedProductMaterials);
     console.log('processedAdjustedProductMaterials', processedAdjustedProductMaterials);
-  
+
     // Close the modal
     setChooseModalOpen(false);
   };
 
 
-   // Prepare data for the left tree (original components)
-   const treeDataLeft = components.map((node) => parseTreeData(node, true, false, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, false));
-    
-   // Prepare data for the right tree (adjusted components)
-   const treeDataRight = components.map((node) => parseTreeData(node, false, true, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, false));
+  // Prepare data for the left tree (original components)
+  const treeDataLeft = components.map((node) => parseTreeData(node, true, false, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, false));
+
+  // Prepare data for the right tree (adjusted components)
+  const treeDataRight = components.map((node) => parseTreeData(node, false, true, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, false));
 
 
-  const SimulationMcfOverviewCard = ({adjustedProductMaterials, isRightTable = false }) => {
+  const SimulationMcfOverviewCard = ({ adjustedProductMaterials, isRightTable = false }) => {
     return (
       <Card className='mcf-container' style={{ marginBottom: 20 }}>
         <Title className='mcf-header' level={4}>Material Carbon Footprint</Title>
@@ -283,26 +291,26 @@ const SimulationChangeOverallView = ({ product }) => {
                 ></span>
               )}
               <span style={{ marginRight: "10px" }}>
-                {!isRightTable 
+                {!isRightTable
                   ? material.materialName
                   : material.newMaterialName || material.materialName}
               </span>
             </div>
             <div style={{ textAlign: "right" }}>
-            <span>
-  {!isRightTable
-    ? (material.originalMCF? material.originalMCF.toFixed(2) : originalData.find((m) => m.name == material.materialName)?.y.toFixed(2) || '0.00')
-    : (material.adjustedMCF? material.adjustedMCF.toFixed(2) : adjustedData.find((m) => m.name == material.materialName)?.y.toFixed(2) || '0.00')}{" "}
-  kg CO₂e
-</span>
+              <span>
+                {!isRightTable
+                  ? (material.originalMCF ? material.originalMCF.toFixed(2) : originalData.find((m) => m.name == material.materialName)?.y.toFixed(2) || '0.00')
+                  : (material.adjustedMCF ? material.adjustedMCF.toFixed(2) : adjustedData.find((m) => m.name == material.materialName)?.y.toFixed(2) || '0.00')}{" "}
+                kg CO₂e
+              </span>
               <span style={{ marginLeft: "5px" }}>
                 (
                 {!isRightTable
                   ? ((originalData.find((m) => m.name == material.materialName)?.y / totalMCFOriginal) * 100).toFixed(0)
                   : (
-                      (adjustedData.find((m) => m.name == material.materialName)?.y / totalMCFAdjusted) *
-                      100
-                    ).toFixed(0)}
+                    (adjustedData.find((m) => m.name == material.materialName)?.y / totalMCFAdjusted) *
+                    100
+                  ).toFixed(0)}
                 %)
               </span>
               {!isRightTable ? (
@@ -315,9 +323,9 @@ const SimulationChangeOverallView = ({ product }) => {
                 >
                   Ajdust
                 </Button>
-              ):(
+              ) : (
                 <span className={material.isIncreased || material.isDecreased ? material.materialClassName : ''} style={{ marginLeft: '10px' }}>
-                  {material.percentageChange && material.percentageChange !== "0.00" ?  `${material.percentageChange}%`:''} {material.arrowIcon}
+                  {material.percentageChange && material.percentageChange !== "0.00" ? `${material.percentageChange}%` : ''} {material.arrowIcon}
                 </span>
               )}
             </div>
@@ -364,35 +372,35 @@ const SimulationChangeOverallView = ({ product }) => {
                       Change product
                     </Button>
                   </div>
-                  
+
                   <SimulationPcfOverviewCard
-                                        product={product}
-                                        totalMCF={totalMCFOriginal}
-                                        weight={totalWeight}
-                                    />
+                    product={product}
+                    totalMCF={totalMCFOriginal}
+                    weight={totalWeight}
+                  />
                   <SimulationMcfOverviewCard
                     adjustedProductMaterials={adjustedProductMaterials}
                     isRightTable={false}
                   />
                   <div className="tree-container">
-                                        <div className="tree-header">
-                                            <div className="header-cell">Part Name</div>
-                                            <div className="header-cell">Quantity</div>
-                                            <div className="header-cell">Total Weight</div>
-                                            <div className="header-cell">Material</div>
-                                            <div className="header-cell">Mcf (kg CO₂e)</div>
-                                            <div className="header-cell">Action</div>
-                                        </div>
-                                        <Tree
-                                            className="tree-table"
-                                            showLine
-                                            switcherIcon={<span />}
-                                            treeData={treeDataLeft}
-                                            expandedKeys={expandedKeys}
-                                            onExpand={handleExpand}
-                                            singleView={false}
-                                        />
-                                    </div>
+                    <div className="tree-header">
+                      <div className="header-cell">Part Name</div>
+                      <div className="header-cell">Quantity</div>
+                      <div className="header-cell">Total Weight</div>
+                      <div className="header-cell">Material</div>
+                      <div className="header-cell">Mcf (kg CO₂e)</div>
+                      <div className="header-cell">Action</div>
+                    </div>
+                    <Tree
+                      className="tree-table"
+                      showLine
+                      switcherIcon={<span />}
+                      treeData={treeDataLeft}
+                      expandedKeys={expandedKeys}
+                      onExpand={handleExpand}
+                      singleView={false}
+                    />
+                  </div>
                 </Card>
               </Col>
 
@@ -422,48 +430,53 @@ const SimulationChangeOverallView = ({ product }) => {
                     </Button>
                   </div>
                   <SimulationPcfOverviewCard
-                                        product={product}
-                                        totalMCF={totalMCFAdjusted}
-                                        isAdjusted={true}
-                                        originalTotalMCF={totalMCFOriginal}
-                                        weight={totalWeight}
-                                    />
+                    product={product}
+                    totalMCF={totalMCFAdjusted}
+                    isAdjusted={true}
+                    originalTotalMCF={totalMCFOriginal}
+                    weight={totalWeight}
+                  />
                   <SimulationMcfOverviewCard
                     adjustedProductMaterials={adjustedProductMaterials}
                     isRightTable={true}
                   />
                   <div className="tree-container">
-                                        <div className="tree-header">
-                                            <div className="header-cell">Part Name</div>
-                                            <div className="header-cell">Quantity</div>
-                                            <div className="header-cell">Total Weight</div>
-                                            <div className="header-cell">Material</div>
-                                            <div className="header-cell">Mcf (kg CO₂e)</div>
-                                            <div className="header-cell">Change</div>
-                                        </div>
-                                        <Tree
-                                            className="tree-table"
-                                            showLine
-                                            switcherIcon={<span />}
-                                            treeData={treeDataRight}
-                                            expandedKeys={expandedKeys}
-                                            onExpand={handleExpand}
-                                            singleView={false}
-                                        />
-                                    </div>
+                    <div className="tree-header">
+                      <div className="header-cell">Part Name</div>
+                      <div className="header-cell">Quantity</div>
+                      <div className="header-cell">Total Weight</div>
+                      <div className="header-cell">Material</div>
+                      <div className="header-cell">Mcf (kg CO₂e)</div>
+                      <div className="header-cell">Change</div>
+                    </div>
+                    <Tree
+                      className="tree-table"
+                      showLine
+                      switcherIcon={<span />}
+                      treeData={treeDataRight}
+                      expandedKeys={expandedKeys}
+                      onExpand={handleExpand}
+                      singleView={false}
+                    />
+                  </div>
                 </Card>
               </Col>
             </Row>
           </div>
         ) : (
-          <SimulationGraphPage originalData={originalData} adjustedData={adjustedData} />
+          <SimulationGraphPage
+            materialOriginalData={materialOriginalData}
+            materialAdjustedData={materialAdjustedData}
+            componentOriginalData={componentOriginalData}
+            componentAdjustedData={componentAdjustedData}
+          />
         )}
       </Content>
       <ModalChooseMaterial
         isOpen={isChooseModalOpen}
         onClose={() => setChooseModalOpen(false)}
         onSelectMaterial={handleMaterialSelect}
-        selectedOriginalMaterial={selectedMaterial} 
+        selectedOriginalMaterial={selectedMaterial}
         singleView={false}
       />
     </Layout>
@@ -472,8 +485,8 @@ const SimulationChangeOverallView = ({ product }) => {
 // Prop types for ComponentTree
 ComponentTree.propTypes = {
   product: PropTypes.shape({
-      id: PropTypes.string.isRequired,
-      name: PropTypes.string.isRequired,
+    id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
   }).isRequired,
 };
 
