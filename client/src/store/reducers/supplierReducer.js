@@ -7,6 +7,7 @@ import {
   CREATE_SUPPLIER_SUCCESS,
   UPDATE_SUPPLIER_SUCCESS,
   DELETE_SUPPLIER_SUCCESS,
+  DELETE_SUPPLIERS_BULK,
 } from "../actionTypes";
 
 const initialState = {
@@ -52,6 +53,13 @@ export default function supplierReducer(state = initialState, action) {
         ...state,
         suppliers: state.suppliers.filter(
           (supplier) => supplier.id !== action.payload
+        ),
+      };
+    case DELETE_SUPPLIERS_BULK:
+      return {
+        ...state,
+        suppliers: state.suppliers.filter(
+          (supplier) => !action.payload.includes(supplier.id)
         ),
       };
     default:

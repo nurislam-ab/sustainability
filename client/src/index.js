@@ -7,7 +7,6 @@ import { createRoot } from "react-dom/client";
 import App from "./App";
 import store from "./store/store";
 import reportWebVitals from "./reportWebVitals";
-// import ErrorBoundary from "./ErrorBoundary";
 
 const container = document.getElementById("root");
 const root = createRoot(container);

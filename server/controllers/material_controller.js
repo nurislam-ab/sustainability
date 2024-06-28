@@ -1,4 +1,4 @@
-import { Material, MaterialCategory } from "../models/index.js";
+import { Material, MaterialCategory, Supplier } from "../models/index.js";
 
 // Create a new material
 export const createMaterial = async (req, res) => {
@@ -21,10 +21,16 @@ export const createMaterial = async (req, res) => {
 export const getMaterials = async (req, res) => {
   try {
     const materials = await Material.findAll({
-      include: {
-        model: MaterialCategory,
-        as: "materialCategory",
-      },
+      include: [
+        {
+          model: MaterialCategory,
+          as: "materialCategory",
+        },
+        {
+          model: Supplier,
+          as: "supplier",
+        },
+      ],
     });
     res.json(materials);
   } catch (err) {
@@ -39,10 +45,16 @@ export const getMaterialById = async (req, res) => {
 
   try {
     const material = await Material.findByPk(id, {
-      include: {
-        model: MaterialCategory,
-        as: "materialCategory",
-      },
+      include: [
+        {
+          model: MaterialCategory,
+          as: "materialCategory",
+        },
+        {
+          model: Supplier,
+          as: "supplier",
+        },
+      ],
     });
     if (material) {
       res.json(material);
@@ -58,7 +70,7 @@ export const getMaterialById = async (req, res) => {
 // Update a material
 export const updateMaterial = async (req, res) => {
   const { id } = req.params;
-  const { name, factor_value, category_id } = req.body;
+  const { name, factor_value, category_id, supplier_id } = req.body;
 
   try {
     const material = await Material.findByPk(id);
@@ -66,6 +78,7 @@ export const updateMaterial = async (req, res) => {
       material.name = name;
       material.category_id = category_id;
       material.factor_value = factor_value;
+      material.supplier_id = supplier_id;
       await material.save();
       res.json(material);
     } else {

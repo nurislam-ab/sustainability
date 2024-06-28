@@ -4,10 +4,6 @@
   "private": true,
   "dependencies": {
     "@ant-design/icons": "^5.3.7",
-    "@babel/core": "^7.24.7",
-    "@babel/preset-env": "^7.24.7",
-    "@babel/preset-react": "^7.24.7",
-    "@babel/register": "^7.24.6",
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.5",
     "@mui/icons-material": "^5.15.17",
@@ -25,6 +21,7 @@
     "puppeteer": "^22.11.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "react-router-dom": "^6.23.1",
     "react-dropzone": "^14.2.3",
     "react-plotly.js": "^2.6.0",
     "react-redux": "^9.1.2",
@@ -59,9 +56,5 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
-  },
-  "devDependencies": {
-    "@babel/plugin-proposal-private-property-in-object": "^7.21.11",
-    "react-router-dom": "^6.23.1"
   }
 }
