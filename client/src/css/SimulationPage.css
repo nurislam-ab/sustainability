@@ -63,7 +63,7 @@
 .tree-container{
     border: 1px solid #d9d9d9;
     border-radius: 4px;
-    height: 20rem; /* Set a fixed height */
+    max-height: 40rem; /* Set a fixed height */
     overflow-y: auto; /* Enable vertical scrolling */
     overflow-x: hidden; /* Hide horizontal overflow */
     position: relative; /* Create a containing block for the header */
