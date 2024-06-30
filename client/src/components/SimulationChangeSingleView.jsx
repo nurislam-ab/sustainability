@@ -17,7 +17,7 @@ import {
     calculateNewMCF,
     parseTreeData,
     calculateTotalMCF,
-    setChartData,
+    
     calculateTotalWeight,
     setMaterialChartData,
     setComponentChartData
@@ -69,7 +69,7 @@ const ComponentTree = ({ product }) => {
         const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
         //setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
         setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setMaterialOriginalData, setMaterialAdjustedData);
-        //setComponentChartData(, setComponentOriginalData, setComponentAdjustedData);
+        setComponentChartData(components,adjustedComponents, setComponentOriginalData, setComponentAdjustedData);
         calculateTotalWeight(components, setTotalWeight);
     }, [components, adjustedComponents]);
 

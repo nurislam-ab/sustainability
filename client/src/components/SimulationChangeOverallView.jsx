@@ -73,7 +73,7 @@ const SimulationChangeOverallView = ({ product }) => {
     console.log('totalMCFValues', totalMCFValues);
     setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
     setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setMaterialOriginalData, setMaterialAdjustedData);
-    //setComponentChartData(, setComponentOriginalData, setComponentAdjustedData);
+    setComponentChartData(components,adjustedComponents, setComponentOriginalData, setComponentAdjustedData);
     calculateTotalWeight(components, setTotalWeight);
   }, [components, adjustedComponents]);
 
