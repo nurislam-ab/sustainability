@@ -68,7 +68,7 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
         <ResponsiveContainer width="100%" height={400}>
           <BarChart
             data={data}
-            margin={{ top: 50, right: 100, left: 100, bottom: 5 }}
+            margin={{ top: 50, right: 50, left: 50, bottom: 5 }}
           >
             <defs>
               <pattern id="diagonalHatchGreen" patternUnits="userSpaceOnUse" width="10" height="12">

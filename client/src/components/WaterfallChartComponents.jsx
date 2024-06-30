@@ -1,6 +1,7 @@
 import React from 'react';
 import { Card } from 'antd';
 import { BarChart, Label, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, ResponsiveContainer } from 'recharts';
+
 const processData = (originalData, adjustedData) => {
   let cumulativeAdjusted = 0;
 
@@ -62,11 +63,11 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
   return (
     <div>
       <Card style={{ marginBottom: 20 }}>
-        <h1>CO₂e Emission Adjustments</h1>
+        <h1>CO₂e Emission per Component</h1>
         <ResponsiveContainer width="100%" height={400}>
           <BarChart
             data={data}
-            margin={{ top: 50, right: 100, left: 100, bottom: 5 }}
+            margin={{ top: 50, right: 50, left: 50, bottom: 50 }}
           >
             <defs>
               <pattern id="diagonalHatchGreen" patternUnits="userSpaceOnUse" width="10" height="12">
@@ -81,8 +82,13 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
               </pattern>
             </defs>
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" >
+            <XAxis dataKey="name" tick={{ fontSize: 12 }}>
               <Label value="Materials" offset={0} position="insideBottom" />
+              {data.map((entry, index) => (
+                <text key={`tick-${index}`} x={entry.x} y={entry.y} textAnchor="middle" dy={16}>
+                  <tspan x="0" dy="1.2em" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{entry.name}</tspan>
+                </text>
+              ))}
             </XAxis>
             <YAxis>
               <Label value="kg CO₂e" angle={-90} position="insideLeft" />

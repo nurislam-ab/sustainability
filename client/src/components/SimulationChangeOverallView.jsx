@@ -71,8 +71,8 @@ const SimulationChangeOverallView = ({ product }) => {
   useEffect(() => {
     const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
     console.log('totalMCFValues', totalMCFValues);
-    setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
-    setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setMaterialOriginalData, setMaterialAdjustedData);
+    setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
+    //setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setMaterialOriginalData, setMaterialAdjustedData);
     setComponentChartData(components,adjustedComponents, setComponentOriginalData, setComponentAdjustedData);
     calculateTotalWeight(components, setTotalWeight);
   }, [components, adjustedComponents]);
@@ -465,8 +465,8 @@ const SimulationChangeOverallView = ({ product }) => {
           </div>
         ) : (
           <SimulationGraphPage
-            materialOriginalData={materialOriginalData}
-            materialAdjustedData={materialAdjustedData}
+            materialOriginalData={originalData}
+            materialAdjustedData={adjustedData}
             componentOriginalData={componentOriginalData}
             componentAdjustedData={componentAdjustedData}
           />
