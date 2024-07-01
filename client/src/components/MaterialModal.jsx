@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { Modal, Form, Input, Select, message, InputNumber } from "antd";
 import axios from "axios";
+import { api } from '../utils/api';
 
 const { Option } = Select;
 
@@ -24,8 +25,8 @@ const MaterialModal = ({ visible, onClose, material }) => {
 
   const fetchCategories = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:3001/api/material-categories"
+      const response = await api.get(
+        "/material-categories"
       );
       setCategories(response.data);
     } catch (error) {
@@ -37,13 +38,13 @@ const MaterialModal = ({ visible, onClose, material }) => {
     try {
       const values = await form.validateFields();
       if (material) {
-        await axios.put(
-          `http://localhost:3001/api/materials/${material.id}`,
+        await api.put(
+          `/materials/${material.id}`,
           values
         );
         message.success("Material updated successfully");
       } else {
-        await axios.post("http://localhost:3001/api/materials", values);
+        await api.post("/materials", values);
         message.success("Material created successfully");
       }
       onClose();

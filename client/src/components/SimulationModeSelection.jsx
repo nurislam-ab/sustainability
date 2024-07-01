@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
 import { Select, Button, Typography, Radio, Card, Row, Col } from "antd";
 import "../css/SimulationPage.css";
+import { api } from '../utils/api';
 
 const { Option } = Select;
 const { Title, Paragraph } = Typography;
@@ -23,7 +23,7 @@ const SimulationModeSelection = ({
 
     const fetchProducts = async () => {
         try {
-            const response = await axios.get("http://localhost:3001/api/products");
+            const response = await api.get("/products");
             setProducts(response.data);
             setFilteredProducts(response.data);
         } catch (error) {

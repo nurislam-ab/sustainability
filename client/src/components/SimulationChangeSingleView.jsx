@@ -9,7 +9,7 @@ import SimulationHeader from './SimulationHeader';
 import SimulationPcfOverviewCard from './SimulationPcfOverviewCard';
 import ModalChooseMaterial from './ModalChooseMaterial';
 import SimulationGraphPage from '../pages/SimulationGraphPage';
-import axios from 'axios';
+import { api } from '../utils/api';
 import moment from "moment"; // Import moment
 
 import {
@@ -127,7 +127,7 @@ const ComponentTree = ({ product }) => {
         };
 
         try {
-            const response = await axios.post('http://localhost:3001/api/simulations', simulationData);
+            const response = await api.post('/simulations', simulationData);
             message.success('Simulation saved successfully!');
             console.log('Simulation saved successfully:', response.data);
         } catch (error) {
