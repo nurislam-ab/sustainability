@@ -1,0 +1,149 @@
+import express from "express";
+import multer from "multer";
+
+import {
+  createProduct,
+  getProducts,
+  getProductById,
+  updateProduct,
+  deleteProduct,
+  getProductComponents,
+  getComponentsGroupedByMaterials,
+} from "../controllers/product_controller.js";
+
+import {
+  createProductCategory,
+  getProductCategories,
+  getProductCategoryById,
+  updateProductCategory,
+  deleteProductCategory,
+} from "../controllers/product_category_controller.js";
+
+import {
+  createMaterialCategory,
+  getMaterialCategories,
+  getMaterialCategoryById,
+  updateMaterialCategory,
+  deleteMaterialCategory,
+} from "../controllers/material_category_controller.js";
+
+import {
+  createMaterial,
+  getMaterials,
+  getMaterialById,
+  updateMaterial,
+  deleteMaterial,
+} from "../controllers/material_controller.js";
+
+import {
+  createComponent,
+  getComponents,
+  getComponentById,
+  updateComponent,
+  deleteComponent,
+  getChildren,
+  handleSaveComponents,
+} from "../controllers/component_controller.js";
+
+import {
+  getSimulations,
+  getSimulationById,
+  createSimulation,
+  updateSimulation,
+  deleteSimulation,
+} from "../controllers/simulation_controller.js";
+
+import {
+  getCompanyById,
+  getCompanyProfiles,
+  createCompanyProfile,
+  updateCompanyProfile,
+  deleteCompanyProfile,
+} from "../controllers/company_controller.js";
+
+import uploadImage from "../config/upload.js";
+import { importProductsController } from "../controllers/import_controller.js";
+import {
+  createSupplier,
+  getSuppliers,
+  getSupplierById,
+  updateSupplier,
+  deleteSupplier,
+  getMaterialsBySupplier,
+  bulkDeleteSuppliers,
+} from "../controllers/supplier_controller.js";
+// import { importProduct } from "../controllers/import_product_controller.js";
+
+const router = express.Router();
+
+const storage = multer.memoryStorage();
+const upload = multer({ storage });
+
+// Product routes
+router.post("/products", uploadImage.single("image"), createProduct);
+router.get("/products", getProducts);
+router.get("/products/:id", getProductById);
+router.get("/products/:productId/components", getProductComponents);
+router.get(
+  "/products/:productId/component-materials",
+  getComponentsGroupedByMaterials
+);
+router.put("/products/:id", upload.single("image"), updateProduct);
+router.delete("/products/:id", deleteProduct);
+router.post("/products/:productId/components", handleSaveComponents);
+
+// Product Category Routes
+router.post("/product-categories", createProductCategory);
+router.get("/product-categories", getProductCategories);
+router.get("/product-categories/:id", getProductCategoryById);
+router.put("/product-categories/:id", updateProductCategory);
+router.delete("/product-categories/:id", deleteProductCategory);
+
+// Material Category Routes
+router.post("/material-categories", createMaterialCategory);
+router.get("/material-categories", getMaterialCategories);
+router.get("/material-categories/:id", getMaterialCategoryById);
+router.put("/material-categories/:id", updateMaterialCategory);
+router.delete("/material-categories/:id", deleteMaterialCategory);
+
+// Material Routes
+router.post("/materials", createMaterial);
+router.get("/materials", getMaterials);
+router.get("/materials/:id", getMaterialById);
+router.put("/materials/:id", updateMaterial);
+router.delete("/materials/:id", deleteMaterial);
+
+// Component Routes
+router.post("/components", createComponent);
+router.get("/components", getComponents);
+router.get("/components/:id", getComponentById);
+router.put("/components/:id", updateComponent);
+router.delete("/components/:id", deleteComponent);
+router.get("/components/children/:parentId", getChildren);
+router.post("/products/:productId/components", handleSaveComponents);
+
+// Simulation routes
+router.get("/simulations", getSimulations);
+router.get("/simulations/:id", getSimulationById);
+router.post("/simulations", createSimulation);
+router.put("/simulations/:id", updateSimulation);
+router.delete("/simulations/:id", deleteSimulation);
+
+// Company routes
+router.get("/companies/:id", getCompanyById);
+router.get("/companies", getCompanyProfiles);
+router.post("/companies", createCompanyProfile);
+router.put("/companies/:id", updateCompanyProfile);
+router.delete("/companies/:id", deleteCompanyProfile);
+
+router.post("/import", upload.single("file"), importProductsController);
+
+// Supplier routes
+router.post("/suppliers", createSupplier);
+router.get("/suppliers", getSuppliers);
+router.get("/suppliers/:id", getSupplierById);
+router.put("/suppliers/:id", updateSupplier);
+router.delete("/suppliers/:id", deleteSupplier);
+router.get("/suppliers/:id/materials", getMaterialsBySupplier);
+router.post("/suppliers/bulk-delete", bulkDeleteSuppliers);
+export default router;
