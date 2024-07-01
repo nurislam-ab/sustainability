@@ -43,7 +43,7 @@ const SimulationModeSelection = ({
                             </Paragraph>
                             <Select
                                 placeholder="Choose a product"
-                                style={{ width: '100%', marginBottom: 20 }}
+                                style={{ width: '100%', marginBottom: 20, height: "60px" }}
                                 onChange={(value) => setSelectedProduct(products.find((p) => p.id === value))}
                             >
                                 {filteredProducts.map((product) => (
@@ -83,7 +83,7 @@ const SimulationModeSelection = ({
                             </Radio.Group>
                             <Button
                                 type="primary"
-                                style={{ width: '100%', marginTop: 20 }}
+                                style={{ width: '100%', marginTop: 20, marginBottom: 20}}
                                 disabled={!selectedProduct || !simulationMode}
                                 onClick={() => setShowContent(true)}
                             >

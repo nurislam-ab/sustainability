@@ -83,7 +83,6 @@ export const calculateTotalMCF = (components, adjustedComponents) => {
     return { totalOriginal, totalAdjusted, originalData, adjustedData };
 };
 
-
 /**
  * Sets the data for the charts.
  * @param {object} totalMCFValues - An object containing totalOriginal, totalAdjusted, originalData, and adjustedData.
@@ -106,7 +105,90 @@ export const setChartData = (totalMCFValues, setTotalMCFOriginal, setTotalMCFAdj
 
     setOriginalData(originalDataArray);
     setAdjustedData(adjustedDataArray);
+    
 };
+
+/**
+ * Sets the data for the charts.
+ * @param {object} totalMCFValues - An object containing totalOriginal, totalAdjusted, originalData, and adjustedData.
+ * @param {function} setTotalMCFOriginal - The state setter function for total original MCF.
+ * @param {function} setTotalMCFAdjusted - The state setter function for total adjusted MCF.
+ * @param {function} setOriginalData - The state setter function for original data for the chart.
+ * @param {function} setAdjustedData - The state setter function for adjusted data for the chart.
+ */
+export const setMaterialChartData = (totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData) => {
+    const { totalOriginal, totalAdjusted, originalData, adjustedData } = totalMCFValues;
+    setTotalMCFOriginal(totalOriginal);
+    setTotalMCFAdjusted(totalAdjusted);
+
+    const originalDataArray = Object.keys(originalData).map((key) => ({ name: key, y: originalData[key] }));
+    const adjustedDataArray = Object.keys(adjustedData).map((key) => ({ name: key, y: adjustedData[key] }));
+
+    originalDataArray.push({ name: 'Total', isSum: true, y: totalOriginal });
+    adjustedDataArray.push({ name: 'Total', isSum: true, y: totalAdjusted });
+
+    setOriginalData(originalDataArray);
+    setAdjustedData(adjustedDataArray);  
+    
+};
+
+/**
+ * Sets the data for the components chart.
+ * @param {object} components - The object of components.
+ * @param {object} adjustedComponents - The object containing adjusted components data.
+ * @param {function} setOriginalData - The state setter function for original data for the chart.
+ * @param {function} setAdjustedData - The state setter function for adjusted data for the chart.
+ */
+export const setComponentChartData = (components, adjustedComponents, setOriginalData, setAdjustedData) => {
+    let originalData = {};
+    let adjustedData = {};
+    let totalOriginalMCF = 0;
+    let totalAdjustedMCF = 0;
+
+    const sumMCF = (node, parentQuantity = 1) => {
+        if (node.level === 2) {
+            const componentName = node.name || 'Unknown';
+            const adjustedNode = adjustedComponents[node.id];
+            const originalMCF = node.total_quantity_mcf || 0;
+            const adjustedMCF = adjustedNode ? parseFloat(adjustedNode.total_quantity_mcf) : originalMCF;
+
+            const effectiveOriginalMCF = originalMCF * parentQuantity;
+            const effectiveAdjustedMCF = adjustedMCF * parentQuantity;
+
+            originalData[componentName] = (originalData[componentName] || 0) + effectiveOriginalMCF;
+            adjustedData[componentName] = (adjustedData[componentName] || 0) + effectiveAdjustedMCF;
+
+            totalOriginalMCF += effectiveOriginalMCF;
+            totalAdjustedMCF += effectiveAdjustedMCF;
+        }
+
+        if (node.children) {
+            node.children.forEach((child) => sumMCF(child, parentQuantity));
+        }
+    };
+
+    Object.values(components).forEach(component => sumMCF(component));
+
+    const originalDataArray = Object.keys(originalData).map((key) => ({ name: key, y: originalData[key] }));
+    const adjustedDataArray = Object.keys(adjustedData).map((key) => ({ name: key, y: adjustedData[key] }));
+
+    // Add Total entry
+    originalDataArray.push({ name: 'Total', isSum: true, y: totalOriginalMCF });
+    adjustedDataArray.push({ name: 'Total', isSum: true, y: totalAdjustedMCF });
+
+    console.log("ORIGINAL", originalDataArray);
+    console.log("ADJUSTED", adjustedDataArray);
+
+    setOriginalData(originalDataArray);
+    setAdjustedData(adjustedDataArray);
+};
+
+
+
+
+
+
+
 
 
 /**
