@@ -32,6 +32,26 @@ export const fetchProductData = async () => {
   }
 };
 
+export const fetchProductCategories = async () => {
+  try {
+    const response = await api.get("/product-categories");
+    return response.data;
+  } catch (error) {
+    console.error("Failed to fetch product categories", error);
+    throw error;
+  }
+}
+
+export const fetchSimulations = async () => {
+  try {
+    const response = await api.get("/simulations");
+    return response.data;
+  } catch (error) {
+    console.error("Failed to fetch simulations", error);
+    throw error;
+  }
+}
+
 export const api = axios.create({
   baseURL: process.env.REACT_APP_API_URL, // Add your API base URL here
   headers: {

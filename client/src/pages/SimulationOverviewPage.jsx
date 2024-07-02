@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import axios from "axios";
 import moment from "moment";
 import GeneratePdfButton from "../components/GeneratePdfButton";
+import { api } from "../utils/api";
 
 const { Search } = Input;
 const { Option } = Select;
@@ -37,7 +38,7 @@ const SimulationOverviewPage = () => {
   const fetchSimulations = async () => {
     setLoading(true);
     try {
-      const response = await axios.get("http://localhost:3001/api/simulations");
+      const response = await api.get("/simulations");
       setSimulations(response.data);
       setFilteredSimulations(response.data);
     } catch (error) {
@@ -50,7 +51,7 @@ const SimulationOverviewPage = () => {
   const fetchCategories = async () => {
     setLoading(true);
     try {
-      const response = await axios.get("http://localhost:3001/api/product-categories");
+      const response = await api.get("/product-categories");
       setCategories(response.data);
     } catch (error) {
       console.error("Failed to fetch categories", error);
