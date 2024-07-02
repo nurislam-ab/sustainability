@@ -25,6 +25,7 @@ import { AdminContext } from "../AdminContext";
 import TelusioLogo from "../assets/Telusio.svg";
 
 import "../css/Layout.css";
+import { api } from "../utils/api";
 const { Header, Footer, Sider, Content } = Layout;
 const { Text } = Typography;
 const { SubMenu } = Menu;
@@ -63,7 +64,7 @@ function CustomLayout({ children }) {
 
   const getCompanyProfiles = async () => {
     try {
-      const response = await axios.get(`http://localhost:3001/api/companies`);
+      const response = await api.get(`/companies`);
       return Array.isArray(response.data) ? response.data : [];
     } catch (error) {
       console.error("Failed to fetch company profiles", error);
