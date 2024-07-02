@@ -19,9 +19,7 @@ import ImportPreviewPage from "./pages/ImportPreviewPage";
 import ProductImportPage from "./pages/ProductImportPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage";
 import MaterialCategoryPage from "./pages/MaterialCategoryPage";
-import Simulation2 from "./pages/SimulationStackedBar";
-import Simulation3 from "./pages/SimulationWaterfall";
-import Simulation4 from "./pages/SimulationStart";
+import Simulation from "./pages/SimulationStart";
 import SimulationOverviewPage from "./pages/SimulationOverviewPage";
 import PdfReportPage from "./pages/PdfReportPage";
 
@@ -76,9 +74,7 @@ const App = () => {
                       <Route path="/import" element={<ImportPreviewPage />} />
                       <Route path="/help" element={<HelpPage />} />
                       <Route path="/settings" element={<SettingsPage />} />
-                      <Route path="/simulation2" element={<Simulation2 />} />
-                      <Route path="/simulation3" element={<Simulation3 />} />
-                      <Route path="/simulation4" element={<Simulation4 />} />
+                      <Route path="/simulation" element={<Simulation />} />
                       <Route
                         path="/simulations"
                         element={<SimulationOverviewPage />}

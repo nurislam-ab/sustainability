@@ -127,7 +127,7 @@ const SimulationOverviewPage = () => {
       
       <Header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <h1>Eco Product Simulation</h1>
-        <Button type="primary" onClick={() => navigate("/simulation4")}>
+        <Button type="primary" onClick={() => navigate("/simulation")}>
           Add Simulation
         </Button>
       </Header>
