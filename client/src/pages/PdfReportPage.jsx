@@ -4,12 +4,14 @@ import { Layout, Typography, Row, Col } from 'antd';
 import TelusioLogo from "../assets/Telusio.svg";
 import { Link } from "react-router-dom";
 import axios from "axios";
-import WaterfallChartMaterials from "../components/WaterfallChartMaterials";
+import WaterfallChartMaterials from '../components/WaterfallChartMaterials';
+import WaterfallChartComponents from '../components/WaterfallChartComponents';
 import '../css/PdfReportPage.css';
 
 import { useDispatch } from "react-redux";
 
 import { fetchSimulation } from "../store/actions/simulationActions";
+import { api } from "../utils/api";
 
 const { Header, Content } = Layout;
 const { Title, Paragraph, Text } = Typography;
@@ -68,9 +70,9 @@ const product = {
 //   D"simulation_name": "Eco-friendly Water Bottle - CO2 Simulation",
 //   "total_emissions": 6597.48,
 //   "emissions_per_unit": 5.43,
-//   "calculation_method": "Activity-based",
-//   "system_boundaries": "Cradle-to-Gate",
-//   "emission_categories": "Scope 1 + 2, Purchased Goods (3.1)",
+//   -->"calculation_method": "Activity-based",
+//   -->"system_boundaries": "Cradle-to-Gate",
+//   -->"emission_categories": "Scope 1 + 2, Purchased Goods (3.1)",
 //   "reference_year": 2022,
 //   D"calculated_on": currentDate,
 
@@ -110,41 +112,16 @@ const LogoText = () => {
 
 
 const PdfReportPage = () => {
- // const  simulation_id  = 1; // Replace with actual ID or logic to obtain it
   const { simulation_id } = useParams(); // This line is changed
 
     const [simulation, setSimulation] = useState(null);
     const [company, setCompany] = useState(null);
     const dispatch = useDispatch();
-  
-    // useEffect(() => {
-    //    fetchSimulation();
-    //   // const simulationId = 0; // Replace with actual ID or logic to obtain it
-    //   // dispatch(fetchSimulation(simulationId))
-    //   //   .then(action => {
-    //   //     if (action.type === 'FETCH_SIMULATION_BY_ID_SUCCESS') {
-    //   //       setSimulation(action.payload);
-    //   //     }
-    //   //   });
-    // }, [id]);
-
-
-    // const fetchSimulation = async () => {
-    //   try {
-    //     const response = await axios.get(`http://localhost:3001/api/simulations/${simulation_id}`);
-    //     console.log(response.data);
-    //     setSimulation(response.data);
-    //     console.log(response.data)
-    //     console.log(response.data.id)
-    //     setCompanyId(response.data.company_id);
-    //   } catch (error) {
-    //     console.error("Failed to fetch simulations", error);
-    //   }
-    // };
+   
 
     const fetchSimulation = async () => {
       try {
-        const response = await axios.get(`http://localhost:3001/api/simulations/${simulation_id}`);
+        const response = await api.get(`/simulations/${simulation_id}`);
         setSimulation(response.data);
         if (response.data.company_id) {
           fetchCompany(response.data.company_id);
@@ -156,7 +133,7 @@ const PdfReportPage = () => {
   
     const fetchCompany = async (company_id) => {
       try {
-        const response = await axios.get(`http://localhost:3001/api/companies/${company_id}`);
+        const response = await api.get(`/companies/${company_id}`);
         setCompany(response.data);
       } catch (error) {
         console.error("Failed to fetch company", error);
@@ -228,15 +205,15 @@ const PdfReportPage = () => {
               <Col span={24}>
                 <div className="info-row">
                   <div className="info-label">Berechnungsmethode:</div>
-                  <div className="info-value">{simulation.calculation_method} in Anlehnung das GHG Protocol und ISO 14067</div>
+                  <div className="info-value">Activity-based, in Anlehnung das GHG Protocol und ISO 14067</div>
                 </div>
                 <div className="info-row">
                   <div className="info-label">Systemgrenzen:</div>
-                  <div className="info-value">{simulation.system_boundaries}</div>
+                  <div className="info-value">Cradle-to-Gate</div>
                 </div>
                 <div className="info-row">
                   <div className="info-label">Emissionskategorien:</div>
-                  <div className="info-value">Interne Emissionen {simulation.emission_categories}</div>
+                  <div className="info-value">Interne Emissionen (Scope 1 + 2) und eingekaufte Güter (3.1)</div>
                 </div>
                 <div className="info-row">
                   <div className="info-label">Bezugsjahr:</div>
