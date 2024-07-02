@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Modal, Button, Input, Radio, List, message, Tooltip } from 'antd';
 import axios from 'axios';
 import '../css/SimulationModal.css';
+import { api } from '../utils/api';
 
 const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, selectedOriginalMaterial, singleView }) => {
     const [selectedMaterial, setSelectedMaterial] = useState(null);
@@ -30,7 +31,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
 
     const fetchMaterials = async () => {
         try {
-            const response = await axios.get("http://localhost:3001/api/materials");
+            const response = await api.get("/materials");
             setMaterials(response.data);
         } catch (error) {
             message.error("Failed to fetch materials");

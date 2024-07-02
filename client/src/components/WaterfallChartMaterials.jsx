@@ -63,12 +63,12 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
 
   return (
     <div>
-      <Card style={{ marginBottom: 20 }}>
+      <Card style={{ marginBottom: 10 }}>
         <h1>CO₂e Emission per Material</h1>
-        <ResponsiveContainer width="100%" height={400}>
+        <ResponsiveContainer width="100%" height={500}>
           <BarChart
             data={data}
-            margin={{ top: 50, right: 50, left: 50, bottom: 5 }}
+            margin={{ top: 50, right: 20, left: 20, bottom: 5 }}
           >
             <defs>
               <pattern id="diagonalHatchGreen" patternUnits="userSpaceOnUse" width="10" height="12">
