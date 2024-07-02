@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { Layout, Card, Input, Select, Tag, Row, Col, Button, DatePicker, Typography  } from "antd";
 import { useNavigate } from "react-router-dom";
+import { AdminContext } from "../AdminContext";
 
 import axios from "axios";
 import moment from "moment";
@@ -24,6 +25,8 @@ const SimulationOverviewPage = () => {
   const [dateRange, setDateRange] = useState([]);
   const [loading, setLoading] = useState(true);
 
+  const {selectedCompanyId} = useContext(AdminContext);
+
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -33,7 +36,7 @@ const SimulationOverviewPage = () => {
 
   useEffect(() => {
     filterAndSortSimulations();
-  }, [searchTerm, selectedCategory, sortOrder, dateRange, simulations]);
+  }, [searchTerm, selectedCategory, sortOrder, dateRange, simulations, selectedCompanyId]);
 
   const fetchSimulations = async () => {
     setLoading(true);
@@ -62,6 +65,10 @@ const SimulationOverviewPage = () => {
 
   const filterAndSortSimulations = () => {
     let result = [...simulations];
+
+    if (selectedCompanyId) {
+      result = result.filter((simulation) => simulation.company_id === selectedCompanyId);
+    }
 
     if (searchTerm) {
       result = result.filter((simulation) =>
