@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api from "../utils/api";
 import PropTypes from "prop-types";
 import {
   Tree,
@@ -106,8 +106,8 @@ const SimulationChangeOverallView = ({ product }) => {
 
   const fetchProductMaterials = async (productId) => {
     try {
-      const response = await axios.get(
-        `http://localhost:3001/api/products/${productId}/component-materials`
+      const response = await api.get(
+        `/products/${productId}/component-materials`
       );
 
       const fetchedProductMaterials = Object.entries(response.data).map(
