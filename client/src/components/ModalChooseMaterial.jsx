@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, Input, Radio, List, message, Tooltip } from 'antd';
-import axios from 'axios';
 import '../css/SimulationModal.css';
 import { api } from '../utils/api';
 
@@ -111,9 +110,9 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
     return (
         <Modal
             title={<div style={{ textAlign: 'center' }}>Choose an alternative material</div>}
-            visible={isOpen}
+            open={isOpen}
             onCancel={onClose}
-            bodyStyle={{ maxHeight: '70vh', overflowY: 'auto' }}
+            styles={{ maxHeight: '70vh', overflowY: 'auto' }}
             footer={[
                 <Button key="cancel" onClick={onClose}>
                     Cancel
