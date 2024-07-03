@@ -1,4 +1,4 @@
-import axios from 'axios';
+import { api } from './api';
 import { message } from 'antd';
 import { Button } from 'antd';
 import { ArrowUpOutlined, ArrowDownOutlined, MinusOutlined, DownOutlined, UpOutlined } from '@ant-design/icons';
@@ -10,7 +10,7 @@ import { ArrowUpOutlined, ArrowDownOutlined, MinusOutlined, DownOutlined, UpOutl
  */
 export const fetchProductComponents = async (productId, setComponents) => {
     try {
-        const response = await axios.get(`http://localhost:3001/api/products/${productId}/components`);
+        const response = await api.get(`/products/${productId}/components`);
         const fetchedComponents = response.data.map((component) => ({
             ...component,
             key: component.id,
