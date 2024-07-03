@@ -4,7 +4,7 @@ import { Table, Button, Space, message } from "antd";
 import { EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import axios from "axios";
 import MaterialModal from "./MaterialModal";
-import api from "../utils/api";
+import { api } from "../utils/api";
 
 const MaterialList = ({ onSelectMaterial }) => {
   const [materials, setMaterials] = useState([]);
