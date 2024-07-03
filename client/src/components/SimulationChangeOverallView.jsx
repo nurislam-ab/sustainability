@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { api } from "../utils/api";
+import axios from "axios";
 import PropTypes from "prop-types";
 import {
   Tree,
@@ -86,7 +86,6 @@ const SimulationChangeOverallView = ({ product }) => {
 
   useEffect(() => {
     const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
-    console.log("totalMCFValues", totalMCFValues);
     setMaterialChartData(
       totalMCFValues,
       setTotalMCFOriginal,
@@ -94,6 +93,10 @@ const SimulationChangeOverallView = ({ product }) => {
       setOriginalData,
       setAdjustedData
     );
+    
+    console.log("totalMCFValues", totalMCFValues);
+    console.log("TotalMCFOriginal", totalMCFOriginal);
+    console.log("TotalMCFAdjusted", totalMCFAdjusted);
     //setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setMaterialOriginalData, setMaterialAdjustedData);
     setComponentChartData(
       components,
@@ -106,8 +109,8 @@ const SimulationChangeOverallView = ({ product }) => {
 
   const fetchProductMaterials = async (productId) => {
     try {
-      const response = await api.get(
-        `/products/${productId}/component-materials`
+      const response = await axios.get(
+        `http://localhost:3001/api/products/${productId}/component-materials`
       );
 
       const fetchedProductMaterials = Object.entries(response.data).map(
@@ -152,8 +155,7 @@ const SimulationChangeOverallView = ({ product }) => {
           component.componentMaterial?.name === selectedMaterial.materialName
         ) {
           // Calculate the new MCF
-          // const newMCF = component.total_quantity_weight * newMaterial.factor_value;
-          // console.log('component.total_quantity_weight', component.total_quantity_weight);
+          const newMCF = component.total_quantity_weight * newMaterial.factor_value;
 
           // Only update if there is a change in material
           if (component.componentMaterial?.name !== newMaterial.materialName) {
@@ -161,7 +163,7 @@ const SimulationChangeOverallView = ({ product }) => {
               ...component,
               newmaterialName: newMaterial.name,
               factor_value: newMaterial.factor_value,
-              // total_quantity_mcf_new: newMCF,
+              total_quantity_mcf: newMCF,
             };
 
             setAdjustedComponents((prevState) => ({
