@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button, message } from 'antd';
 import axios from 'axios';
+import { api } from '../utils/api';
 
 const GeneratePdfButton = ({ id, simulationName }) => { // Accepting simulationName as a prop
   const handleGeneratePdf = async (event) => {
@@ -9,7 +10,7 @@ const GeneratePdfButton = ({ id, simulationName }) => { // Accepting simulationN
     const hide = message.loading({ content: 'Generating PDF...', key: 'pdfGeneration', duration: 0 }); // duration: 0 keeps the message indefinitely
     try {
       // Using the id to construct the URL dynamically
-      const response = await axios.get(`http://localhost:3001/api/generate-pdf/?id=${id}`, {
+      const response = await api.get(`/generate-pdf/?id=${id}`, {
         responseType: 'blob',
       });
 

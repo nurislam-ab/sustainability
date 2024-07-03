@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
-import PropTypes from 'prop-types';
+import PropTypes from "prop-types";
 import {
   Tree,
   Button,
@@ -10,21 +10,25 @@ import {
   Layout,
   Card,
   Typography,
+  Modal,
+  Input,
 } from "antd";
+
 import {
   DownOutlined,
   UpOutlined,
   MinusOutlined,
   ArrowUpOutlined,
   ArrowDownOutlined,
+  EditOutlined,
 } from "@ant-design/icons";
 
 import "../css/SimulationPage.css"; // Ensure this path matches your project structure
 import SimulationHeader from "./SimulationHeader";
 import SimulationPcfOverviewCard from "./SimulationPcfOverviewCard";
-import ComponentTree from "./SimulationChangeSingleView"
+import ComponentTree from "./SimulationChangeSingleView";
 import ModalChooseMaterial from "./ModalChooseMaterial";
-import SimulationGraphPage from '../pages/SimulationGraphPage';
+import SimulationGraphPage from "../pages/SimulationGraphPage";
 import {
   fetchProductComponents,
   calculateNewMCF,
@@ -34,17 +38,18 @@ import {
   setChartData,
   setComponentChartData,
   setMaterialChartData,
-  calculateTotalWeight
-} from '../utils/SimulationUtils';
+  calculateTotalWeight,
+} from "../utils/SimulationUtils";
+
+import moment from "moment";
 
 const { Header, Content } = Layout;
 const { Title } = Typography;
 
 const SimulationChangeOverallView = ({ product }) => {
-
   const [components, setComponents] = useState([]); // Components of the product
   const [expandedKeys, setExpandedKeys] = useState([]); // Keys of the expanded tree nodes
-  const [selectedView, setSelectedView] = useState('tableView'); // Selected view (table or chart)
+  const [selectedView, setSelectedView] = useState("tableView"); // Selected view (table or chart)
   const [isChooseModalOpen, setChooseModalOpen] = useState(false); // State of the material selection modal
   const [adjustedComponents, setAdjustedComponents] = useState({}); // Adjusted components data
   const [totalMCFOriginal, setTotalMCFOriginal] = useState(0); // Original total MCF
@@ -59,24 +64,48 @@ const SimulationChangeOverallView = ({ product }) => {
   const [productMaterials, setProductMaterials] = useState([]);
   const [adjustedProductMaterials, setAdjustedProductMaterials] = useState([]);
   const [selectedMaterial, setSelectedMaterial] = useState(null);
-  const [processedAdjustedProductMaterials, setProcessedAdjustedProductMaterials] = useState(null);
+  const [
+    processedAdjustedProductMaterials,
+    setProcessedAdjustedProductMaterials,
+  ] = useState(null);
 
-
+  const [simulationName, setSimulationName] = useState(""); // Name of the simulation
+  const [isNameChangeModalOpen, setIsNameChangeModalOpen] = useState(false); // State of the name change modal
+  const [tempSimulationName, setTempSimulationName] = useState(""); // Temporary name input state for the modal
 
   useEffect(() => {
     fetchProductComponents(product.id, setComponents);
     fetchProductMaterials(product.id);
   }, [product.id]);
 
+  // Set initial simulation name when component mounts
+  useEffect(() => {
+    const currentDate = moment().format("YYYY-MM-DD");
+    setSimulationName(`${product.name} ${currentDate}`);
+  }, [product.name]);
+
   useEffect(() => {
     const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
-    console.log('totalMCFValues', totalMCFValues);
-    setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
+    setMaterialChartData(
+      totalMCFValues,
+      setTotalMCFOriginal,
+      setTotalMCFAdjusted,
+      setOriginalData,
+      setAdjustedData
+    );
+    
+    console.log("totalMCFValues", totalMCFValues);
+    console.log("TotalMCFOriginal", totalMCFOriginal);
+    console.log("TotalMCFAdjusted", totalMCFAdjusted);
     //setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setMaterialOriginalData, setMaterialAdjustedData);
-    setComponentChartData(components,adjustedComponents, setComponentOriginalData, setComponentAdjustedData);
+    setComponentChartData(
+      components,
+      adjustedComponents,
+      setComponentOriginalData,
+      setComponentAdjustedData
+    );
     calculateTotalWeight(components, setTotalWeight);
   }, [components, adjustedComponents]);
-
 
   const fetchProductMaterials = async (productId) => {
     try {
@@ -101,12 +130,10 @@ const SimulationChangeOverallView = ({ product }) => {
 
       // Now calculate the MCF
       // updateMCFForProductMaterials(fetchedProductMaterials);
-
     } catch (error) {
       message.error("Failed to fetch product materials");
     }
   };
-
 
   // Handle tree node expand/collapse
   const handleExpand = (keys) => {
@@ -124,10 +151,11 @@ const SimulationChangeOverallView = ({ product }) => {
         let updatedComponent = { ...component };
 
         // Check if the component's material matches the selected material
-        if (component.componentMaterial?.name === selectedMaterial.materialName) {
+        if (
+          component.componentMaterial?.name === selectedMaterial.materialName
+        ) {
           // Calculate the new MCF
-          // const newMCF = component.total_quantity_weight * newMaterial.factor_value;
-          // console.log('component.total_quantity_weight', component.total_quantity_weight);
+          const newMCF = component.total_quantity_weight * newMaterial.factor_value;
 
           // Only update if there is a change in material
           if (component.componentMaterial?.name !== newMaterial.materialName) {
@@ -135,7 +163,7 @@ const SimulationChangeOverallView = ({ product }) => {
               ...component,
               newmaterialName: newMaterial.name,
               factor_value: newMaterial.factor_value,
-              // total_quantity_mcf_new: newMCF,
+              total_quantity_mcf: newMCF,
             };
 
             setAdjustedComponents((prevState) => ({
@@ -165,108 +193,154 @@ const SimulationChangeOverallView = ({ product }) => {
 
     // Update the components with the new material information
     const updatedComponents = updateComponents(components);
-    console.log('updatedComponents', updatedComponents);
-    console.log('adjustedComponents', adjustedComponents)
+    console.log("updatedComponents", updatedComponents);
+    console.log("adjustedComponents", adjustedComponents);
 
     // Calculate the new total MCF
-    const processedAdjustedProductMaterials = adjustedProductMaterials.map((material) => {
-      const materialName = material.materialName;
-      const originalMCF = originalData.find((m) => m.name == materialName)?.y || 0;
+    const processedAdjustedProductMaterials = adjustedProductMaterials.map(
+      (material) => {
+        const materialName = material.materialName;
+        const originalMCF =
+          originalData.find((m) => m.name == materialName)?.y || 0;
 
-      const calculateAdjustedMCF = (material) => {
-        let totalAdjusted = 0;
-        const findNode = (components, id) => {
-          for (let component of components) {
-            if (component.id === id) {
-              return component;
-            }
-            if (component.children && component.children.length > 0) {
-              const found = findNode(component.children, id);
-              if (found) {
-                return found;
+        const calculateAdjustedMCF = (material) => {
+          let totalAdjusted = 0;
+          const findNode = (components, id) => {
+            for (let component of components) {
+              if (component.id === id) {
+                return component;
+              }
+              if (component.children && component.children.length > 0) {
+                const found = findNode(component.children, id);
+                if (found) {
+                  return found;
+                }
               }
             }
-          }
-          return null;
-        };
+            return null;
+          };
 
-        // Iterate through all indices of material.components
-        for (let i = 0; i < material.components.length; i++) {
-          const component = material.components[i];
-          const node = findNode(updatedComponents, component.id);
+          // Iterate through all indices of material.components
+          for (let i = 0; i < material.components.length; i++) {
+            const component = material.components[i];
+            const node = findNode(updatedComponents, component.id);
 
-          if (node) {
-            if (material.materialName == newMaterial.materialName) {
-              totalAdjusted += node.total_quantity_mcf
+            if (node) {
+              if (material.materialName == newMaterial.materialName) {
+                totalAdjusted += node.total_quantity_mcf;
+              } else {
+                totalAdjusted +=
+                  node.total_quantity_weight * newMaterial.factor_value;
+                console.log(
+                  `node.name: ${node.name}, node.total_quantity_mcf: ${node.total_quantity_mcf}, totalAdjusted: ${totalAdjusted}`
+                );
+              }
             } else {
-              totalAdjusted += node.total_quantity_weight * newMaterial.factor_value;
-              console.log(`node.name: ${node.name}, node.total_quantity_mcf: ${node.total_quantity_mcf}, totalAdjusted: ${totalAdjusted}`);
+              console.error(`Node with id ${component.id} not found`);
             }
-          } else {
-            console.error(`Node with id ${component.id} not found`);
           }
-        }
-        return totalAdjusted;
-      }
-
-      // Retain previous state for materials that are not changed
-      if (materialName !== selectedMaterial.materialName) {
-        return material;
-      } else if (materialName === selectedMaterial.materialName) {
-
-        let newMaterialName = newMaterial.name || null;
-        let adjustedMCF = calculateAdjustedMCF(material) || originalMCF;
-        let percentageChange = calculatePercentageChange(adjustedMCF, originalMCF) || null;
-        let isAdjusted = false;
-        let isIncreased = false;
-        let isDecreased = false;
-        let mcfClassName = "";
-        let materialClassName = "";
-        let arrowIcon = null;
-
-        isAdjusted = materialName !== newMaterial.name;
-        isIncreased = adjustedMCF > originalMCF;
-        isDecreased = adjustedMCF < originalMCF;
-        mcfClassName = isIncreased ? "mcf-increased" : isDecreased ? "mcf-decreased" : "";
-        materialClassName = isIncreased ? "material-increased" : isDecreased ? "material-decreased" : "";
-        arrowIcon = percentageChange > 0 ? <ArrowUpOutlined /> : percentageChange < 0 ? <ArrowDownOutlined /> : null;
-
-
-        return {
-          ...material,
-          newMaterialName: newMaterialName,
-          originalMCF,
-          adjustedMCF,
-          percentageChange,
-          isAdjusted,
-          mcfClassName,
-          materialClassName,
-          arrowIcon,
-          isIncreased,
-          isDecreased,
+          return totalAdjusted;
         };
+
+        // Retain previous state for materials that are not changed
+        if (materialName !== selectedMaterial.materialName) {
+          return material;
+        } else if (materialName === selectedMaterial.materialName) {
+          let newMaterialName = newMaterial.name || null;
+          let adjustedMCF = calculateAdjustedMCF(material) || originalMCF;
+          let percentageChange =
+            calculatePercentageChange(adjustedMCF, originalMCF) || null;
+          let isAdjusted = false;
+          let isIncreased = false;
+          let isDecreased = false;
+          let mcfClassName = "";
+          let materialClassName = "";
+          let arrowIcon = null;
+
+          isAdjusted = materialName !== newMaterial.name;
+          isIncreased = adjustedMCF > originalMCF;
+          isDecreased = adjustedMCF < originalMCF;
+          mcfClassName = isIncreased
+            ? "mcf-increased"
+            : isDecreased
+            ? "mcf-decreased"
+            : "";
+          materialClassName = isIncreased
+            ? "material-increased"
+            : isDecreased
+            ? "material-decreased"
+            : "";
+          arrowIcon =
+            percentageChange > 0 ? (
+              <ArrowUpOutlined />
+            ) : percentageChange < 0 ? (
+              <ArrowDownOutlined />
+            ) : null;
+
+          return {
+            ...material,
+            newMaterialName: newMaterialName,
+            originalMCF,
+            adjustedMCF,
+            percentageChange,
+            isAdjusted,
+            mcfClassName,
+            materialClassName,
+            arrowIcon,
+            isIncreased,
+            isDecreased,
+          };
+        }
       }
-    });
+    );
 
     setAdjustedProductMaterials(processedAdjustedProductMaterials);
-    console.log('processedAdjustedProductMaterials', processedAdjustedProductMaterials);
+    console.log(
+      "processedAdjustedProductMaterials",
+      processedAdjustedProductMaterials
+    );
 
     // Close the modal
     setChooseModalOpen(false);
   };
 
-
   // Prepare data for the left tree (original components)
-  const treeDataLeft = components.map((node) => parseTreeData(node, true, false, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, false));
+  const treeDataLeft = components.map((node) =>
+    parseTreeData(
+      node,
+      true,
+      false,
+      expandedKeys,
+      setExpandedKeys,
+      handleAdjustClick,
+      adjustedComponents,
+      false
+    )
+  );
 
   // Prepare data for the right tree (adjusted components)
-  const treeDataRight = components.map((node) => parseTreeData(node, false, true, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, false));
+  const treeDataRight = components.map((node) =>
+    parseTreeData(
+      node,
+      false,
+      true,
+      expandedKeys,
+      setExpandedKeys,
+      handleAdjustClick,
+      adjustedComponents,
+      false
+    )
+  );
 
-
-  const SimulationMcfOverviewCard = ({ adjustedProductMaterials, isRightTable = false }) => {
+  const SimulationMcfOverviewCard = ({
+    adjustedProductMaterials,
+    isRightTable = false,
+  }) => {
     return (
-      <Card className='mcf-container' style={{ marginBottom: 20 }}>
-        <Title className='mcf-header' level={4}>Material Carbon Footprint</Title>
+      <Card className="mcf-container" style={{ marginBottom: 20 }}>
+        <Title className="mcf-header" level={4}>
+          Material Carbon Footprint
+        </Title>
         {adjustedProductMaterials.map((material) => (
           <div
             key={material.materialName}
@@ -299,18 +373,33 @@ const SimulationChangeOverallView = ({ product }) => {
             <div style={{ textAlign: "right" }}>
               <span>
                 {!isRightTable
-                  ? (material.originalMCF ? material.originalMCF.toFixed(2) : originalData.find((m) => m.name == material.materialName)?.y.toFixed(2) || '0.00')
-                  : (material.adjustedMCF ? material.adjustedMCF.toFixed(2) : adjustedData.find((m) => m.name == material.materialName)?.y.toFixed(2) || '0.00')}{" "}
+                  ? material.originalMCF
+                    ? material.originalMCF.toFixed(2)
+                    : originalData
+                        .find((m) => m.name == material.materialName)
+                        ?.y.toFixed(2) || "0.00"
+                  : material.adjustedMCF
+                  ? material.adjustedMCF.toFixed(2)
+                  : adjustedData
+                      .find((m) => m.name == material.materialName)
+                      ?.y.toFixed(2) || "0.00"}{" "}
                 kg CO₂e
               </span>
               <span style={{ marginLeft: "5px" }}>
                 (
                 {!isRightTable
-                  ? ((originalData.find((m) => m.name == material.materialName)?.y / totalMCFOriginal) * 100).toFixed(0)
+                  ? (
+                      (originalData.find((m) => m.name == material.materialName)
+                        ?.y /
+                        totalMCFOriginal) *
+                      100
+                    ).toFixed(0)
                   : (
-                    (adjustedData.find((m) => m.name == material.materialName)?.y / totalMCFAdjusted) *
-                    100
-                  ).toFixed(0)}
+                      (adjustedData.find((m) => m.name == material.materialName)
+                        ?.y /
+                        totalMCFAdjusted) *
+                      100
+                    ).toFixed(0)}
                 %)
               </span>
               {!isRightTable ? (
@@ -324,8 +413,19 @@ const SimulationChangeOverallView = ({ product }) => {
                   Ajdust
                 </Button>
               ) : (
-                <span className={material.isIncreased || material.isDecreased ? material.materialClassName : ''} style={{ marginLeft: '10px' }}>
-                  {material.percentageChange && material.percentageChange !== "0.00" ? `${material.percentageChange}%` : ''} {material.arrowIcon}
+                <span
+                  className={
+                    material.isIncreased || material.isDecreased
+                      ? material.materialClassName
+                      : ""
+                  }
+                  style={{ marginLeft: "10px" }}
+                >
+                  {material.percentageChange &&
+                  material.percentageChange !== "0.00"
+                    ? `${material.percentageChange}%`
+                    : ""}{" "}
+                  {material.arrowIcon}
                 </span>
               )}
             </div>
@@ -333,6 +433,23 @@ const SimulationChangeOverallView = ({ product }) => {
         ))}
       </Card>
     );
+  };
+
+  // Handle name change modal visibility
+  const handleNameChangeModal = () => {
+    setTempSimulationName(simulationName);
+    setIsNameChangeModalOpen(true);
+  };
+
+  // Handle name change input
+  const handleTempNameChange = (e) => {
+    setTempSimulationName(e.target.value);
+  };
+
+  // Handle saving the new simulation name
+  const handleSaveNewName = () => {
+    setSimulationName(tempSimulationName);
+    setIsNameChangeModalOpen(false);
   };
 
   return (
@@ -414,9 +531,24 @@ const SimulationChangeOverallView = ({ product }) => {
                       padding: "10px 0",
                     }}
                   >
-                    <Title level={2} style={{ margin: 0 }}>
-                      {product.name}
-                    </Title>
+                    <div style={{ display: "flex", alignItems: "center" }}>
+                      <Title level={2} style={{ margin: 0 }}>
+                        {simulationName}
+                      </Title>
+                      <Button
+                        value="changeName"
+                        style={{
+                          backgroundColor:
+                            selectedView === "showTable" ? "#002766" : "#fff",
+                          color:
+                            selectedView === "showTable" ? "#fff" : "#002766",
+                          marginLeft: "10px", // Add margin to separate the buttons
+                        }}
+                        onClick={handleNameChangeModal}
+                      >
+                        <EditOutlined />
+                      </Button>
+                    </div>
                     <Button
                       style={{
                         backgroundColor: "#4c6ef5",
@@ -425,6 +557,8 @@ const SimulationChangeOverallView = ({ product }) => {
                         borderRadius: "4px",
                         fontSize: "16px",
                       }}
+                      // TBD: Add onClick handler
+                      //onClick={handleSaveSimulation}
                     >
                       Save Simulation
                     </Button>
@@ -479,6 +613,18 @@ const SimulationChangeOverallView = ({ product }) => {
         selectedOriginalMaterial={selectedMaterial}
         singleView={false}
       />
+      <Modal
+        title="Change Simulation Name"
+        visible={isNameChangeModalOpen}
+        onOk={handleSaveNewName}
+        onCancel={() => setIsNameChangeModalOpen(false)}
+      >
+        <Input
+          placeholder="Enter new simulation name"
+          value={tempSimulationName}
+          onChange={handleTempNameChange}
+        />
+      </Modal>
     </Layout>
   );
 };
