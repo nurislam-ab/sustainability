@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { Layout, Upload, Button, message } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
+import { api } from "../utils/api";
 const { Header, Content } = Layout;
 const ImportPage = () => {
   const [fileList, setFileList] = useState([]);
@@ -16,15 +17,11 @@ const ImportPage = () => {
     setUploading(true);
 
     try {
-      const response = await axios.post(
-        "http://localhost:3001/api/import",
-        formData,
-        {
-          headers: {
-            "Content-Type": "multipart/form-data",
-          },
-        }
-      );
+      const response = await api.post("/import", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
       message.success("Import successful!");
       console.log("Import Response:", response.data);
     } catch (error) {
@@ -58,20 +55,20 @@ const ImportPage = () => {
         <h1>Import Page</h1>
       </Header>
       <Content>
-    <div>
-      <Upload {...uploadProps}>
-        <Button icon={<UploadOutlined />}>Select ZIP File</Button>
-      </Upload>
-      <Button
-        type="primary"
-        onClick={handleUpload}
-        disabled={fileList.length === 0}
-        loading={uploading}
-        style={{ marginTop: 16 }}
-      >
-        {uploading ? "Uploading" : "Start Import"}
-      </Button>
-    </div>
+        <div>
+          <Upload {...uploadProps}>
+            <Button icon={<UploadOutlined />}>Select ZIP File</Button>
+          </Upload>
+          <Button
+            type="primary"
+            onClick={handleUpload}
+            disabled={fileList.length === 0}
+            loading={uploading}
+            style={{ marginTop: 16 }}
+          >
+            {uploading ? "Uploading" : "Start Import"}
+          </Button>
+        </div>
       </Content>
     </Layout>
   );

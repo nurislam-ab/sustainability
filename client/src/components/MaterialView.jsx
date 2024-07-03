@@ -2,8 +2,8 @@
 import React, { useState, useEffect } from "react";
 import { Card, Button, Space, message } from "antd";
 import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
-import axios from "axios";
 import MaterialModal from "./MaterialModal";
+import { api } from "../utils/api";
 
 const MaterialView = ({ materialId, onBack }) => {
   const [material, setMaterial] = useState(null);
@@ -17,9 +17,7 @@ const MaterialView = ({ materialId, onBack }) => {
   const fetchMaterial = async () => {
     setLoading(true);
     try {
-      const response = await axios.get(
-        `http://localhost:3001/api/materials/${materialId}`
-      );
+      const response = await api.get(`/materials/${materialId}`);
       setMaterial(response.data);
     } catch (error) {
       message.error("Failed to fetch material");
@@ -33,7 +31,7 @@ const MaterialView = ({ materialId, onBack }) => {
 
   const handleDeleteMaterial = async () => {
     try {
-      await axios.delete(`http://localhost:3001/api/materials/${materialId}`);
+      await api.delete(`/materials/${materialId}`);
       message.success("Material deleted successfully");
       onBack();
     } catch (error) {

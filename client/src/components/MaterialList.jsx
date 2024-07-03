@@ -4,6 +4,7 @@ import { Table, Button, Space, message } from "antd";
 import { EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import axios from "axios";
 import MaterialModal from "./MaterialModal";
+import api from "../utils/api";
 
 const MaterialList = ({ onSelectMaterial }) => {
   const [materials, setMaterials] = useState([]);
@@ -18,7 +19,7 @@ const MaterialList = ({ onSelectMaterial }) => {
   const fetchMaterials = async () => {
     setLoading(true);
     try {
-      const response = await axios.get("http://localhost:3001/api/materials");
+      const response = await api.get("/materials");
       setMaterials(response.data);
     } catch (error) {
       message.error("Failed to fetch materials");
@@ -33,7 +34,7 @@ const MaterialList = ({ onSelectMaterial }) => {
 
   const handleDeleteMaterial = async (id) => {
     try {
-      await axios.delete(`http://localhost:3001/api/materials/${id}`);
+      await api.delete(`/materials/${id}`);
       fetchMaterials();
       message.success("Material deleted successfully");
     } catch (error) {
@@ -58,7 +59,8 @@ const MaterialList = ({ onSelectMaterial }) => {
       key: "name",
       sorter: (a, b) => a.name.localeCompare(b.name),
       render: (text, record) => (
-        <a onClick={() => onSelectMaterial(record)}>{text}</a>
+        // <a onClick={() => onSelectMaterial(record)}>{text}</a>
+        <a>{text}</a>
       ),
     },
     {
