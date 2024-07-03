@@ -132,6 +132,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                 />
                 <div className="material-list-header">
                     <div>Material</div>
+                    <div>Supplier</div>
                     <div>Emission category</div>
                     <div>Mcf (kg CO₂e per kg)</div>
                     <div>Choose</div>
@@ -139,12 +140,15 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                 <div className="scrollable-list">
                     <List
                         dataSource={filteredMaterials}
+                    
                         renderItem={(item) => (
                             <List.Item
                                 onClick={() => setSelectedMaterial(item)}
                                 className={`material-list-item ${selectedMaterial?.id === item.id ? 'selected' : ''}`}
                             >
+                                
                                 <div>{item.name}</div>
+                                <div>{item.supplier.name}</div>
                                 <div>{item.materialCategory.name}</div>
                                 <div>{item.factor_value}</div>
                                 <div>
@@ -154,6 +158,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                                    )}
                                 </div>
                             </List.Item>
+                            
                         )}
                     />
                 </div>
