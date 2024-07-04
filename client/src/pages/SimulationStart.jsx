@@ -1,12 +1,11 @@
-import React, { Component, useState } from "react";
-import { Layout, Typography } from "antd";
+import React, { useState } from "react";
+import { Layout } from "antd";
 import SimulationChangeOverallView from "../components/SimulationChangeOverallView";
 import SimulationChangeSingleView from "../components/SimulationChangeSingleView";
 import SimulationModeSelection from "../components/SimulationModeSelection";
 import "../css/SimulationPage.css";
 
 
-const { Title } = Typography;
 const { Header, Content } = Layout;
 
 const SimulationSelection = () => {

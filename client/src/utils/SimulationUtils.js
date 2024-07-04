@@ -1,7 +1,7 @@
-import axios from 'axios';
 import { message } from 'antd';
 import { Button } from 'antd';
 import { ArrowUpOutlined, ArrowDownOutlined, MinusOutlined, DownOutlined, UpOutlined } from '@ant-design/icons';
+import { api } from './api';
 
 /**
  * Fetches the components of a product from the API and sets the components state.
@@ -10,7 +10,7 @@ import { ArrowUpOutlined, ArrowDownOutlined, MinusOutlined, DownOutlined, UpOutl
  */
 export const fetchProductComponents = async (productId, setComponents) => {
     try {
-        const response = await axios.get(`http://localhost:3001/api/products/${productId}/components`);
+        const response = await api.get(`/products/${productId}/components`);
         const fetchedComponents = response.data.map((component) => ({
             ...component,
             key: component.id,
@@ -176,9 +176,6 @@ export const setComponentChartData = (components, adjustedComponents, setOrigina
     originalDataArray.push({ name: 'Total', isSum: true, y: totalOriginalMCF });
     adjustedDataArray.push({ name: 'Total', isSum: true, y: totalAdjustedMCF });
 
-    console.log("ORIGINAL", originalDataArray);
-    console.log("ADJUSTED", adjustedDataArray);
-
     setOriginalData(originalDataArray);
     setAdjustedData(adjustedDataArray);
 };
@@ -212,7 +209,6 @@ export const calculateTotalWeight = (components, setTotalWeight) => {
     components.forEach(sumWeight);
     setTotalWeight(totalWeight);
 };
-
 /**
  * Parses the tree data to include necessary details and actions for each node.
  * @param {object} node - The node object.
@@ -225,7 +221,8 @@ export const calculateTotalWeight = (components, setTotalWeight) => {
  * @param {object} adjustedComponents - The object containing adjusted components data.
  * @returns {object} - Parsed tree data object.
  */
-export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, singleView) => {
+export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys, setExpandedKeys, handleAdjustClick, adjustedComponents, singleView, allAdjustedData) => {
+
     const adjustedNode = isRightTable ? adjustedComponents[node.id] || node : node;
     const originalNode = node;
     const isIncreased = adjustedNode.total_quantity_mcf > originalNode.total_quantity_mcf;
@@ -242,8 +239,8 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
         title: (
             <div className="ant-tree-treenode">
                 <div className="tree-node-title">{adjustedNode.name || <MinusOutlined />}</div>
-                <div className="tree-node-quantity">{adjustedNode.quantity +" x" }</div>
-                <div className="tree-node-weight">{adjustedNode.weight + " KG" }</div>
+                <div className="tree-node-quantity">{adjustedNode.quantity + " x"}</div>
+                <div className="tree-node-weight">{adjustedNode.weight + " KG"}</div>
                 <div className={`tree-node-material ${isRightTable ? materialClassName : ''}`}>
                     {isRightTable && adjustedNode.newmaterialName ? adjustedNode.newmaterialName : adjustedNode.componentMaterial?.name || (percentageChange ? '' : <MinusOutlined />)}
                 </div>
@@ -272,7 +269,7 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
                             onClick={(e) => {
                                 e.stopPropagation();
                                 handleAdjustClick(node);
-                            }}
+                                }}
                         >
                             Adjust
                         </Button>
@@ -292,9 +289,63 @@ export const parseTreeData = (node, showAdjustButton, isRightTable, expandedKeys
     };
 };
 
-/**
- * Updates parent components with the sum of weights and MCF values from their child components.
- * @param {array} components - The array
- * @returns {array} - The updated array of components.
- */
 
+
+/**
+ * Flattens a nested components array into a flat array.
+ * @param {array} components - The array containing nested components.
+ * @returns {array} - The flattened array of components.
+ */
+const flattenComponents = (components) => {
+    let flatComponents = [];
+
+    const flatten = (items) => {
+        items.forEach(item => {
+            flatComponents.push(item);
+            if (item.children && item.children.length > 0) {
+                flatten(item.children);
+            }
+        });
+    };
+
+    flatten(components);
+    return flatComponents;
+};
+/**
+ * Recursively updates the MCF of the parent components.
+ * @param {number} parentId - The ID of the parent component.
+ * @param {object} adjustedComponents - The object containing adjusted components data.
+ * @param {array} allComponents - The array containing all components.
+ */
+export const updateParentMCF = (parentId, adjustedComponents, allComponents) => {
+    // Create a flat list of all components
+    const flatComponents = flattenComponents(allComponents);
+
+    // Find the parent component in the flattened list
+    const parentComponent = flatComponents.find(component => component.id === parentId);
+
+    if (!parentComponent) {
+        return;
+    }
+
+    let newTotalMCF = 0;
+
+    // Sum the MCF values of all direct children of the parent component
+    if (parentComponent.children && parentComponent.children.length > 0) {
+        parentComponent.children.forEach(child => {
+            const childComponent = adjustedComponents[child.id] || flatComponents.find(component => component.id === child.id);
+            if (childComponent) {
+                newTotalMCF += Number(childComponent.total_quantity_mcf);  // Ensure numerical addition
+            }
+        });
+
+        // Ensure the parent component is included in adjustedComponents
+        adjustedComponents[parentId] = {
+            ...parentComponent,
+            total_quantity_mcf: newTotalMCF,
+        };
+    }
+
+    // Recursively update the parent's parent
+    updateParentMCF(parentComponent.parent_id, adjustedComponents, allComponents);
+};

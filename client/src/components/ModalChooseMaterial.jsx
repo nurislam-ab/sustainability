@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, Input, Radio, List, message, Tooltip } from 'antd';
-import axios from 'axios';
 import '../css/SimulationModal.css';
 import { api } from '../utils/api';
 
@@ -111,9 +110,9 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
     return (
         <Modal
             title={<div style={{ textAlign: 'center' }}>Choose an alternative material</div>}
-            visible={isOpen}
+            open={isOpen}
             onCancel={onClose}
-            bodyStyle={{ maxHeight: '70vh', overflowY: 'auto' }}
+            styles={{ maxHeight: '70vh', overflowY: 'auto' }}
             footer={[
                 <Button key="cancel" onClick={onClose}>
                     Cancel
@@ -133,6 +132,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                 />
                 <div className="material-list-header">
                     <div>Material</div>
+                    <div>Supplier</div>
                     <div>Emission category</div>
                     <div>Mcf (kg CO₂e per kg)</div>
                     <div>Choose</div>
@@ -140,12 +140,15 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                 <div className="scrollable-list">
                     <List
                         dataSource={filteredMaterials}
+                    
                         renderItem={(item) => (
                             <List.Item
                                 onClick={() => setSelectedMaterial(item)}
                                 className={`material-list-item ${selectedMaterial?.id === item.id ? 'selected' : ''}`}
                             >
+                                
                                 <div>{item.name}</div>
+                                <div>{item.supplier.name}</div>
                                 <div>{item.materialCategory.name}</div>
                                 <div>{item.factor_value}</div>
                                 <div>
@@ -155,6 +158,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                                    )}
                                 </div>
                             </List.Item>
+                            
                         )}
                     />
                 </div>

@@ -17,7 +17,7 @@ import {
     calculateNewMCF,
     parseTreeData,
     calculateTotalMCF,
-    
+    updateParentMCF,
     calculateTotalWeight,
     setMaterialChartData,
     setComponentChartData
@@ -69,7 +69,7 @@ const ComponentTree = ({ product }) => {
         const totalMCFValues = calculateTotalMCF(components, adjustedComponents);
         //setChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setOriginalData, setAdjustedData);
         setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setMaterialOriginalData, setMaterialAdjustedData);
-        setComponentChartData(components,adjustedComponents, setComponentOriginalData, setComponentAdjustedData);
+        setComponentChartData(components, adjustedComponents, setComponentOriginalData, setComponentAdjustedData);
         calculateTotalWeight(components, setTotalWeight);
     }, [components, adjustedComponents]);
 
@@ -90,20 +90,29 @@ const ComponentTree = ({ product }) => {
             const newWeight = material.adjustedWeight || selectedNode.weight;
             const newQuantity = material.adjustedQuantity || selectedNode.quantity;
 
+            // Calculate the new MCF value for the selected node with the new material
             const newMCF = calculateNewMCF({ ...selectedNode, weight: newWeight }, material);
 
-            setAdjustedComponents((prevState) => ({
-                ...prevState,
-                [selectedNode.id]: {
-                    ...selectedNode,
-                    weight: newWeight,
-                    quantity: newQuantity,
-                    newmaterialName: material.name,
-                    material_id: material.id,  // Ensure the material ID is correct
-                    factor_value: material.factor_value,
-                    total_quantity_mcf: newMCF,
-                },
-            }));
+            setAdjustedComponents((prevState) => {
+                const updatedComponents = {
+                    ...prevState,
+                    [selectedNode.id]: {
+                        ...selectedNode,
+                        weight: newWeight,
+                        quantity: newQuantity,
+                        newmaterialName: material.name,
+                        material_id: material.id,  // Ensure the material ID is correct
+                        factor_value: material.factor_value,
+                        total_quantity_mcf: newMCF,
+                    },
+                };
+
+                // Update the MCF values of the parent components
+                updateParentMCF(selectedNode.parent_id, updatedComponents, components); // Pass 'components' as third parameter
+
+                return updatedComponents;
+            });
+
             setChooseModalOpen(false);
         }
     };
