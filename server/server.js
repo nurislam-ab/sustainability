@@ -4,7 +4,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import cors from "cors";
 import sequelize from "./config/database.js";
-import router from "./routes/index.js"; 
+import router from "./routes/index.js";
 import swaggerUi from "swagger-ui-express";
 import swaggerSpec from "./swaggerConfig.js";
 import productRoutes from "./routes/productRoutes.js";
@@ -62,7 +62,8 @@ app.get("/api/generate-pdf/", async (req, res) => {
       args: ["--no-sandbox", "--disable-setuid-sandbox"],
     });
     const page = await browser.newPage();
-    await page.goto(`http://localhost:3000/pdf/${id}`, {
+    // await page.goto(`${REACT_APP_API_URL_GOTO}/pdf/${id}`, {
+    await page.goto(`${process.env.REACT_APP_API_URL_GOTO}/pdf/${id}`, {
       waitUntil: "networkidle2",
     });
 
