@@ -148,7 +148,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                             >
                                 
                                 <div>{item.name}</div>
-                                <div>{item.supplier.name}</div>
+                                <div>{item.supplier?.name || 'Not defined'}</div>
                                 <div>{item.materialCategory.name}</div>
                                 <div>{item.factor_value}</div>
                                 <div>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Card } from 'antd';
-import { BarChart, Label,Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, ResponsiveContainer } from 'recharts';
+import { BarChart, Label, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, ResponsiveContainer } from 'recharts';
 
 // Helper function to process the data
 const processData = (originalData, adjustedData) => {
@@ -70,20 +70,8 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
             data={data}
             margin={{ top: 50, right: 20, left: 20, bottom: 5 }}
           >
-            <defs>
-              <pattern id="diagonalHatchGreen" patternUnits="userSpaceOnUse" width="10" height="12">
-                <rect width="10" height="12" style={{ fill: "white" }} />
-                <path d="M0,0 L50,50" style={{ stroke: '#228B22', strokeWidth: 2 }} />
-              </pattern>
-            </defs>
-            <defs>
-              <pattern id="diagonalHatchRed" patternUnits="userSpaceOnUse" width="10" height="12">
-                <rect width="10" height="12" style={{ fill: "white" }} />
-                <path d="M0,0 L50,50" style={{ stroke: '#B22222', strokeWidth: 2, fill: "blue" }} />
-              </pattern>
-            </defs>
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" >
+            <XAxis dataKey="name">
               <Label value="Materials" offset={0} position="insideBottom" />
             </XAxis>
             <YAxis>
@@ -93,8 +81,8 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
             <Bar dataKey="pv" stackId="a" fill="transparent" />
             <Bar dataKey="uv" stackId="a">
               {data.map((item, index) => (
-                <Cell 
-                  key={index} 
+                <Cell
+                  key={index}
                   fill={item.name === 'Total' ? '#589BD3' : '#4172C2'} // Different color for Total bar
                 /> // Dark blue for original data, gold for Total
               ))}
@@ -102,26 +90,26 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
             <Bar dataKey="adjustment" stackId="a">
               {data.map((item, index) => {
                 if (item.adjustment < 0) {
-                  return <Cell key={index} fill="url(#diagonalHatchGreen)" />; // Green for negative adjustments
+                  return <Cell key={index} fill="#228B22" />; // Green for negative adjustments
                 }
                 if (item.adjustment > 0) {
-                  return <Cell key={index} fill="url(#diagonalHatchRed)" />; // Red for positive adjustments
+                  return <Cell key={index} fill="#B22222" />; // Red for positive adjustments
                 }
                 return <Cell key={index} fill="transparent" />; // Transparent if no adjustment
               })}
               <LabelList
                 dataKey="percentageChange"
                 position="top"
-                content={({ x, y, value }) => {
+                content={({ x, y, value, width }) => {
                   if (value === 0) return null;
                   const fillColor = value > 0 ? '#B22222' : '#228B22';
                   const formattedValue = value > 0 ? `+${value.toFixed(2)}%` : `${value.toFixed(2)}%`;
+                  // Adjust label position based on the value being positive or negative
+                  const labelY = value > 0 ? y - 10 : y - 10 - Math.abs(value); 
                   return (
                     <text
-                      x={x}
-                      y={y}
-                      dy="-10%" // Adjusted for better positioning
-                      dx="8%" // Adjusted for better positioning
+                      x={x + width / 2} // Adjust x to center above the bar
+                      y={labelY} // Adjust y to position above the top of the graph
                       fill={fillColor}
                       fontSize={14}
                       textAnchor="middle"
