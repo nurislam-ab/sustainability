@@ -71,6 +71,12 @@ const MaterialList = ({ onSelectMaterial }) => {
         a.materialCategory.name.localeCompare(b.materialCategory.name),
     },
     {
+      title: "Supplier",
+      dataIndex: ["supplier", "name"],
+      key: "supplier",
+      sorter: (a, b) => a.supplier.name.localeCompare(b.supplier.name),
+    },
+    {
       title: "Actions",
       key: "actions",
       render: (_, record) => (
