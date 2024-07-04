@@ -147,7 +147,6 @@ export const setMaterialChartData = (totalMCFValues, setTotalMCFOriginal, setTot
     setOriginalData(top5OriginalData);
     setAdjustedData(top5AdjustedData);
 };
-
 /**
  * Sets the data for the components chart.
  * @param {object} components - The object of components.
@@ -162,7 +161,7 @@ export const setComponentChartData = (components, adjustedComponents, setOrigina
     let totalAdjustedMCF = 0;
 
     const sumMCF = (node, parentQuantity = 1) => {
-        if (node.level === 2) {
+        if (node.is_lowest_hierarchy === true) {
             const componentName = node.name || 'Unknown';
             const adjustedNode = adjustedComponents[node.id];
             const originalMCF = node.total_quantity_mcf || 0;
