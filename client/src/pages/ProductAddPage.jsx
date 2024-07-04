@@ -11,8 +11,8 @@ import {
   Modal,
   Layout,
 } from "antd";
+import { api } from "../utils/api";
 import { UploadOutlined } from "@ant-design/icons";
-import axios from "axios";
 import { useNavigate } from "react-router-dom";
 
 const { Option } = Select;
@@ -34,8 +34,8 @@ const ProductAddPage = () => {
 
   const fetchCategories = async () => {
     try {
-      const response = await axios.get(
-        "http://localhost:3001/api/product-categories"
+      const response = await api.get(
+        "/product-categories"
       );
       setCategories(response.data);
     } catch (error) {
@@ -45,7 +45,7 @@ const ProductAddPage = () => {
 
   const fetchMaterials = async () => {
     try {
-      const response = await axios.get("http://localhost:3001/api/materials");
+      const response = await api.get("/materials");
       setMaterials(response.data);
     } catch (error) {
       message.error("Failed to fetch materials");
@@ -69,8 +69,8 @@ const ProductAddPage = () => {
 
     console.log("formData", formData);
     try {
-      const response = await axios.post(
-        "http://localhost:3001/api/products",
+      const response = await api.post(
+        "/products",
         formData,
         {
           headers: {

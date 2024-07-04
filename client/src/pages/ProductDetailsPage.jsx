@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Tabs, Form, Input, InputNumber, Switch, message, Button } from "antd";
-import axios from "axios";
+import { api } from "../utils/api";
 import { useParams } from "react-router-dom";
 import ComponentManager from "../components/ComponentManager";
 
@@ -17,8 +17,8 @@ const ProductDetailsPage = () => {
 
   const fetchProductDetails = async () => {
     try {
-      const response = await axios.get(
-        `http://localhost:3001/api/products/${id}`
+      const response = await api.get(
+        `/products/${id}`
       );
       setProduct(response.data);
     } catch (error) {

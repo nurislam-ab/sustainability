@@ -3,7 +3,6 @@ import { Layout, Card, Input, Select, Tag, Row, Col, Button, DatePicker, Typogra
 import { useNavigate } from "react-router-dom";
 import { AdminContext } from "../AdminContext";
 
-import axios from "axios";
 import moment from "moment";
 import GeneratePdfButton from "../components/GeneratePdfButton";
 import { api } from "../utils/api";
