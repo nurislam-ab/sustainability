@@ -44,7 +44,10 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
             const selectedCategoryId = selectedNode.componentMaterial.category_id;
 
             materials.forEach(material => {
-                if (material.materialCategory.id === selectedCategoryId) {
+                // Exclude the material that is the same as the selectedNode
+                if (material.name === selectedNode.componentMaterial.name) {
+                    return;
+                } else if (material.materialCategory.id === selectedCategoryId) {
                     sameCategory.push(material);
                 } else {
                     otherCategory.push(material);
@@ -60,7 +63,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
             const selectedCategoryId = selectedOriginalMaterial.category_id;
 
             materials.forEach(material => {
-                // Exclude the material that is the same as the selectedNode
+                // Exclude the material that is the same as the selectedMaterial
                 if (material.name === selectedOriginalMaterial.materialName) {
                     return;
                 }  else if (material.materialCategory.id === selectedCategoryId) {
