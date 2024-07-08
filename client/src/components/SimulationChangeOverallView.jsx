@@ -42,6 +42,7 @@ import {
 } from "../utils/SimulationUtils";
 
 import moment from "moment";
+import {api} from "../utils/api";
 
 const { Header, Content } = Layout;
 const { Title } = Typography;
@@ -109,9 +110,7 @@ const SimulationChangeOverallView = ({ product }) => {
 
   const fetchProductMaterials = async (productId) => {
     try {
-      const response = await axios.get(
-        `http://localhost:3001/api/products/${productId}/component-materials`
-      );
+      const response = await api.get(`products/${productId}/component-materials`);
 
       const fetchedProductMaterials = Object.entries(response.data).map(
         ([key, material]) => ({
