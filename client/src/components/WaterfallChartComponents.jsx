@@ -69,18 +69,6 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
             data={data}
             margin={{ top: 50, right: 20, left: 20, bottom: 5 }}
           >
-            <defs>
-              <pattern id="diagonalHatchGreen" patternUnits="userSpaceOnUse" width="10" height="12">
-                <rect width="10" height="12" style={{ fill: "white" }} />
-                <path d="M0,0 L50,50" style={{ stroke: '#228B22', strokeWidth: 2 }} />
-              </pattern>
-            </defs>
-            <defs>
-              <pattern id="diagonalHatchRed" patternUnits="userSpaceOnUse" width="10" height="12">
-                <rect width="10" height="12" style={{ fill: "white" }} />
-                <path d="M0,0 L50,50" style={{ stroke: '#B22222', strokeWidth: 2, fill: "blue" }} />
-              </pattern>
-            </defs>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="name" tick={{ fontSize: 12 }}>
               <Label value="Materials" offset={0} position="insideBottom" />
@@ -106,26 +94,27 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
             <Bar dataKey="adjustment" stackId="a">
               {data.map((item, index) => {
                 if (item.adjustment < 0) {
-                  return <Cell key={index} fill="url(#diagonalHatchGreen)" />; // Green for negative adjustments
+                  return <Cell key={index} fill="#228B22" />; // Green for negative adjustments
                 }
                 if (item.adjustment > 0) {
-                  return <Cell key={index} fill="url(#diagonalHatchRed)" />; // Red for positive adjustments
+                  return <Cell key={index} fill="#B22222" />; // Red for positive adjustments
                 }
                 return <Cell key={index} fill="transparent" />; // Transparent if no adjustment
               })}
               <LabelList
                 dataKey="percentageChange"
                 position="top"
-                content={({ x, y, value }) => {
+                content={({ x, y, value, index }) => {
                   if (value === 0) return null;
                   const fillColor = value > 0 ? '#B22222' : '#228B22';
                   const formattedValue = value > 0 ? `+${value.toFixed(2)}%` : `${value.toFixed(2)}%`;
+                  // Calculate the total height of the stacked bars
+                  const totalHeight = Math.abs(data[index].pv) + Math.abs(data[index].uv) + Math.abs(data[index].adjustment);
+
                   return (
                     <text
-                      x={x}
-                      y={y}
-                      dy="-10%" // Adjusted for better positioning
-                      dx="8%" // Adjusted for better positioning
+                      x={x+50}
+                      y={y - totalHeight - 10} // Adjust y to position above the top of the graph
                       fill={fillColor}
                       fontSize={14}
                       textAnchor="middle"

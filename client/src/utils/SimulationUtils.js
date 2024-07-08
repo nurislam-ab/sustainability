@@ -124,14 +124,29 @@ export const setMaterialChartData = (totalMCFValues, setTotalMCFOriginal, setTot
     const originalDataArray = Object.keys(originalData).map((key) => ({ name: key, y: originalData[key] }));
     const adjustedDataArray = Object.keys(adjustedData).map((key) => ({ name: key, y: adjustedData[key] }));
 
-    originalDataArray.push({ name: 'Total', isSum: true, y: totalOriginal });
-    adjustedDataArray.push({ name: 'Total', isSum: true, y: totalAdjusted });
+    // Sort arrays by quantity and take top 5
+    const top5OriginalData = originalDataArray.sort((a, b) => b.y - a.y).slice(0, 5);
+    const top5AdjustedData = adjustedDataArray.sort((a, b) => b.y - a.y).slice(0, 5);
 
-    setOriginalData(originalDataArray);
-    setAdjustedData(adjustedDataArray);  
-    
+    // Calculate "Other" data
+    const otherOriginalData = originalDataArray.slice(5).reduce((acc, item) => acc + item.y, 0);
+    const otherAdjustedData = adjustedDataArray.slice(5).reduce((acc, item) => acc + item.y, 0);
+
+    // Add "Other" data if necessary
+    if (otherOriginalData > 0) {
+        top5OriginalData.push({ name: 'Other', y: otherOriginalData });
+    }
+    if (otherAdjustedData > 0) {
+        top5AdjustedData.push({ name: 'Other', y: otherAdjustedData });
+    }
+
+    // Add Total entry
+    top5OriginalData.push({ name: 'Total', isSum: true, y: totalOriginal });
+    top5AdjustedData.push({ name: 'Total', isSum: true, y: totalAdjusted });
+
+    setOriginalData(top5OriginalData);
+    setAdjustedData(top5AdjustedData);
 };
-
 /**
  * Sets the data for the components chart.
  * @param {object} components - The object of components.
@@ -146,7 +161,7 @@ export const setComponentChartData = (components, adjustedComponents, setOrigina
     let totalAdjustedMCF = 0;
 
     const sumMCF = (node, parentQuantity = 1) => {
-        if (node.level === 2) {
+        if (node.is_lowest_hierarchy === true) {
             const componentName = node.name || 'Unknown';
             const adjustedNode = adjustedComponents[node.id];
             const originalMCF = node.total_quantity_mcf || 0;
@@ -172,12 +187,28 @@ export const setComponentChartData = (components, adjustedComponents, setOrigina
     const originalDataArray = Object.keys(originalData).map((key) => ({ name: key, y: originalData[key] }));
     const adjustedDataArray = Object.keys(adjustedData).map((key) => ({ name: key, y: adjustedData[key] }));
 
-    // Add Total entry
-    originalDataArray.push({ name: 'Total', isSum: true, y: totalOriginalMCF });
-    adjustedDataArray.push({ name: 'Total', isSum: true, y: totalAdjustedMCF });
+    // Sort arrays by quantity and take top 5
+    const top5OriginalData = originalDataArray.sort((a, b) => b.y - a.y).slice(0, 5);
+    const top5AdjustedData = adjustedDataArray.sort((a, b) => b.y - a.y).slice(0, 5);
 
-    setOriginalData(originalDataArray);
-    setAdjustedData(adjustedDataArray);
+    // Calculate "Other" data
+    const otherOriginalData = originalDataArray.slice(5).reduce((acc, item) => acc + item.y, 0);
+    const otherAdjustedData = adjustedDataArray.slice(5).reduce((acc, item) => acc + item.y, 0);
+
+    // Add "Other" data if necessary
+    if (otherOriginalData > 0) {
+        top5OriginalData.push({ name: 'Other', y: otherOriginalData });
+    }
+    if (otherAdjustedData > 0) {
+        top5AdjustedData.push({ name: 'Other', y: otherAdjustedData });
+    }
+
+    // Add Total entry
+    top5OriginalData.push({ name: 'Total', isSum: true, y: totalOriginalMCF });
+    top5AdjustedData.push({ name: 'Total', isSum: true, y: totalAdjustedMCF });
+
+    setOriginalData(top5OriginalData);
+    setAdjustedData(top5AdjustedData);
 };
 
 
