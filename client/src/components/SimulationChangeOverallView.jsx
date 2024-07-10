@@ -42,7 +42,7 @@ import {
 } from "../utils/SimulationUtils";
 
 import moment from "moment";
-import {api} from "../utils/api";
+import { api } from "../utils/api";
 
 const { Header, Content } = Layout;
 const { Title } = Typography;
@@ -94,7 +94,7 @@ const SimulationChangeOverallView = ({ product }) => {
       setOriginalData,
       setAdjustedData
     );
-    
+
     console.log("totalMCFValues", totalMCFValues);
     console.log("TotalMCFOriginal", totalMCFOriginal);
     console.log("TotalMCFAdjusted", totalMCFAdjusted);
@@ -110,7 +110,9 @@ const SimulationChangeOverallView = ({ product }) => {
 
   const fetchProductMaterials = async (productId) => {
     try {
-      const response = await api.get(`products/${productId}/component-materials`);
+      const response = await api.get(
+        `products/${productId}/component-materials`
+      );
 
       const fetchedProductMaterials = Object.entries(response.data).map(
         ([key, material]) => ({
@@ -154,7 +156,8 @@ const SimulationChangeOverallView = ({ product }) => {
           component.componentMaterial?.name === selectedMaterial.materialName
         ) {
           // Calculate the new MCF
-          const newMCF = component.total_quantity_weight * newMaterial.factor_value;
+          const newMCF =
+            component.total_quantity_weight * newMaterial.factor_value;
 
           // Only update if there is a change in material
           if (component.componentMaterial?.name !== newMaterial.materialName) {
@@ -409,7 +412,7 @@ const SimulationChangeOverallView = ({ product }) => {
                     handleAdjustClick(material);
                   }}
                 >
-                  Ajdust
+                  Adjust
                 </Button>
               ) : (
                 <span
