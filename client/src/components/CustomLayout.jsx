@@ -72,39 +72,42 @@ function CustomLayout({ children }) {
     }
   };
 
-  useEffect(() => {
-    const loadCompanyProfiles = async () => {
-      try {
-        const profiles = await getCompanyProfiles();
-        console.log("Company profiles:", profiles);
-        setCompanyProfiles(profiles);
-      } catch (error) {
-        console.error("Error fetching company profiles:", error);
-      }
-    };
+  const loadCompanyProfiles = async () => {
+    try {
+      const profiles = await getCompanyProfiles();
+      console.log("Company profiles:", profiles);
+      setCompanyProfiles(profiles);
+    } catch (error) {
+      console.error("Error fetching company profiles:", error);
+    }
+  };
 
+  useEffect(() => {
     loadCompanyProfiles();
   }, []);
 
-  const handleMenuClick = ({ key }) => {
+  const handleMenuClick = async ({ key }) => {
+    await loadCompanyProfiles();
     const selectedCompany = companyProfiles[key];
     setSelectedCompanyId(selectedCompany.id);
   };
 
-  // const companyMenu = (
-  //   <Menu onClick={handleMenuClick}>
-  //     {Array.isArray(companyProfiles) && companyProfiles.map((company, index) => (
-  //       <Menu.Item key={index}>{company.name}</Menu.Item>
-  //     ))}
-  //   </Menu>
-  // );
-
   const companyMenu = (
-    <Menu onClick={handleMenuClick}>
-      {companyProfiles.map((company, index) => (
-        <Menu.Item key={index}>{company.name}</Menu.Item>
-      ))}
-    </Menu>
+    <div
+      style={{
+        maxHeight: "200px",
+        overflowY: "auto",
+        border: "1px solid lightgrey",
+        borderTop: "none",
+        borderRadius: "0 0 4px 4px",
+      }}
+    >
+      <Menu onClick={handleMenuClick}>
+        {companyProfiles.map((company, index) => (
+          <Menu.Item key={index}>{company.name}</Menu.Item>
+        ))}
+      </Menu>
+    </div>
   );
 
   const breadcrumbItems = pathSnippets.map((_, index) => {
@@ -192,7 +195,10 @@ function CustomLayout({ children }) {
           }}
         >
           {isAdmin ? (
-            <Dropdown overlay={companyMenu}>
+            <Dropdown
+              overlay={companyMenu}
+              onVisibleChange={(visible) => visible && loadCompanyProfiles()}
+            >
               <Text strong style={{ fontSize: "16px", cursor: "pointer" }}>
                 {
                   companyProfiles.find(
