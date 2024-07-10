@@ -107,11 +107,12 @@ export const fetchCompanies = () => async (dispatch) => {
 };
 
 export const createCompany = (formData) => async (dispatch) => {
+  console.log("formData company", formData);
   try {
     const response = await api.post(`/companies`, formData, {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
+      // headers: {
+      //   "Content-Type": "multipart/form-data",
+      // },
     });
     dispatch({ type: CREATE_COMPANY_SUCCESS, payload: response.data });
   } catch (error) {
@@ -159,5 +160,17 @@ export const deleteCompaniesBulk = (ids) => async (dispatch) => {
     dispatch(fetchCompanies()); // Refresh the list
   } catch (error) {
     console.error("Failed to delete companies", error);
+  }
+};
+
+export const checkCompanyName = async (name) => {
+  try {
+    const response = await api.get(`/companies/check-name?`, {
+      params: { name },
+    });
+    return response.data.exists;
+  } catch (error) {
+    console.error("Failed to check company name 2", error);
+    throw error;
   }
 };

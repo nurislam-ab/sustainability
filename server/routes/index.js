@@ -59,6 +59,7 @@ import {
   createCompanyProfile,
   updateCompanyProfile,
   deleteCompanyProfile,
+  checkCompanyName,
 } from "../controllers/company_controller.js";
 
 import uploadImage from "../config/upload.js";
@@ -130,6 +131,7 @@ router.put("/simulations/:id", updateSimulation);
 router.delete("/simulations/:id", deleteSimulation);
 
 // Company routes
+router.get("/companies/check-name", checkCompanyName);
 router.get("/companies/:id", getCompanyById);
 router.get("/companies", getCompanyProfiles);
 router.post("/companies", createCompanyProfile);
