@@ -1,113 +1,15 @@
-// import React, { useEffect } from "react";
-// import { Modal, Form, Input, message } from "antd";
-// import { useDispatch } from "react-redux";
-// import { createCompany, updateCompany } from "../store/actions/companyActions";
-
-// const CompanyModal = ({ visible, onClose, company }) => {
-//   const [form] = Form.useForm();
-//   const dispatch = useDispatch();
-
-//   useEffect(() => {
-//     if (company) {
-//       form.setFieldsValue(company);
-//     } else {
-//       form.resetFields();
-//     }
-//   }, [company, form]);
-
-//   const handleOk = async () => {
-//     try {
-//       const values = await form.validateFields();
-//       if (company) {
-//         await dispatch(updateCompany(company.id, values));
-//         message.success("Company updated successfully");
-//       } else {
-//         await dispatch(createCompany(values));
-//         message.success("Company created successfully");
-//       }
-//       onClose();
-//     } catch (error) {
-//       if (error.response && error.response.data) {
-//         message.error(`Failed to save company: ${error.response.data.message}`);
-//       } else {
-//         message.error("Failed to save company");
-//       }
-//       console.error("Failed to save company", error);
-//     }
-//   };
-
-//   return (
-//     <Modal
-//       title={company ? "Edit Company" : "Add Company"}
-//       visible={visible}
-//       onOk={handleOk}
-//       onCancel={onClose}
-//     >
-//       <Form form={form} layout="vertical">
-//         <Form.Item
-//           name="name"
-//           label="Name"
-//           rules={[
-//             { required: true, message: "Please input the company name!" },
-//           ]}
-//         >
-//           <Input />
-//         </Form.Item>
-//         <Form.Item
-//           name="address"
-//           label="Address"
-//           rules={[{ required: true, message: "Please input a valid address!" }]}
-//         >
-//           <Input />
-//         </Form.Item>
-//         <Form.Item
-//           name="website"
-//           label="Website"
-//           rules={[
-//             {
-//               type: "url",
-//               message: "Please input a valid URL (e.g., https://example.com)!",
-//             },
-//           ]}
-//         >
-//           <Input />
-//         </Form.Item>
-//         <Form.Item
-//           name="logo"
-//           label="Logo"
-//           valuePropName="file"
-//           getValueFromEvent={(e) => (e.file ? e.file : e)}
-//           rules={[
-//             {
-//               required: true,
-//               message: "Please upload a valid logo file!",
-//               validator: (_, value) =>
-//                 value && value.type.startsWith("image/")
-//                   ? Promise.resolve()
-//                   : Promise.reject(
-//                       "The logo must be an image file (e.g., .png, .jpg)!"
-//                     ),
-//             },
-//           ]}
-//         >
-//           <Input type="file" />
-//         </Form.Item>
-//       </Form>
-//     </Modal>
-//   );
-// };
-
-// export default CompanyModal;
-
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { Modal, Form, Input, message, Upload, Button } from "antd";
 import { useDispatch } from "react-redux";
 import { createCompany, updateCompany } from "../store/actions/companyActions";
 import { UploadOutlined } from "@ant-design/icons";
+import { checkCompanyName } from "../store/actions/companyActions";
 
 const CompanyModal = ({ visible, onClose, company }) => {
   const [form] = Form.useForm();
   const dispatch = useDispatch();
+  const [nameExists, setNameExists] = useState(false);
+  const [checkingName, setCheckingName] = useState(false);
 
   useEffect(() => {
     if (company) {
@@ -120,11 +22,18 @@ const CompanyModal = ({ visible, onClose, company }) => {
   const handleOk = async () => {
     try {
       const values = await form.validateFields();
-      const formData = new FormData();
 
+      if (nameExists) {
+        message.error(
+          "Company name already exists. Please choose another name."
+        );
+        return;
+      }
+
+      const formData = new FormData();
       Object.keys(values).forEach((key) => {
-        if (key === "logo" && values[key] && values[key].file) {
-          formData.append(key, values[key].file.originFileObj);
+        if (key === "logo" && values[key] && values[key][0]) {
+          formData.append(key, values[key][0].originFileObj);
         } else {
           formData.append(key, values[key]);
         }
@@ -139,14 +48,49 @@ const CompanyModal = ({ visible, onClose, company }) => {
       }
       onClose();
     } catch (error) {
-      if (error.message.includes("notNull Violation")) {
-        message.error("Company name cannot be null");
-      } else if (error.response && error.response.data) {
+      if (error.response && error.response.data) {
         message.error(`Failed to save company: ${error.response.data.message}`);
       } else {
         message.error("Failed to save company");
       }
       console.error("Failed to save company", error);
+    }
+  };
+
+  const handleNameChange = async (e) => {
+    const name = e.target.value;
+    form.setFieldsValue({ name });
+
+    if (!name) {
+      setNameExists(false);
+      return;
+    }
+
+    setCheckingName(true);
+    try {
+      const exists = await checkCompanyName(name);
+      setNameExists(exists);
+      if (exists) {
+        form.setFields([
+          {
+            name: "name",
+            errors: [
+              "Company name already exists. Please choose another name.",
+            ],
+          },
+        ]);
+      } else {
+        form.setFields([
+          {
+            name: "name",
+            errors: [],
+          },
+        ]);
+      }
+    } catch (error) {
+      console.error("Failed to check company name", error);
+    } finally {
+      setCheckingName(false);
     }
   };
 
@@ -167,6 +111,7 @@ const CompanyModal = ({ visible, onClose, company }) => {
       visible={visible}
       onOk={handleOk}
       onCancel={onClose}
+      confirmLoading={checkingName}
     >
       <Form form={form} layout="vertical">
         <Form.Item
@@ -176,9 +121,13 @@ const CompanyModal = ({ visible, onClose, company }) => {
             { required: true, message: "Please input the company name!" },
           ]}
         >
-          <Input />
+          <Input onChange={handleNameChange} />
         </Form.Item>
-        <Form.Item name="address" label="Address">
+        <Form.Item
+          name="address"
+          label="Address"
+          rules={[{ required: true, message: "Please input a valid address!" }]}
+        >
           <Input />
         </Form.Item>
         <Form.Item
@@ -187,14 +136,34 @@ const CompanyModal = ({ visible, onClose, company }) => {
           rules={[
             {
               type: "url",
+              required: true,
               message: "Please input a valid URL (e.g., https://example.com)!",
             },
           ]}
         >
           <Input />
         </Form.Item>
-        <Form.Item name="logo" label="Logo">
-          <Upload name="logo" beforeUpload={beforeUpload} maxCount={1}>
+        <Form.Item
+          name="logo"
+          label="Logo"
+          valuePropName="fileList"
+          getValueFromEvent={(e) => {
+            if (Array.isArray(e)) {
+              return e;
+            }
+            return e && e.fileList;
+          }}
+        >
+          <Upload
+            name="logo"
+            beforeUpload={beforeUpload}
+            maxCount={1}
+            customRequest={({ file, onSuccess }) => {
+              setTimeout(() => {
+                onSuccess("ok");
+              }, 0);
+            }}
+          >
             <Button icon={<UploadOutlined />}>Select File</Button>
           </Upload>
         </Form.Item>
