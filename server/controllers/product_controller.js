@@ -309,14 +309,15 @@ export const handleSaveComponents = async (req, res) => {
   }
 };
 
-export const fetchComponentsTree = async (req) => {
-  const { productId } = req.params;
+// Utility function to fetch components and build a tree structure
+export const fetchComponentsTree = async (productId) => {
   console.log("productId from fetchComponentsTree", productId);
 
   try {
     // Fetch all components for the given productId
     const components = await Component.findAll({
       where: { product_id: productId },
+      include: [{ model: Material, as: "componentMaterial" }],
       order: [
         ["level", "ASC"],
         ["parent_id", "ASC"],

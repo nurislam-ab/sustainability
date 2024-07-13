@@ -9,6 +9,7 @@ import {
   deleteProduct,
   getProductComponents,
   getComponentsGroupedByMaterials,
+  fetchComponentsTree,
 } from "../controllers/product_controller.js";
 
 import {
@@ -148,4 +149,19 @@ router.put("/suppliers/:id", updateSupplier);
 router.delete("/suppliers/:id", deleteSupplier);
 router.get("/suppliers/:id/materials", getMaterialsBySupplier);
 router.post("/suppliers/bulk-delete", bulkDeleteSuppliers);
+
+router.get("/products/:productId/components-tree", async (req, res) => {
+  const { productId } = req.params;
+
+  try {
+    const tree = await fetchComponentsTree(productId);
+    res.json(tree); // Send the response as JSON
+  } catch (error) {
+    console.error(
+      `Error processing request for product ID: ${productId}`,
+      error
+    );
+    res.status(500).json({ error: "Internal Server Error" });
+  }
+});
 export default router;

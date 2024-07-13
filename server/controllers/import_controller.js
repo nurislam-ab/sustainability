@@ -6,7 +6,6 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 
-// Fix for __dirname in ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -14,18 +13,25 @@ export const importProductsController = async (req, res) => {
   const { file } = req;
 
   if (!file) {
+    console.log("No file provided.");
     return res.status(400).send("No file provided.");
   }
+
+  console.log("File received:", file.mimetype, file.originalname);
 
   try {
     let rows;
     let imageFiles = [];
 
-    if (file.mimetype === "application/zip") {
+    if (
+      file.mimetype === "application/zip" ||
+      file.mimetype === "application/x-zip-compressed"
+    ) {
       const zip = await JSZip.loadAsync(file.buffer);
       const xlsxFile = zip.file(/.*\.xlsx$/i)[0];
 
       if (!xlsxFile) {
+        console.log("ZIP file does not contain an XLSX file.");
         return res.status(400).send("ZIP file does not contain an XLSX file.");
       }
 
@@ -80,6 +86,7 @@ export const importProductsController = async (req, res) => {
 
       console.log("Rows parsed from CSV/XLSX:", rows);
     } else {
+      console.log("Unsupported file type:", file.mimetype);
       return res.status(400).send("Unsupported file type.");
     }
 
@@ -90,7 +97,7 @@ export const importProductsController = async (req, res) => {
     await importProductsAndComponents(products);
     res.send("Products and components imported successfully.");
   } catch (error) {
-    console.error(error);
+    console.error("Error processing file:", error);
     res.status(500).send("Server error");
   }
 };
