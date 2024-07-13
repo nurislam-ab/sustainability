@@ -4,11 +4,8 @@ import {
   getSimulations,
   createSimulation,
   updateSimulation,
-  deleteSimulation
+  deleteSimulation,
 } from "../controllers/simulation_controller.js";
-
-//Companies and name not included here yet
-
 
 const router = express.Router();
 
@@ -93,6 +90,50 @@ router.get("/simulations/:id", getSimulationById);
  *               quantity:
  *                 type: integer
  *                 example: 10
+ *               componentOriginalData:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                       example: 'Motor'
+ *                     y:
+ *                       type: number
+ *                       example: 513.6
+ *               componentAdjustedData:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                       example: 'Motor'
+ *                     y:
+ *                       type: number
+ *                       example: 5141.14
+ *               materialOriginalData:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                       example: 'ST17'
+ *                     y:
+ *                       type: number
+ *                       example: 2374.255
+ *               materialAdjustedData:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                       example: 'PLL10'
+ *                     y:
+ *                       type: number
+ *                       example: 513.6
  *     responses:
  *       201:
  *         description: Simulation created successfully
@@ -136,6 +177,50 @@ router.post("/simulation", createSimulation);
  *               quantity:
  *                 type: integer
  *                 example: 10
+ *               componentOriginalData:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                       example: 'Motor'
+ *                     y:
+ *                       type: number
+ *                       example: 513.6
+ *               componentAdjustedData:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                       example: 'Motor'
+ *                     y:
+ *                       type: number
+ *                       example: 5141.14
+ *               materialOriginalData:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                       example: 'ST17'
+ *                     y:
+ *                       type: number
+ *                       example: 2374.255
+ *               materialAdjustedData:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                       example: 'PLL10'
+ *                     y:
+ *                       type: number
+ *                       example: 513.6
  *     responses:
  *       200:
  *         description: Simulation updated successfully
