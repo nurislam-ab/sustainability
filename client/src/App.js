@@ -16,7 +16,6 @@ import ProductAddPage from "./pages/ProductAddPage";
 import CustomLayout from "./components/CustomLayout";
 import ProductListPage from "./pages/ProductsListPage";
 import ImportPreviewPage from "./pages/ImportPreviewPage";
-import ProductImportPage from "./pages/ProductImportPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage";
 import MaterialCategoryPage from "./pages/MaterialCategoryPage";
 import Simulation from "./pages/SimulationStart";
