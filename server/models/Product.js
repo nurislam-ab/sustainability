@@ -2,6 +2,7 @@ import { DataTypes } from "sequelize";
 import sequelize from "../config/database.js";
 import ProductCategory from "./ProductCategory.js";
 import Material from "./Material.js";
+import CompanyProfile from "./CompanyProfile.js";
 
 const Product = sequelize.define(
   "Product",
@@ -60,6 +61,14 @@ const Product = sequelize.define(
       allowNull: true,
       references: {
         model: Material,
+        key: "id",
+      },
+    },
+    company_id: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: CompanyProfile,
         key: "id",
       },
     },

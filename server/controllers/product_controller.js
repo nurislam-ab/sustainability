@@ -46,6 +46,7 @@ export const createProduct = async (req, res) => {
     total_quantity_mcf,
     is_lowest_hierarchy = false,
     material_id,
+    company_id,
   } = req.body;
   const image = req.file ? req.file.path : null;
 
@@ -62,6 +63,7 @@ export const createProduct = async (req, res) => {
       image,
       is_lowest_hierarchy,
       material_id,
+      company_id,
     });
     res.status(201).json(newProduct);
   } catch (err) {
