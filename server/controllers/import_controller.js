@@ -10,14 +10,22 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const importProductsController = async (req, res) => {
-  const { file } = req;
+  const { file, body } = req;
+
+  const { company_id } = body;
 
   if (!file) {
     console.log("No file provided.");
     return res.status(400).send("No file provided.");
   }
 
+  if (!company_id) {
+    console.log("No company ID provided.");
+    return res.status(400).send("No company ID provided.");
+  }
+
   console.log("File received:", file.mimetype, file.originalname);
+  console.log("Company ID:", company_id);
 
   try {
     let rows;
@@ -41,7 +49,7 @@ export const importProductsController = async (req, res) => {
       const sheet = workbook.Sheets[sheetName];
       rows = utils.sheet_to_json(sheet, { header: 1 });
 
-      console.log("Rows parsed from XLSX:", rows);
+      // console.log("Rows parsed from XLSX:", rows);
 
       const images = [];
       zip.folder("images").forEach((relativePath, file) => {
@@ -84,15 +92,15 @@ export const importProductsController = async (req, res) => {
         });
       }
 
-      console.log("Rows parsed from CSV/XLSX:", rows);
+      // console.log("Rows parsed from CSV/XLSX:", rows);
     } else {
       console.log("Unsupported file type:", file.mimetype);
       return res.status(400).send("Unsupported file type.");
     }
 
-    const products = await processRows(rows, imageFiles);
+    const products = await processRows(rows, imageFiles, company_id);
 
-    console.log("Processed Products:", JSON.stringify(products, null, 2));
+    // console.log("Processed Products:", JSON.stringify(products, null, 2));
 
     await importProductsAndComponents(products);
     res.send("Products and components imported successfully.");
@@ -102,9 +110,9 @@ export const importProductsController = async (req, res) => {
   }
 };
 
-const processRows = async (rows, images) => {
+const processRows = async (rows, images, company_id) => {
   const headerRow = rows[0].map((col) => col.toLowerCase());
-  console.log("headerRow", headerRow);
+  // console.log("headerRow", headerRow);
   const columnIndices = getColumnIndices(headerRow);
 
   const products = [];
@@ -130,14 +138,14 @@ const processRows = async (rows, images) => {
       continue;
     }
 
-    console.log("material name", materialName);
+    // console.log("material name", materialName);
 
     const categoryID = await getCategoryID(productCategory); // Convert category name to ID
     let materialID = null;
 
     if (isLowestHierarchy === "ja") {
       materialID = await getMaterialID(materialName, factorValue); // Convert material name to ID with factor value
-      console.log("MaterialID", materialID);
+      // console.log("MaterialID", materialID);
     }
 
     const component = {
@@ -155,6 +163,7 @@ const processRows = async (rows, images) => {
       total_quantity_weight: totalQuantityWeight,
       single_quantity_mcf: singleQuantityMcf,
       mcf: mcf,
+      company_id: company_id,
     };
 
     if (component.level === 1) {
@@ -185,6 +194,8 @@ const processRows = async (rows, images) => {
       if (imageFile) {
         const imagePath = path.join(__dirname, "../uploads", product.image);
         await fs.promises.writeFile(imagePath, imageFile.data);
+        console.log("Image saved to:", imagePath);
+        console.log(product.image);
         product.image;
       }
     }

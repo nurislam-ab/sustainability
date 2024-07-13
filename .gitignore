@@ -87,3 +87,6 @@ node_modules/scheduler/umd/scheduler.development.js
 node_modules/scheduler/umd/scheduler.production.min.js
 node_modules/scheduler/umd/scheduler.profiling.min.js
 node_modules/.package-lock.json
+
+code_to_ignore.js
+project.zip

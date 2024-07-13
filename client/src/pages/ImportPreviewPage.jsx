@@ -16,7 +16,7 @@ const ImportPage = () => {
     fileList.forEach((file) => {
       formData.append("file", file); // Ensure 'file' is the field name
     });
-    // formData.append("company_id", selectedCompanyId);
+    formData.append("company_id", selectedCompanyId);
 
     setUploading(true);
     // console.log("formData", formData);
