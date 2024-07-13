@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Tabs, Form, Input, InputNumber, Switch, message, Button } from "antd";
 import { api } from "../utils/api";
 import { useParams } from "react-router-dom";
-import ComponentManager from "../components/ComponentManager";
 
 const { TabPane } = Tabs;
 
@@ -17,9 +16,7 @@ const ProductDetailsPage = () => {
 
   const fetchProductDetails = async () => {
     try {
-      const response = await api.get(
-        `/products/${id}`
-      );
+      const response = await api.get(`/products/${id}`);
       setProduct(response.data);
     } catch (error) {
       message.error("Failed to fetch product details");
@@ -45,7 +42,10 @@ const ProductDetailsPage = () => {
               <Input value={product.name} disabled />
             </Form.Item>
             <Form.Item label="Product Category">
-              <Input value={product.productCategory?.name ?? "No category"} disabled />
+              <Input
+                value={product.productCategory?.name ?? "No category"}
+                disabled
+              />
             </Form.Item>
             <Form.Item label="Weight">
               <InputNumber value={product.weight} disabled />
@@ -66,18 +66,7 @@ const ProductDetailsPage = () => {
             )}
           </Form>
         </TabPane>
-        <TabPane tab="Manage Components" key="2">
-          <ComponentManager productId={id} setIsChanged={setIsChanged} />
-          {isChanged && (
-            <Button
-              type="primary"
-              onClick={handleGlobalSave}
-              style={{ marginTop: "10px" }}
-            >
-              Save All Components
-            </Button>
-          )}
-        </TabPane>
+        <TabPane tab="Manage Components" key="2"></TabPane>
       </Tabs>
     </div>
   );
