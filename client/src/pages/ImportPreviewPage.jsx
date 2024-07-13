@@ -1,20 +1,25 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { Layout, Upload, Button, message } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import { api } from "../utils/api";
+import { AdminContext } from "../AdminContext";
+
 const { Header, Content } = Layout;
 
 const ImportPage = () => {
   const [fileList, setFileList] = useState([]);
   const [uploading, setUploading] = useState(false);
+  const { selectedCompanyId } = useContext(AdminContext);
 
   const handleUpload = async () => {
     const formData = new FormData();
     fileList.forEach((file) => {
       formData.append("file", file); // Ensure 'file' is the field name
     });
+    // formData.append("company_id", selectedCompanyId);
 
     setUploading(true);
+    // console.log("formData", formData);
 
     try {
       const response = await api.post("/import", formData, {
@@ -22,6 +27,8 @@ const ImportPage = () => {
           "Content-Type": "multipart/form-data",
         },
       });
+      //  console.log("response", response);
+
       message.success("Import successful!");
       console.log("Import Response:", response.data);
     } catch (error) {
