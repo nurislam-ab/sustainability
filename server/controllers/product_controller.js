@@ -308,3 +308,54 @@ export const handleSaveComponents = async (req, res) => {
     res.status(500).send("Server error");
   }
 };
+
+export const fetchComponentsTree = async (req) => {
+  const { productId } = req.params;
+  console.log("productId from fetchComponentsTree", productId);
+
+  try {
+    // Fetch all components for the given productId
+    const components = await Component.findAll({
+      where: { product_id: productId },
+      order: [
+        ["level", "ASC"],
+        ["parent_id", "ASC"],
+      ],
+    });
+
+    console.log("components after fetching from the productID", components);
+    // Create a map to store components by their ID
+    const componentsMap = new Map();
+
+    components.forEach((component) => {
+      console.log("component", component);
+      componentsMap.set(component.id, {
+        ...component.dataValues,
+        children: [],
+      });
+    });
+
+    console.log("componentsMap before putting their children", componentsMap);
+
+    let rootComponents = [];
+
+    componentsMap.forEach((component) => {
+      if (component.parent_id) {
+        // Find the parent component and add the current component to its children
+        const parentComponent = componentsMap.get(component.parent_id);
+        if (parentComponent) {
+          parentComponent.children.push(component);
+        }
+      } else {
+        // If there is no parent_id, it is a root component
+        rootComponents.push(component);
+      }
+    });
+
+    console.log("rootComponents after putting their children", rootComponents);
+    return rootComponents;
+  } catch (error) {
+    console.error("Error fetching components tree:", error);
+    throw error;
+  }
+};
