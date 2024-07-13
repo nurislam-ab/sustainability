@@ -56,20 +56,12 @@ const App = () => {
                       <Route path="/materials" element={<MaterialsPage />} />
                       <Route path="/products" element={<ProductListPage />} />
                       <Route
-                        path="/products/testm"
-                        element={<ProductImportPage />}
-                      />
-                      <Route
                         path="/products/:id"
                         element={<ProductDetailsPage />}
                       />
                       <Route
                         path="/products/new"
                         element={<ProductAddPage />}
-                      />
-                      <Route
-                        path="/products/import"
-                        element={<ProductImportPage />}
                       />
                       <Route path="/import" element={<ImportPreviewPage />} />
                       <Route path="/help" element={<HelpPage />} />
