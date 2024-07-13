@@ -58,10 +58,10 @@ const App = () => {
                         path="/products/:id"
                         element={<ProductDetailsPage />}
                       />
-                      <Route
+                      {/* <Route
                         path="/products/new"
                         element={<ProductAddPage />}
-                      />
+                      /> */}
                       <Route path="/import" element={<ImportPreviewPage />} />
                       <Route path="/help" element={<HelpPage />} />
                       <Route path="/settings" element={<SettingsPage />} />
