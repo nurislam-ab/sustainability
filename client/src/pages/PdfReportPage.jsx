@@ -183,7 +183,7 @@ const PdfReportPage = () => {
       </Header>
       <Content style={{ padding: "20px" }}>
         <div className="title-container">
-          <Title level={1}>Product Carbon Footprint Bericht</Title>
+          <Title level={1}>Product Carbon Footprint Report</Title>
         </div>
         <div className="subheading-container">
           <Title level={2}>{simulation.client}</Title>
@@ -198,8 +198,8 @@ const PdfReportPage = () => {
             </div>
             <div className="subheading-container">
               <Title level={5}>
-                entspricht {simulation.emissions_per_unit} kgCO2e / kg des
-                Produkts
+                corresponds to {simulation.emissions_per_unit} kgCO2e / kg of
+                the product
               </Title>
             </div>
           </Col>
@@ -235,37 +235,37 @@ const PdfReportPage = () => {
             <Row>
               <Col span={24}>
                 <div className="info-row">
-                  <div className="info-label">Berechnungsmethode:</div>
+                  <div className="info-label">Calculation method:</div>
                   <div className="info-value">
-                    Activity-based, in Anlehnung das GHG Protocol und ISO 14067
+                    Activity-based, following the GHG Protocol and ISO 14067
                   </div>
                 </div>
                 <div className="info-row">
-                  <div className="info-label">Systemgrenzen:</div>
+                  <div className="info-label">System boundaries:</div>
                   <div className="info-value">Cradle-to-Gate</div>
                 </div>
                 <div className="info-row">
-                  <div className="info-label">Emissionskategorien:</div>
+                  <div className="info-label">Emission categories:</div>
                   <div className="info-value">
-                    Interne Emissionen (Scope 1 + 2) und eingekaufte Güter (3.1)
+                    Internal emissions (Scope 1 + 2) and purchased goods (3.1)
                   </div>
                 </div>
                 <div className="info-row">
-                  <div className="info-label">Bezugsjahr:</div>
+                  <div className="info-label">Reference year:</div>
                   <div className="info-value">2022</div>
                 </div>
                 <div className="info-row">
-                  <div className="info-label">Berechnung erstellt am:</div>
+                  <div className="info-label">Calculation created on:</div>
                   <div className="info-value">{formattedDate}</div>
                 </div>
                 <div className="info-row">
-                  <div className="info-label">Berechnet durch:</div>
+                  <div className="info-label">Calculated by:</div>
                   <div className="info-value">
-                    Telusio GmbH, Clemensstraße 18, 80803 München
+                    Telusio GmbH, Clemensstraße 18, 80803 Munich
                   </div>
                 </div>
                 <div className="info-row">
-                  <div className="info-label">Im Auftrag von:</div>
+                  <div className="info-label">On behalf of:</div>
                   <div className="info-value">
                     {company.name}, {company.address}: {""}
                     <a href="{company.website}">{company.website}</a>
@@ -282,24 +282,22 @@ const PdfReportPage = () => {
               <Row>
                 <Col span={24}>
                   <Paragraph>
-                    Dem auftraggebenden Unternehmen wird bestätigt, dass die
-                    Berechnung der CO₂-Emissionen in Anlehnung an das
-                    "Greenhouse Gas Protocol - Product Life Cycle Accounting and
-                    Reporting Standard" (GHG Protocol) und ISO 14067
-                    durchgeführt wurde. Die Berechnung folgt dem
-                    Cradle-to-Gate-Ansatz und beinhaltet Emissionen entlang der
-                    Lieferkette von der Gewinnung der Rohstoffe, über die
-                    Produktion, bis hin zum Werkstor des Unternehmens.
+                    The contracting company confirms that the calculation of CO₂
+                    emissions was carried out in accordance with the "Greenhouse
+                    Gas Protocol - Product Life Cycle Accounting and Reporting
+                    Standard" (GHG Protocol) and ISO 14067. The calculation
+                    follows the cradle-to-gate approach and includes emissions
+                    along the supply chain from the extraction of raw materials,
+                    through production, to the company's factory gate.
                   </Paragraph>
                   <Paragraph>
-                    Der Berechnung liegt eine detaillierte Stückliste zugrunde,
-                    deren Einträge nach Möglichkeit mit Primärdaten, andernfalls
-                    mit Sekundärdaten berechnet wurden. Die zugrundeliegenden
-                    Emissionsfaktoren stammen aus wissenschaftlich anerkannten
-                    Datenbanken sowie Werten von Referenzprodukten. Es wurden
-                    alle relevanten Treibhausgase betrachtet, für eine bessere
-                    Vergleichbarkeit wurde jedoch mit CO2-Äquivalenten gerechnet
-                    (CO2e).
+                    The calculation is based on a detailed parts list whose
+                    entries were calculated using primary data where possible,
+                    otherwise using secondary data. The underlying emission
+                    factors come from scientifically recognized databases and
+                    values from reference products. All relevant greenhouse
+                    gases were considered, but CO2 equivalents (CO2e) were used
+                    for better comparability.
                   </Paragraph>
                 </Col>
               </Row>
