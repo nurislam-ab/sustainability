@@ -1,15 +1,28 @@
-import React from 'react';
-import { Card } from 'antd';
-import { BarChart, Label, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, ResponsiveContainer } from 'recharts';
+import React from "react";
+import { Card } from "antd";
+import {
+  BarChart,
+  Label,
+  Bar,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  LabelList,
+  ResponsiveContainer,
+} from "recharts";
 
 // Helper function to process the data
 const processData = (originalData, adjustedData) => {
   let cumulativeAdjusted = 0;
 
   return originalData.map((entry, index) => {
-    const adjustedEntry = adjustedData.find(adj => adj.name === entry.name) || {};
+    const adjustedEntry =
+      adjustedData.find((adj) => adj.name === entry.name) || {};
     const adjustment = adjustedEntry.y - entry.y;
-    const percentageChange = entry.y !== 0 ? ((adjustedEntry.y - entry.y) / entry.y) * 100 : 0;
+    const percentageChange =
+      entry.y !== 0 ? ((adjustedEntry.y - entry.y) / entry.y) * 100 : 0;
     const adjustedY = adjustedEntry.y || entry.y;
 
     if (entry.isSum) {
@@ -21,7 +34,7 @@ const processData = (originalData, adjustedData) => {
         isSum: true,
         percentageChange,
         original: entry.y,
-        adjusted: adjustedY
+        adjusted: adjustedY,
       };
     } else {
       const prevCumulativeAdjusted = cumulativeAdjusted;
@@ -35,7 +48,7 @@ const processData = (originalData, adjustedData) => {
         adjustmentPv: prevCumulativeAdjusted,
         percentageChange,
         original: entry.y,
-        adjusted: adjustedY
+        adjusted: adjustedY,
       };
     }
   });
@@ -43,11 +56,20 @@ const processData = (originalData, adjustedData) => {
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
-    const original = payload.find(item => item.dataKey === 'uv')?.payload.original;
-    const adjusted = payload.find(item => item.dataKey === 'adjustment')?.payload.adjusted;
+    const original = payload.find((item) => item.dataKey === "uv")?.payload
+      .original;
+    const adjusted = payload.find((item) => item.dataKey === "adjustment")
+      ?.payload.adjusted;
 
     return (
-      <div className="custom-tooltip" style={{ backgroundColor: '#fff', padding: '10px', border: '1px solid #ccc' }}>
+      <div
+        className="custom-tooltip"
+        style={{
+          backgroundColor: "#fff",
+          padding: "10px",
+          border: "1px solid #ccc",
+        }}
+      >
         <p className="label">{`Name: ${label}`}</p>
         <p className="intro">{`Original: ${original.toFixed(2)} kg CO₂e`}</p>
         <p className="desc">{`Adjusted: ${adjusted.toFixed(2)} kg CO₂e`}</p>
@@ -65,7 +87,7 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
     <div>
       <Card style={{ marginBottom: 10 }}>
         <h1>CO₂e Emission per Material</h1>
-        <ResponsiveContainer width="100%" height={500}>
+        <ResponsiveContainer width="100%" height={400}>
           <BarChart
             data={data}
             margin={{ top: 50, right: 20, left: 20, bottom: 5 }}
@@ -83,7 +105,7 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
               {data.map((item, index) => (
                 <Cell
                   key={index}
-                  fill={item.name === 'Total' ? '#589BD3' : '#4172C2'} // Different color for Total bar
+                  fill={item.name === "Total" ? "#589BD3" : "#4172C2"} // Different color for Total bar
                 /> // Dark blue for original data, gold for Total
               ))}
             </Bar>
@@ -102,10 +124,13 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
                 position="top"
                 content={({ x, y, value, width }) => {
                   if (value === 0) return null;
-                  const fillColor = value > 0 ? '#B22222' : '#228B22';
-                  const formattedValue = value > 0 ? `+${value.toFixed(2)}%` : `${value.toFixed(2)}%`;
+                  const fillColor = value > 0 ? "#B22222" : "#228B22";
+                  const formattedValue =
+                    value > 0
+                      ? `+${value.toFixed(2)}%`
+                      : `${value.toFixed(2)}%`;
                   // Adjust label position based on the value being positive or negative
-                  const labelY = value > 0 ? y - 10 : y - 10 - Math.abs(value); 
+                  const labelY = value > 0 ? y - 10 : y - 10 - Math.abs(value);
                   return (
                     <text
                       x={x + width / 2} // Adjust x to center above the bar

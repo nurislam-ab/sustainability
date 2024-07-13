@@ -1,14 +1,27 @@
-import React from 'react';
-import { Card } from 'antd';
-import { BarChart, Label, Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, ResponsiveContainer } from 'recharts';
+import React from "react";
+import { Card } from "antd";
+import {
+  BarChart,
+  Label,
+  Bar,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  LabelList,
+  ResponsiveContainer,
+} from "recharts";
 
 const processData = (originalData, adjustedData) => {
   let cumulativeAdjusted = 0;
 
   return originalData.map((entry, index) => {
-    const adjustedEntry = adjustedData.find(adj => adj.name === entry.name) || {};
+    const adjustedEntry =
+      adjustedData.find((adj) => adj.name === entry.name) || {};
     const adjustment = adjustedEntry.y - entry.y;
-    const percentageChange = entry.y !== 0 ? ((adjustedEntry.y - entry.y) / entry.y) * 100 : 0;
+    const percentageChange =
+      entry.y !== 0 ? ((adjustedEntry.y - entry.y) / entry.y) * 100 : 0;
     const adjustedY = adjustedEntry.y || entry.y;
 
     if (entry.isSum) {
@@ -20,7 +33,7 @@ const processData = (originalData, adjustedData) => {
         isSum: true,
         percentageChange,
         original: entry.y,
-        adjusted: adjustedY
+        adjusted: adjustedY,
       };
     } else {
       const prevCumulativeAdjusted = cumulativeAdjusted;
@@ -34,7 +47,7 @@ const processData = (originalData, adjustedData) => {
         adjustmentPv: prevCumulativeAdjusted,
         percentageChange,
         original: entry.y,
-        adjusted: adjustedY
+        adjusted: adjustedY,
       };
     }
   });
@@ -42,11 +55,20 @@ const processData = (originalData, adjustedData) => {
 
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
-    const original = payload.find(item => item.dataKey === 'uv')?.payload.original;
-    const adjusted = payload.find(item => item.dataKey === 'adjustment')?.payload.adjusted;
+    const original = payload.find((item) => item.dataKey === "uv")?.payload
+      .original;
+    const adjusted = payload.find((item) => item.dataKey === "adjustment")
+      ?.payload.adjusted;
 
     return (
-      <div className="custom-tooltip" style={{ backgroundColor: '#fff', padding: '10px', border: '1px solid #ccc' }}>
+      <div
+        className="custom-tooltip"
+        style={{
+          backgroundColor: "#fff",
+          padding: "10px",
+          border: "1px solid #ccc",
+        }}
+      >
         <p className="label">{`Name: ${label}`}</p>
         <p className="intro">{`Original: ${original.toFixed(2)} kg CO₂e`}</p>
         <p className="desc">{`Adjusted: ${adjusted.toFixed(2)} kg CO₂e`}</p>
@@ -64,7 +86,7 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
     <div>
       <Card style={{ marginBottom: 10 }}>
         <h1>CO₂e Emission per Component</h1>
-        <ResponsiveContainer width="100%" height={500}>
+        <ResponsiveContainer width="100%" height={400}>
           <BarChart
             data={data}
             margin={{ top: 50, right: 20, left: 20, bottom: 5 }}
@@ -73,8 +95,20 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
             <XAxis dataKey="name" tick={{ fontSize: 12 }}>
               <Label value="Materials" offset={0} position="insideBottom" />
               {data.map((entry, index) => (
-                <text key={`tick-${index}`} x={entry.x} y={entry.y} textAnchor="middle" dy={16}>
-                  <tspan x="0" dy="1.2em" style={{ whiteSpace: 'pre-wrap', wordBreak: 'break-word' }}>{entry.name}</tspan>
+                <text
+                  key={`tick-${index}`}
+                  x={entry.x}
+                  y={entry.y}
+                  textAnchor="middle"
+                  dy={16}
+                >
+                  <tspan
+                    x="0"
+                    dy="1.2em"
+                    style={{ whiteSpace: "pre-wrap", wordBreak: "break-word" }}
+                  >
+                    {entry.name}
+                  </tspan>
                 </text>
               ))}
             </XAxis>
@@ -85,9 +119,9 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
             <Bar dataKey="pv" stackId="a" fill="transparent" />
             <Bar dataKey="uv" stackId="a">
               {data.map((item, index) => (
-                <Cell 
-                  key={index} 
-                  fill={item.name === 'Total' ? '#589BD3' : '#4172C2'} // Different color for Total bar
+                <Cell
+                  key={index}
+                  fill={item.name === "Total" ? "#589BD3" : "#4172C2"} // Different color for Total bar
                 /> // Dark blue for original data, gold for Total
               ))}
             </Bar>
@@ -106,14 +140,20 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
                 position="top"
                 content={({ x, y, value, index }) => {
                   if (value === 0) return null;
-                  const fillColor = value > 0 ? '#B22222' : '#228B22';
-                  const formattedValue = value > 0 ? `+${value.toFixed(2)}%` : `${value.toFixed(2)}%`;
+                  const fillColor = value > 0 ? "#B22222" : "#228B22";
+                  const formattedValue =
+                    value > 0
+                      ? `+${value.toFixed(2)}%`
+                      : `${value.toFixed(2)}%`;
                   // Calculate the total height of the stacked bars
-                  const totalHeight = Math.abs(data[index].pv) + Math.abs(data[index].uv) + Math.abs(data[index].adjustment);
+                  const totalHeight =
+                    Math.abs(data[index].pv) +
+                    Math.abs(data[index].uv) +
+                    Math.abs(data[index].adjustment);
 
                   return (
                     <text
-                      x={x+50}
+                      x={x + 50}
                       y={y - totalHeight - 10} // Adjust y to position above the top of the graph
                       fill={fillColor}
                       fontSize={14}

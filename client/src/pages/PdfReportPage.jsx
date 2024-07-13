@@ -1,3 +1,4 @@
+//PdfReportPage.jsx
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Layout, Typography, Row, Col } from "antd";
@@ -16,6 +17,17 @@ import { api } from "../utils/api";
 const { Header, Content } = Layout;
 const { Title, Paragraph, Text } = Typography;
 const currentDate = new Date().toLocaleDateString();
+
+const formatTimestamp = (timestamp) => {
+  const date = new Date(timestamp);
+  const day = String(date.getDate()).padStart(2, "0");
+  const month = String(date.getMonth() + 1).padStart(2, "0"); // Months are 0-based
+  const year = date.getFullYear();
+  const hours = String(date.getHours()).padStart(2, "0");
+  const minutes = String(date.getMinutes()).padStart(2, "0");
+  const seconds = String(date.getSeconds()).padStart(2, "0");
+  return `${day}.${month}.${year}, ${hours}:${minutes}:${seconds}`;
+};
 
 const product = {
   id: 1,
@@ -73,45 +85,13 @@ const product = {
 //   -->"calculation_method": "Activity-based",
 //   -->"system_boundaries": "Cradle-to-Gate",
 //   -->"emission_categories": "Scope 1 + 2, Purchased Goods (3.1)",
-//   "reference_year": 2022,
+//   -->"reference_year": 2022,
 //   D"calculated_on": currentDate,
 
 //   D"client": "HAWE Hydraulik SE",
 //   D"client_address": "Einsteinring 17, 85609 Aschheim/München",
 //   D"client_website": "https://www.hawe.com"
 // };
-
-const materialOriginalData = [
-  { name: "Motor", y: 500, isSum: false },
-  { name: "Gears", y: 400, isSum: false },
-  { name: "Body", y: 2000, isSum: false },
-  { name: "Wheel", y: 1500, isSum: false },
-  { name: "Spare Wheel", y: 300, isSum: false },
-  { name: "Total", y: 4700, isSum: true },
-];
-
-const materialAdjustedData = [
-  { name: "Motor", y: 450 },
-  { name: "Gears", y: 380 },
-  { name: "Body", y: 1800 },
-  { name: "Wheel", y: 1400 },
-  { name: "Spare Wheel", y: 250 },
-  { name: "Total", y: 4280 },
-];
-
-const componentOriginalData = [
-  { name: "Component A", y: 100 },
-  { name: "Component B", y: 150 },
-  { name: "Component C", y: 200 },
-  { name: "Total", isSum: true, y: 450 },
-];
-
-const componentAdjustedData = [
-  { name: "Component A", y: 80 },
-  { name: "Component B", y: 100 },
-  { name: "Component C", y: 20 },
-  { name: "Total", isSum: true, y: 450 },
-];
 
 const LogoText = () => {
   return (
@@ -124,10 +104,11 @@ const LogoText = () => {
 };
 
 const PdfReportPage = () => {
-  const { simulation_id } = useParams(); // This line is changed
+  const { simulation_id } = useParams();
 
   const [simulation, setSimulation] = useState(null);
   const [company, setCompany] = useState(null);
+  const [formattedDate, setFormattedDate] = useState(null);
   const dispatch = useDispatch();
 
   const fetchSimulation = async () => {
@@ -155,7 +136,14 @@ const PdfReportPage = () => {
     fetchSimulation();
   }, [simulation_id]);
 
-  if (!simulation) {
+  useEffect(() => {
+    if (simulation && company) {
+      setFormattedDate(formatTimestamp(simulation.createdAt));
+      document.querySelector(".data-loaded").classList.add("data-loaded");
+    }
+  }, [simulation, company]);
+
+  if (!simulation || !company) {
     return (
       <Layout style={{ backgroundColor: "#fff" }}>
         <Header className="custom-header">
@@ -199,6 +187,7 @@ const PdfReportPage = () => {
         </div>
         <div className="subheading-container">
           <Title level={2}>{simulation.client}</Title>
+
           <Title level={2}>{simulation.name}</Title>
         </div>
 
@@ -216,12 +205,10 @@ const PdfReportPage = () => {
           </Col>
         </Row>
 
-        {/* <div>Chart</div> */}
-
         <div style={{ margin: "20px 0" }}>
           <WaterfallChartMaterials
-            originalData={materialOriginalData}
-            adjustedData={materialAdjustedData}
+            originalData={simulation.materialOriginalData}
+            adjustedData={simulation.materialAdjustedData || []}
           />
         </div>
         <div className="paragraph-group">
@@ -230,20 +217,20 @@ const PdfReportPage = () => {
           of the same type can therefore be seen.
         </div>
 
-        <div style={{ margin: "20px 0" }}>
-          <WaterfallChartComponents
-            originalData={componentOriginalData}
-            adjustedData={componentAdjustedData}
-          />
-        </div>
-
-        <div className="paragraph-group">
-          In the component view, CO2 consumption is listed and sorted by
-          component. The influence of replacing a material in a component with
-          any material with a better CO2 balance can thus be recognized.
-        </div>
-
         <div className="page-break">
+          <div style={{ margin: "20px 0" }}>
+            <WaterfallChartComponents
+              originalData={simulation.componentOriginalData}
+              adjustedData={simulation.componentAdjustedData || []}
+            />
+          </div>
+
+          <div className="paragraph-group">
+            In the component view, CO2 consumption is listed and sorted by
+            component. The influence of replacing a material in a component with
+            any material with a better CO2 balance can thus be recognized.
+          </div>
+
           <div className="paragraph-group">
             <Row>
               <Col span={24}>
@@ -265,11 +252,11 @@ const PdfReportPage = () => {
                 </div>
                 <div className="info-row">
                   <div className="info-label">Bezugsjahr:</div>
-                  <div className="info-value">{simulation.reference_year}</div>
+                  <div className="info-value">2022</div>
                 </div>
                 <div className="info-row">
                   <div className="info-label">Berechnung erstellt am:</div>
-                  <div className="info-value">{simulation.calculated_on}</div>
+                  <div className="info-value">{formattedDate}</div>
                 </div>
                 <div className="info-row">
                   <div className="info-label">Berechnet durch:</div>
@@ -279,37 +266,44 @@ const PdfReportPage = () => {
                 </div>
                 <div className="info-row">
                   <div className="info-label">Im Auftrag von:</div>
-                  {/* <div className="info-value">{company.name}, {company.address}, <a href="{company.website}">{company.website}</a></div> */}
+                  <div className="info-value">
+                    {company.name}, {company.address}: {""}
+                    <a href="{company.website}">{company.website}</a>
+                  </div>
+                  <div className="data-loaded"></div>{" "}
+                  {/* Added this element to indicate data is loaded */}
                 </div>
               </Col>
             </Row>
           </div>
 
-          <div className="paragraph-group">
-            <Row>
-              <Col span={24}>
-                <Paragraph>
-                  Dem auftraggebenden Unternehmen wird bestätigt, dass die
-                  Berechnung der CO₂-Emissionen in Anlehnung an das "Greenhouse
-                  Gas Protocol - Product Life Cycle Accounting and Reporting
-                  Standard" (GHG Protocol) und ISO 14067 durchgeführt wurde. Die
-                  Berechnung folgt dem Cradle-to-Gate-Ansatz und beinhaltet
-                  Emissionen entlang der Lieferkette von der Gewinnung der
-                  Rohstoffe, über die Produktion, bis hin zum Werkstor des
-                  Unternehmens.
-                </Paragraph>
-                <Paragraph>
-                  Der Berechnung liegt eine detaillierte Stückliste zugrunde,
-                  deren Einträge nach Möglichkeit mit Primärdaten, andernfalls
-                  mit Sekundärdaten berechnet wurden. Die zugrundeliegenden
-                  Emissionsfaktoren stammen aus wissenschaftlich anerkannten
-                  Datenbanken sowie Werten von Referenzprodukten. Es wurden alle
-                  relevanten Treibhausgase betrachtet, für eine bessere
-                  Vergleichbarkeit wurde jedoch mit CO2-Äquivalenten gerechnet
-                  (CO2e).
-                </Paragraph>
-              </Col>
-            </Row>
+          <div className="page-break">
+            <div className="paragraph-group">
+              <Row>
+                <Col span={24}>
+                  <Paragraph>
+                    Dem auftraggebenden Unternehmen wird bestätigt, dass die
+                    Berechnung der CO₂-Emissionen in Anlehnung an das
+                    "Greenhouse Gas Protocol - Product Life Cycle Accounting and
+                    Reporting Standard" (GHG Protocol) und ISO 14067
+                    durchgeführt wurde. Die Berechnung folgt dem
+                    Cradle-to-Gate-Ansatz und beinhaltet Emissionen entlang der
+                    Lieferkette von der Gewinnung der Rohstoffe, über die
+                    Produktion, bis hin zum Werkstor des Unternehmens.
+                  </Paragraph>
+                  <Paragraph>
+                    Der Berechnung liegt eine detaillierte Stückliste zugrunde,
+                    deren Einträge nach Möglichkeit mit Primärdaten, andernfalls
+                    mit Sekundärdaten berechnet wurden. Die zugrundeliegenden
+                    Emissionsfaktoren stammen aus wissenschaftlich anerkannten
+                    Datenbanken sowie Werten von Referenzprodukten. Es wurden
+                    alle relevanten Treibhausgase betrachtet, für eine bessere
+                    Vergleichbarkeit wurde jedoch mit CO2-Äquivalenten gerechnet
+                    (CO2e).
+                  </Paragraph>
+                </Col>
+              </Row>
+            </div>
           </div>
         </div>
       </Content>
