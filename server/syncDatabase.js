@@ -6,7 +6,7 @@ import {
   MaterialCategory,
   Component,
   Simulation,
-  CompanyProfile
+  CompanyProfile,
 } from "./models/index.js";
 
 const syncDatabase = async () => {
@@ -62,7 +62,6 @@ const syncDatabase = async () => {
     //     console.log(`Company already exists: ${company.name}`);
     //   }
     // }
-
   } catch (error) {
     console.error("Unable to connect to the database:", error);
   }
