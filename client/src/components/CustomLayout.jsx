@@ -77,6 +77,9 @@ function CustomLayout({ children }) {
       const profiles = await getCompanyProfiles();
       console.log("Company profiles:", profiles);
       setCompanyProfiles(profiles);
+      if (!selectedCompanyId && profiles.length > 0) {
+        setSelectedCompanyId(profiles[0].id);
+      }
     } catch (error) {
       console.error("Error fetching company profiles:", error);
     }
@@ -84,7 +87,7 @@ function CustomLayout({ children }) {
 
   useEffect(() => {
     loadCompanyProfiles();
-  }, []);
+  }, [selectedCompanyId]);
 
   const handleMenuClick = async ({ key }) => {
     await loadCompanyProfiles();
@@ -200,11 +203,9 @@ function CustomLayout({ children }) {
               onVisibleChange={(visible) => visible && loadCompanyProfiles()}
             >
               <Text strong style={{ fontSize: "16px", cursor: "pointer" }}>
-                {
-                  companyProfiles.find(
-                    (company) => company.id === selectedCompanyId
-                  )?.name
-                }
+                {companyProfiles.find(
+                  (company) => company.id === selectedCompanyId
+                )?.name || "Please select company"}
                 <DownOutlined />
               </Text>
             </Dropdown>
