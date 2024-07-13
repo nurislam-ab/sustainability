@@ -1,10 +1,20 @@
 import React, { useState, useContext } from "react";
-import { Layout, Upload, Button, message } from "antd";
+import {
+  Layout,
+  Upload,
+  Button,
+  message,
+  Typography,
+  Row,
+  Col,
+  Card,
+} from "antd";
 import { UploadOutlined } from "@ant-design/icons";
 import { api } from "../utils/api";
 import { AdminContext } from "../AdminContext";
 
 const { Header, Content } = Layout;
+const { Title } = Typography;
 
 const ImportPage = () => {
   const [fileList, setFileList] = useState([]);
@@ -14,12 +24,10 @@ const ImportPage = () => {
   const handleUpload = async () => {
     const formData = new FormData();
     fileList.forEach((file) => {
-      formData.append("file", file); // Ensure 'file' is the field name
+      formData.append("file", file);
     });
-    // formData.append("company_id", selectedCompanyId);
 
     setUploading(true);
-    // console.log("formData", formData);
 
     try {
       const response = await api.post("/import", formData, {
@@ -27,7 +35,6 @@ const ImportPage = () => {
           "Content-Type": "multipart/form-data",
         },
       });
-      //  console.log("response", response);
 
       message.success("Import successful!");
       console.log("Import Response:", response.data);
@@ -58,24 +65,29 @@ const ImportPage = () => {
 
   return (
     <Layout>
-      <Header>
+      <Header
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
         <h1>Import Page</h1>
       </Header>
-      <Content>
-        <div>
+      <Content style={{ padding: "20px" }}>
+        <div style={{ marginBottom: "16px" }}>
           <Upload {...uploadProps}>
             <Button icon={<UploadOutlined />}>Select ZIP File</Button>
           </Upload>
-          <Button
-            type="primary"
-            onClick={handleUpload}
-            disabled={fileList.length === 0}
-            loading={uploading}
-            style={{ marginTop: 16 }}
-          >
-            {uploading ? "Uploading" : "Start Import"}
-          </Button>
         </div>
+        <Button
+          type="primary"
+          onClick={handleUpload}
+          disabled={fileList.length === 0}
+          loading={uploading}
+        >
+          {uploading ? "Uploading" : "Start Import"}
+        </Button>
       </Content>
     </Layout>
   );
