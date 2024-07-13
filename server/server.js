@@ -1,3 +1,4 @@
+//server.js
 import express from "express";
 import dotenv from "dotenv";
 import path from "path";
@@ -53,7 +54,6 @@ sequelize
 // Setup routes
 app.use("/api", router); // This assumes all endpoints are prefixed with /api
 
-// Add the PDF generation endpoint
 app.get("/api/generate-pdf/", async (req, res) => {
   const { id } = req.query;
   try {
@@ -62,7 +62,8 @@ app.get("/api/generate-pdf/", async (req, res) => {
       args: ["--no-sandbox", "--disable-setuid-sandbox"],
     });
     const page = await browser.newPage();
-    // await page.goto(`${REACT_APP_API_URL_GOTO}/pdf/${id}`, {
+
+    // await page.goto(`http://localhost:3000/pdf/${id}`, {
     await page.goto(`${process.env.REACT_APP_API_URL_GOTO}/pdf/${id}`, {
       waitUntil: "networkidle2",
     });
@@ -85,11 +86,6 @@ app.get("/api/generate-pdf/", async (req, res) => {
     res.status(500).send("Error generating PDF");
   }
 });
-
-// Basic route for testing server is working
-// app.get("/", (req, res) => {
-//   res.send("Hello World! Basic route is working fine.");
-// });
 
 // Error handling middleware
 app.use((err, req, res, next) => {
