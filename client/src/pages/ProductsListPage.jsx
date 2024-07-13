@@ -79,11 +79,11 @@ const ProductListPage = () => {
   const filterAndSortProducts = () => {
     let result = [...products];
 
-    // if (selectedCompanyId) {
-    //   result = result.filter(
-    //     (product) => product.company_id === selectedCompanyId
-    //   );
-    // }
+    if (selectedCompanyId) {
+      result = result.filter(
+        (product) => product.company_id === selectedCompanyId
+      );
+    }
 
     if (searchTerm) {
       result = result.filter((product) =>
