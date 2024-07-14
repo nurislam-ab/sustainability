@@ -1,4 +1,4 @@
-// src/components/MaterialCategoryModal.js
+// src/components/MaterialCategoryModal.jsx
 import React, { useEffect } from "react";
 import { Modal, Form, Input, message } from "antd";
 import { useDispatch, useSelector } from "react-redux";

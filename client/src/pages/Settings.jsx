@@ -42,6 +42,11 @@ const SettingsPage = () => {
     setIsAdmin(checked);
   };
 
+  const handleEditCompany = (company) => {
+    setSelectedCompany(company);
+    setModalVisible(true);
+  };
+
   const handleDelete = (id) => {
     dispatch(deleteCompany(id));
   };
@@ -95,7 +100,12 @@ const SettingsPage = () => {
         />
       ),
     },
-    { title: "Name", dataIndex: "name", key: "name" },
+    {
+      title: "Name",
+      dataIndex: "name",
+      key: "name",
+      sorter: (a, b) => a.name.localeCompare(b.name),
+    },
     {
       title: "Logo",
       dataIndex: "logo",
@@ -115,13 +125,19 @@ const SettingsPage = () => {
       title: "Website",
       dataIndex: "website",
       key: "website",
+      sorter: (a, b) => a.website.localeCompare(b.website),
       render: (_, record) => (
         <a href={record.website} target="_blank" rel="noopener noreferrer">
           {record.website}
         </a>
       ),
     },
-    { title: "Address", dataIndex: "address", key: "address" },
+    {
+      title: "Address",
+      dataIndex: "address",
+      key: "address",
+      sorter: (a, b) => a.address.localeCompare(b.address),
+    },
     {
       title: "Actions",
       key: "actions",
@@ -129,7 +145,7 @@ const SettingsPage = () => {
         <Space>
           <Button
             icon={<EditOutlined />}
-            onClick={() => handleSelectCompany(record)}
+            onClick={() => handleEditCompany(record)}
           />
           <Button
             icon={<DeleteOutlined />}

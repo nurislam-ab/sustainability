@@ -85,11 +85,36 @@ const SupplierList = () => {
         />
       ),
     },
-    { title: "Name", dataIndex: "name", key: "name" },
-    { title: "Address", dataIndex: "address", key: "address" },
-    { title: "Website", dataIndex: "website", key: "website" },
-    { title: "Email", dataIndex: "email", key: "email" },
-    { title: "Phone", dataIndex: "phone_number", key: "phone_number" },
+    {
+      title: "Name",
+      dataIndex: "name",
+      key: "name",
+      sorter: (a, b) => a.name.localeCompare(b.name),
+    },
+    {
+      title: "Address",
+      dataIndex: "address",
+      key: "address",
+      sorter: (a, b) => a.address.localeCompare(b.address),
+    },
+    {
+      title: "Website",
+      dataIndex: "website",
+      key: "website",
+      sorter: (a, b) => a.website.localeCompare(b.website),
+    },
+    {
+      title: "Email",
+      dataIndex: "email",
+      key: "email",
+      sorter: (a, b) => a.email.localeCompare(b.email),
+    },
+    {
+      title: "Phone",
+      dataIndex: "phone_number",
+      key: "phone_number",
+      sorter: (a, b) => a.phone_number.localeCompare(b.phone_number),
+    },
     {
       title: "Actions",
       key: "actions",
