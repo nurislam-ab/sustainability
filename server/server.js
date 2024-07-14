@@ -15,6 +15,8 @@ import puppeteer from "puppeteer";
 
 // Load environment variables
 dotenv.config();
+dotenv.config({ path: ".env.local" });
+dotenv.config({ path: ".env.production" });
 
 // Initialize Express app
 const app = express();
@@ -56,6 +58,8 @@ app.use("/api", router); // This assumes all endpoints are prefixed with /api
 
 app.get("/api/generate-pdf/", async (req, res) => {
   const { id } = req.query;
+  const targetUrl = `${process.env.API_URL_GOTO}/pdf/${id}`;
+
   try {
     const browser = await puppeteer.launch({
       headless: true,
@@ -64,7 +68,7 @@ app.get("/api/generate-pdf/", async (req, res) => {
     const page = await browser.newPage();
 
     // await page.goto(`http://localhost:3000/pdf/${id}`, {
-    await page.goto(`${process.env.REACT_APP_API_URL_GOTO}/pdf/${id}`, {
+    await page.goto(targetUrl, {
       waitUntil: "networkidle2",
     });
 
