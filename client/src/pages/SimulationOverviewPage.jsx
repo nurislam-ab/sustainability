@@ -235,7 +235,7 @@ const SimulationOverviewPage = () => {
                     cover={
                       <img
                         alt={simulation.product.name}
-                        src={`http://localhost:3001/uploads/${simulation.product.image}`}
+                        src={`${process.env.REACT_APP_BASE_URL}/uploads/${simulation.product.image}`}
                       />
                     }
                     onClick={() => navigate(`/simulations/${simulation.id}`)}
