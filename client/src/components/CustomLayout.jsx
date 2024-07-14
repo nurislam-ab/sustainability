@@ -32,7 +32,7 @@ const { SubMenu } = Menu;
 
 const breadcrumbNameMap = {
   "/products": "Products",
-  "/products/new": "Add Product",
+  //"/products/new": "Add Product",
   "/categories": "Product Categories",
   "/simulation": "Simulation",
   "/materials": "Materials",
@@ -159,9 +159,9 @@ function CustomLayout({ children }) {
             <Menu.Item key="12" icon={<ProductOutlined />}>
               <Link to="/categories">Categories</Link>
             </Menu.Item>
-            <Menu.Item key="13" icon={<PlusOutlined />}>
+            {/* <Menu.Item key="13" icon={<PlusOutlined />}>
               <Link to="/products/new">Add Product</Link>
-            </Menu.Item>
+            </Menu.Item> */}
           </SubMenu>
 
           <SubMenu key="sub20" icon={<DatabaseOutlined />} title="Materials">
