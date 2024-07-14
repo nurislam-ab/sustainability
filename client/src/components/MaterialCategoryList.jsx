@@ -1,5 +1,9 @@
-// src/components/MaterialCategoryList.js
-import React, { useState, useEffect } from "react";
+import React, {
+  useState,
+  useEffect,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import { Table, Button, Space, message } from "antd";
 import { EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import MaterialCategoryModal from "./MaterialCategoryModal";
@@ -9,7 +13,7 @@ import {
   fetchMaterialCategories,
 } from "../store/actions/materialCategoryActions";
 
-const MaterialCategoryList = ({ onSelectCategory }) => {
+const MaterialCategoryList = forwardRef(({ onSelectCategory }, ref) => {
   const dispatch = useDispatch();
   const { categories, loading, error } = useSelector(
     (state) =>
@@ -32,6 +36,10 @@ const MaterialCategoryList = ({ onSelectCategory }) => {
     }
   }, [error]);
 
+  useImperativeHandle(ref, () => ({
+    fetchCategories: () => dispatch(fetchMaterialCategories()),
+  }));
+
   const handleEditCategory = (category) => {
     setSelectedCategory(category);
     setIsModalVisible(true);
@@ -46,11 +54,6 @@ const MaterialCategoryList = ({ onSelectCategory }) => {
       .catch(() => {
         message.error("Failed to delete material category");
       });
-  };
-
-  const handleAddCategory = () => {
-    setSelectedCategory(null);
-    setIsModalVisible(true);
   };
 
   const handleModalClose = () => {
@@ -72,7 +75,9 @@ const MaterialCategoryList = ({ onSelectCategory }) => {
       title: "Created Date",
       dataIndex: "createdAt",
       key: "createdAt",
-      sorter: (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+      sorter: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+      defaultSortOrder: "ascend",
+      render: (text) => new Date(text).toLocaleString(),
     },
     {
       title: "Number of Materials",
@@ -100,19 +105,15 @@ const MaterialCategoryList = ({ onSelectCategory }) => {
 
   return (
     <div>
-      <Button
-        type="primary"
-        icon={<PlusOutlined />}
-        onClick={handleAddCategory}
-        style={{ marginBottom: "16px" }}
-      >
-        Add New Category
-      </Button>
       <Table
         columns={columns}
         dataSource={categories}
         rowKey="id"
         loading={loading}
+        pagination={false}
+        defaultSortOrder="descend"
+        sortDirections={["descend", "ascend"]}
+        defaultSortFieldId="createdAt"
       />
       {isModalVisible && (
         <MaterialCategoryModal
@@ -123,6 +124,6 @@ const MaterialCategoryList = ({ onSelectCategory }) => {
       )}
     </div>
   );
-};
+});
 
 export default MaterialCategoryList;
