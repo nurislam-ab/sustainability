@@ -40,7 +40,7 @@ const Material = sequelize.define(
   },
   {
     tableName: "Materials",
-    timestamps: false,
+    timestamps: true,
   }
 );
 export default Material;
