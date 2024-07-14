@@ -1,12 +1,16 @@
-// src/components/MaterialList.js
-import React, { useState, useEffect } from "react";
+import React, {
+  useState,
+  useEffect,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import { Table, Button, Space, message } from "antd";
-import { EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import axios from "axios";
 import MaterialModal from "./MaterialModal";
 import { api } from "../utils/api";
 
-const MaterialList = ({ onSelectMaterial }) => {
+const MaterialList = forwardRef(({ onSelectMaterial }, ref) => {
   const [materials, setMaterials] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedMaterial, setSelectedMaterial] = useState(null);
@@ -15,6 +19,10 @@ const MaterialList = ({ onSelectMaterial }) => {
   useEffect(() => {
     fetchMaterials();
   }, []);
+
+  useImperativeHandle(ref, () => ({
+    fetchMaterials,
+  }));
 
   const fetchMaterials = async () => {
     setLoading(true);
@@ -42,11 +50,6 @@ const MaterialList = ({ onSelectMaterial }) => {
     }
   };
 
-  const handleAddMaterial = () => {
-    setSelectedMaterial(null);
-    setIsModalVisible(true);
-  };
-
   const handleModalClose = () => {
     setIsModalVisible(false);
     fetchMaterials();
@@ -58,10 +61,7 @@ const MaterialList = ({ onSelectMaterial }) => {
       dataIndex: "name",
       key: "name",
       sorter: (a, b) => a.name.localeCompare(b.name),
-      render: (text, record) => (
-        // <a onClick={() => onSelectMaterial(record)}>{text}</a>
-        <a>{text}</a>
-      ),
+      render: (text, record) => <a>{text}</a>,
     },
     {
       title: "Category",
@@ -75,6 +75,14 @@ const MaterialList = ({ onSelectMaterial }) => {
       dataIndex: ["supplier", "name"],
       key: "supplier",
       sorter: (a, b) => a.supplier.name.localeCompare(b.supplier.name),
+    },
+    {
+      title: "Created At",
+      dataIndex: "createdAt",
+      key: "createdAt",
+      sorter: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+      defaultSortOrder: "descend",
+      render: (text) => new Date(text).toLocaleString(),
     },
     {
       title: "Actions",
@@ -96,19 +104,12 @@ const MaterialList = ({ onSelectMaterial }) => {
 
   return (
     <div>
-      <Button
-        type="primary"
-        icon={<PlusOutlined />}
-        onClick={handleAddMaterial}
-        style={{ marginBottom: "16px" }}
-      >
-        Add New Material
-      </Button>
       <Table
         columns={columns}
         dataSource={materials}
         rowKey="id"
         loading={loading}
+        defaultSortOrder="descend"
       />
       {isModalVisible && (
         <MaterialModal
@@ -119,6 +120,6 @@ const MaterialList = ({ onSelectMaterial }) => {
       )}
     </div>
   );
-};
+});
 
 export default MaterialList;
