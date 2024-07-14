@@ -10,6 +10,7 @@ import {
   getProductComponents,
   getComponentsGroupedByMaterials,
   fetchComponentsTree,
+  deleteProductAndComponents,
 } from "../controllers/product_controller.js";
 
 import {
@@ -91,7 +92,6 @@ router.get(
   getComponentsGroupedByMaterials
 );
 router.put("/products/:id", upload.single("image"), updateProduct);
-router.delete("/products/:id", deleteProduct);
 router.post("/products/:productId/components", handleSaveComponents);
 
 // Product Category Routes
@@ -164,4 +164,16 @@ router.get("/products/:productId/components-tree", async (req, res) => {
     res.status(500).json({ error: "Internal Server Error" });
   }
 });
+
+router.delete("/products/:productId", async (req, res) => {
+  const { productId } = req.params;
+  console.log("productId from the BE", productId);
+  try {
+    const message = await deleteProductAndComponents(productId);
+    res.send(message);
+  } catch (error) {
+    res.status(500).send(error.message);
+  }
+});
+
 export default router;

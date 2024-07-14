@@ -362,3 +362,40 @@ export const fetchComponentsTree = async (productId) => {
     throw error;
   }
 };
+
+export const deleteProductAndComponents = async (productId) => {
+  try {
+    // Fetch all components for the given productId
+    const components = await Component.findAll({
+      where: { product_id: productId },
+    });
+
+    // Delete components recursively
+    await deleteComponentsRecursively(components);
+
+    // Delete the product
+    await Product.destroy({ where: { id: productId } });
+
+    return "Product and its components deleted successfully.";
+  } catch (error) {
+    console.error("Error deleting product and components:", error);
+    throw new Error("Server error");
+  }
+};
+
+const deleteComponentsRecursively = async (components) => {
+  for (const component of components) {
+    // Fetch child components
+    const childComponents = await Component.findAll({
+      where: { parent_id: component.id },
+    });
+
+    // Delete child components recursively
+    if (childComponents && childComponents.length > 0) {
+      await deleteComponentsRecursively(childComponents);
+    }
+
+    // Delete the component
+    await Component.destroy({ where: { id: component.id } });
+  }
+};
