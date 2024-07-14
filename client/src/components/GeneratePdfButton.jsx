@@ -1,29 +1,27 @@
-//GeneratePdfButton.jsx
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Button, message } from "antd";
 import axios from "axios";
 import { api } from "../utils/api";
 
 const GeneratePdfButton = ({ id, simulationName }) => {
+  const buttonRef = useRef(null);
+
   useEffect(() => {
     const handleGeneratePdf = async (event) => {
-      event.stopPropagation(); // This line stops the event from propagating further
+      event.stopPropagation();
 
       const hide = message.loading({
         content: "Generating PDF...",
         key: "pdfGeneration",
         duration: 0,
-      }); // duration: 0 keeps the message indefinitely
+      });
+
       try {
-        // Using the id to construct the URL dynamically
         const response = await api.get(`/generate-pdf/?id=${id}`, {
           responseType: "blob",
-          // const response = await axios.get(
-          //   `http://localhost:3001/api/generate-pdf/?id=${id}`,
-          //   {
-          //     responseType: "blob",
         });
-        console.log("PDF generation response:", id); // Log the id to the console
+
+        console.log("PDF generation response:", id);
         console.log("PDF generation response:", response);
 
         const url = window.URL.createObjectURL(new Blob([response.data]));
@@ -33,7 +31,7 @@ const GeneratePdfButton = ({ id, simulationName }) => {
           ? `${simulationName.replace(/\s+/g, "-").toLowerCase()}.pdf`
           : `report-${id}.pdf`;
         a.download = fileName;
-        document.body.appendChild(a); // Required for Firefox
+        document.body.appendChild(a);
         a.click();
         a.remove();
         hide();
@@ -44,28 +42,20 @@ const GeneratePdfButton = ({ id, simulationName }) => {
       } catch (error) {
         hide();
         message.error("PDF generation failed.");
-        console.error("Error generating PDF:", error);
+        console.error("Error generating PDF:", error.response.data);
       }
     };
 
-    const buttonElement = document.querySelector(`#generate-pdf-button-${id}`);
+    const buttonElement = buttonRef.current;
+    buttonElement.addEventListener("click", handleGeneratePdf);
 
-    if (document.readyState === "complete") {
-      buttonElement.addEventListener("click", handleGeneratePdf);
-    } else {
-      window.addEventListener("load", () => {
-        buttonElement.addEventListener("click", handleGeneratePdf);
-      });
-    }
-
-    // Clean up the event listener when the component is unmounted
     return () => {
       buttonElement.removeEventListener("click", handleGeneratePdf);
     };
   }, [id, simulationName]);
 
   return (
-    <Button id={`generate-pdf-button-${id}`} type="primary">
+    <Button ref={buttonRef} id={`generate-pdf-button-${id}`} type="primary">
       Generate PDF
     </Button>
   );
