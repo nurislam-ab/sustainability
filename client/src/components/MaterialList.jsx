@@ -58,10 +58,7 @@ const MaterialList = ({ onSelectMaterial }) => {
       dataIndex: "name",
       key: "name",
       sorter: (a, b) => a.name.localeCompare(b.name),
-      render: (text, record) => (
-        // <a onClick={() => onSelectMaterial(record)}>{text}</a>
-        <a>{text}</a>
-      ),
+      render: (text, record) => <a>{text}</a>,
     },
     {
       title: "Category",
@@ -91,6 +88,7 @@ const MaterialList = ({ onSelectMaterial }) => {
           />
         </Space>
       ),
+      width: 120,
     },
   ];
 

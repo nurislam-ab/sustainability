@@ -130,6 +130,7 @@ const SupplierList = () => {
           />
         </Space>
       ),
+      width: 120,
     },
   ];
 

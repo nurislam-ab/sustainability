@@ -95,6 +95,7 @@ const MaterialCategoryList = ({ onSelectCategory }) => {
           />
         </Space>
       ),
+      width: 120,
     },
   ];
 

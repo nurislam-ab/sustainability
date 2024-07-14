@@ -91,6 +91,7 @@ const CategoryList = ({ onSelectCategory }) => {
           />
         </Space>
       ),
+      width: 120,
     },
   ];
 
