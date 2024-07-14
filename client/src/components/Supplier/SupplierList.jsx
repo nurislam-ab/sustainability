@@ -114,6 +114,7 @@ const SupplierList = () => {
         type="primary"
         icon={<PlusOutlined />}
         onClick={() => handleSelectSupplier(null)}
+        style={{ marginBottom: "16px" }}
       >
         Add New Supplier
       </Button>

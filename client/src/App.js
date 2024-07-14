@@ -23,7 +23,7 @@ import SimulationOverviewPage from "./pages/SimulationOverviewPage";
 import PdfReportPage from "./pages/PdfReportPage";
 
 import "./css/index.css";
-import SupplierList from "./components/Supplier/SupplierList";
+import SuppliersPage from "./pages/SuppliersPage";
 
 const { Content } = Layout;
 
@@ -70,7 +70,7 @@ const App = () => {
                         path="/simulations"
                         element={<SimulationOverviewPage />}
                       />
-                      <Route path="/suppliers" element={<SupplierList />} />
+                      <Route path="/suppliers" element={<SuppliersPage />} />
                     </Routes>
                   </div>
                 </Content>
