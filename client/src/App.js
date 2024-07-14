@@ -40,40 +40,40 @@ const App = () => {
             path="*"
             element={
               <CustomLayout>
-                <Content style={{ margin: "24px 16px 0", overflow: "initial" }}>
-                  <div className="site-layout-content">
-                    <Routes>
-                      <Route
-                        path="/"
-                        element={<Navigate replace to="/simulations" />}
-                      />
-                      <Route path="/categories" element={<CategoryPage />} />
-                      <Route
-                        path="/material-categories"
-                        element={<MaterialCategoryPage />}
-                      />
-                      <Route path="/materials" element={<MaterialsPage />} />
-                      <Route path="/products" element={<ProductListPage />} />
-                      <Route
-                        path="/products/:id"
-                        element={<ProductDetailsPage />}
-                      />
-                      {/* <Route
+                {/* <Content style={{ margin: "24px 16px 0", overflow: "initial" }}> */}
+                <div className="site-layout-content">
+                  <Routes>
+                    <Route
+                      path="/"
+                      element={<Navigate replace to="/simulations" />}
+                    />
+                    <Route path="/categories" element={<CategoryPage />} />
+                    <Route
+                      path="/material-categories"
+                      element={<MaterialCategoryPage />}
+                    />
+                    <Route path="/materials" element={<MaterialsPage />} />
+                    <Route path="/products" element={<ProductListPage />} />
+                    <Route
+                      path="/products/:id"
+                      element={<ProductDetailsPage />}
+                    />
+                    {/* <Route
                         path="/products/new"
                         element={<ProductAddPage />}
                       /> */}
-                      <Route path="/import" element={<ImportPreviewPage />} />
-                      <Route path="/help" element={<HelpPage />} />
-                      <Route path="/settings" element={<SettingsPage />} />
-                      <Route path="/simulation" element={<Simulation />} />
-                      <Route
-                        path="/simulations"
-                        element={<SimulationOverviewPage />}
-                      />
-                      <Route path="/suppliers" element={<SuppliersPage />} />
-                    </Routes>
-                  </div>
-                </Content>
+                    <Route path="/import" element={<ImportPreviewPage />} />
+                    <Route path="/help" element={<HelpPage />} />
+                    <Route path="/settings" element={<SettingsPage />} />
+                    <Route path="/simulation" element={<Simulation />} />
+                    <Route
+                      path="/simulations"
+                      element={<SimulationOverviewPage />}
+                    />
+                    <Route path="/suppliers" element={<SuppliersPage />} />
+                  </Routes>
+                </div>
+                {/* </Content> */}
               </CustomLayout>
             }
           />

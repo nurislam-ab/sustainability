@@ -231,7 +231,7 @@ function CustomLayout({ children }) {
             padding: "24px",
             margin: 0,
             minHeight: 280,
-            background: "#fff",
+            // background: "#ecf0f1",
           }}
         >
           {children}
