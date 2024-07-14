@@ -1,15 +1,19 @@
-// src/components/CategoryList.js
-import React, { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import React, {
+  useState,
+  useEffect,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import { Table, Button, Space, message } from "antd";
-import { EditOutlined, DeleteOutlined, PlusOutlined } from "@ant-design/icons";
+import { EditOutlined, DeleteOutlined } from "@ant-design/icons";
+import { useDispatch, useSelector } from "react-redux";
 import {
   fetchProductCategories,
   deleteProductCategory,
 } from "../store/actions/productCategoryActions";
 import CategoryModal from "./CategoryModal";
 
-const CategoryList = ({ onSelectCategory }) => {
+const CategoryList = forwardRef(({ onSelectCategory }, ref) => {
   const dispatch = useDispatch();
   const { categories, loading, error } = useSelector(
     (state) =>
@@ -28,6 +32,10 @@ const CategoryList = ({ onSelectCategory }) => {
     }
   }, [error]);
 
+  useImperativeHandle(ref, () => ({
+    fetchCategories: () => dispatch(fetchProductCategories()),
+  }));
+
   const handleEditCategory = (category) => {
     setSelectedCategory(category);
     setIsModalVisible(true);
@@ -42,11 +50,6 @@ const CategoryList = ({ onSelectCategory }) => {
       .catch(() => {
         message.error("Failed to delete category");
       });
-  };
-
-  const handleAddCategory = () => {
-    setSelectedCategory(null);
-    setIsModalVisible(true);
   };
 
   const handleModalClose = () => {
@@ -68,7 +71,9 @@ const CategoryList = ({ onSelectCategory }) => {
       title: "Created Date",
       dataIndex: "createdAt",
       key: "createdAt",
-      sorter: (a, b) => new Date(a.createdAt) - new Date(b.createdAt),
+      sorter: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+      defaultSortOrder: "ascend",
+      render: (text) => new Date(text).toLocaleString(),
     },
     {
       title: "Number of Products",
@@ -96,19 +101,12 @@ const CategoryList = ({ onSelectCategory }) => {
 
   return (
     <div>
-      <Button
-        type="primary"
-        icon={<PlusOutlined />}
-        onClick={handleAddCategory}
-        style={{ marginBottom: "16px" }}
-      >
-        Add New Category
-      </Button>
       <Table
         columns={columns}
         dataSource={categories}
         rowKey="id"
         loading={loading}
+        pagination={true}
       />
       {isModalVisible && (
         <CategoryModal
@@ -119,6 +117,6 @@ const CategoryList = ({ onSelectCategory }) => {
       )}
     </div>
   );
-};
+});
 
 export default CategoryList;
