@@ -205,7 +205,7 @@ function CustomLayout({ children }) {
               <Text strong style={{ fontSize: "16px", cursor: "pointer" }}>
                 {companyProfiles.find(
                   (company) => company.id === selectedCompanyId
-                )?.name || "Please select company"}
+                )?.name || "Please add company"}
                 <DownOutlined />
               </Text>
             </Dropdown>
