@@ -81,7 +81,7 @@ const MaterialList = forwardRef(({ onSelectMaterial }, ref) => {
       dataIndex: "createdAt",
       key: "createdAt",
       sorter: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
-      defaultSortOrder: "descend",
+      defaultSortOrder: "ascend",
       render: (text) => new Date(text).toLocaleString(),
     },
     {

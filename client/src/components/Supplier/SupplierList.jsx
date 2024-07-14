@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from "react";
+import React, {
+  useState,
+  useEffect,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Table, Button, Space, message, Checkbox } from "antd";
-import {
-  EditOutlined,
-  DeleteOutlined,
-  PlusOutlined,
-  CloseOutlined,
-} from "@ant-design/icons";
+import { EditOutlined, DeleteOutlined, CloseOutlined } from "@ant-design/icons";
 import SupplierModal from "./SupplierModal";
 import {
   fetchSuppliers,
@@ -14,7 +14,7 @@ import {
   deleteSuppliersBulk,
 } from "../../store/actions/supplierActions";
 
-const SupplierList = () => {
+const SupplierList = forwardRef((props, ref) => {
   const dispatch = useDispatch();
   const { suppliers, loading, error } = useSelector((state) => state.suppliers);
   const [modalVisible, setModalVisible] = useState(false);
@@ -31,6 +31,10 @@ const SupplierList = () => {
       message.error("Failed to fetch suppliers");
     }
   }, [error]);
+
+  useImperativeHandle(ref, () => ({
+    fetchSuppliers: () => dispatch(fetchSuppliers()),
+  }));
 
   const handleDelete = (id) => {
     dispatch(deleteSupplier(id));
@@ -49,6 +53,7 @@ const SupplierList = () => {
   const handleCloseModal = () => {
     setModalVisible(false);
     setSelectedSupplier(null);
+    dispatch(fetchSuppliers());
   };
 
   const handleSelectAll = (checked) => {
@@ -135,14 +140,6 @@ const SupplierList = () => {
 
   return (
     <div>
-      <Button
-        type="primary"
-        icon={<PlusOutlined />}
-        onClick={() => handleSelectSupplier(null)}
-        style={{ marginBottom: "16px" }}
-      >
-        Add New Supplier
-      </Button>
       <Table
         columns={columns}
         dataSource={suppliers}
@@ -196,6 +193,6 @@ const SupplierList = () => {
       />
     </div>
   );
-};
+});
 
 export default SupplierList;
