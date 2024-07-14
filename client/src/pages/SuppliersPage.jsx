@@ -5,7 +5,7 @@ import SupplierList from "../components/Supplier/SupplierList";
 import SupplierModal from "../components/Supplier/SupplierModal";
 import { PageHeader } from "../components/styledComponents";
 
-const { Header, Content } = Layout;
+const { Content } = Layout;
 
 const SuppliersPage = () => {
   const [selectedSupplier, setSelectedSupplier] = useState(null);
@@ -43,13 +43,11 @@ const SuppliersPage = () => {
           onSelectSupplier={setSelectedSupplier}
         />
       </Content>
-      {modalVisible && (
-        <SupplierModal
-          visible={modalVisible}
-          onClose={handleCloseModal}
-          supplier={selectedSupplier}
-        />
-      )}
+      <SupplierModal
+        visible={modalVisible}
+        onClose={handleCloseModal}
+        supplier={selectedSupplier}
+      />
     </Layout>
   );
 };
