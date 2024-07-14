@@ -1,5 +1,16 @@
 import React, { useState, useEffect, useContext } from "react";
-import { Layout, Card, Input, Select, Tag, Row, Col, Button, DatePicker, Typography  } from "antd";
+import {
+  Layout,
+  Card,
+  Input,
+  Select,
+  Tag,
+  Row,
+  Col,
+  Button,
+  DatePicker,
+  Typography,
+} from "antd";
 import { useNavigate } from "react-router-dom";
 import { AdminContext } from "../AdminContext";
 
@@ -13,7 +24,6 @@ const { RangePicker } = DatePicker;
 const { Header, Content } = Layout;
 const { Title } = Typography;
 
-
 const SimulationOverviewPage = () => {
   const [simulations, setSimulations] = useState([]);
   const [filteredSimulations, setFilteredSimulations] = useState([]);
@@ -24,7 +34,7 @@ const SimulationOverviewPage = () => {
   const [dateRange, setDateRange] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const {selectedCompanyId} = useContext(AdminContext);
+  const { selectedCompanyId } = useContext(AdminContext);
 
   const navigate = useNavigate();
 
@@ -35,7 +45,14 @@ const SimulationOverviewPage = () => {
 
   useEffect(() => {
     filterAndSortSimulations();
-  }, [searchTerm, selectedCategory, sortOrder, dateRange, simulations, selectedCompanyId]);
+  }, [
+    searchTerm,
+    selectedCategory,
+    sortOrder,
+    dateRange,
+    simulations,
+    selectedCompanyId,
+  ]);
 
   const fetchSimulations = async () => {
     setLoading(true);
@@ -66,7 +83,9 @@ const SimulationOverviewPage = () => {
     let result = [...simulations];
 
     if (selectedCompanyId) {
-      result = result.filter((simulation) => simulation.company_id === selectedCompanyId);
+      result = result.filter(
+        (simulation) => simulation.company_id === selectedCompanyId
+      );
     }
 
     if (searchTerm) {
@@ -131,16 +150,21 @@ const SimulationOverviewPage = () => {
 
   return (
     <Layout>
-      
-      <Header style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <Header
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
         <h1>Eco Product Simulation</h1>
         <Button type="primary" onClick={() => navigate("/simulation")}>
           Add Simulation
         </Button>
       </Header>
-      
-      <Content style={{ padding: '20px' }}>
-      {loading ? (
+
+      <Content style={{ padding: "20px" }}>
+        {loading ? (
           <div className="title-container">
             <Title level={1}>Loading...</Title>
           </div>
@@ -150,78 +174,95 @@ const SimulationOverviewPage = () => {
           </div>
         ) : (
           <div className="simulation-list">
-             <Row gutter={16} style={{ marginBottom: 16 }}>
-            <Col span={6}>
-              <Search
-                placeholder="Search simulations"
-                onSearch={handleSearch}
-                enterButton
-              />
-            </Col>
-            <Col span={6}>
-              <Select
-                placeholder="Filter by category"
-                onChange={handleCategoryChange}
-                style={{ width: "100%" }}
-              >
-                <Option value={null}>All Categories</Option>
-                {categories.map((category) => (
-                  <Option key={category.id} value={category.id}>
-                    {category.name}
-                  </Option>
-                ))}
-              </Select>
-            </Col>
-            <Col span={6}>
-              <Select
-                placeholder="Sort by"
-                onChange={handleSortOrderChange}
-                style={{ width: "100%" }}
-                defaultValue="name_asc"
-              >
-                <Option value="name_asc">Name Ascending</Option>
-                <Option value="name_desc">Name Descending</Option>
-                <Option value="date_created_asc">Date Created Ascending</Option>
-                <Option value="date_created_desc">Date Created Descending</Option>
-                <Option value="date_modified_asc">Date Modified Ascending</Option>
-                <Option value="date_modified_desc">Date Modified Descending</Option>
-              </Select>
-            </Col>
-            <Col span={6}>
-              <RangePicker
-                onChange={handleDateRangeChange}
-                style={{ width: "100%" }}
-              />
-            </Col>
-          </Row>
-          
-          <Row gutter={16}>
-            {filteredSimulations.map((simulation) => (
-              <Col span={8} key={simulation.id}>
-                <Card
-                  hoverable
-                  cover={<img alt={simulation.product.name} src={`http://localhost:3001/uploads/${simulation.product.image}`} />}
-                  onClick={() => navigate(`/simulations/${simulation.id}`)}
-                >
-                  <Card.Meta
-                    title={simulation.name}
-                    description={
-                      <>
-                        <Tag>{simulation.product.productCategory?.name ?? "No category"}</Tag>
-                        <Button onClick={() => navigate(`/simulations/${simulation.id}/edit`)}>Edit Simulation</Button>
-                    <GeneratePdfButton id={simulation.id} simulationName={simulation.name} />                  
-                    </>
-                    }
-                  />
-                </Card>
+            <Row gutter={16} style={{ marginBottom: 16 }}>
+              <Col span={6}>
+                <Search
+                  placeholder="Search simulations"
+                  onSearch={handleSearch}
+                  enterButton
+                />
               </Col>
-            ))}
-          </Row>
-            
+              <Col span={6}>
+                <Select
+                  placeholder="Filter by category"
+                  onChange={handleCategoryChange}
+                  style={{ width: "100%" }}
+                >
+                  <Option value={null}>All Categories</Option>
+                  {categories.map((category) => (
+                    <Option key={category.id} value={category.id}>
+                      {category.name}
+                    </Option>
+                  ))}
+                </Select>
+              </Col>
+              <Col span={6}>
+                <Select
+                  placeholder="Sort by"
+                  onChange={handleSortOrderChange}
+                  style={{ width: "100%" }}
+                  defaultValue="name_asc"
+                >
+                  <Option value="name_asc">Name Ascending</Option>
+                  <Option value="name_desc">Name Descending</Option>
+                  <Option value="date_created_asc">
+                    Date Created Ascending
+                  </Option>
+                  <Option value="date_created_desc">
+                    Date Created Descending
+                  </Option>
+                  <Option value="date_modified_asc">
+                    Date Modified Ascending
+                  </Option>
+                  <Option value="date_modified_desc">
+                    Date Modified Descending
+                  </Option>
+                </Select>
+              </Col>
+              <Col span={6}>
+                <RangePicker
+                  onChange={handleDateRangeChange}
+                  style={{ width: "100%" }}
+                />
+              </Col>
+            </Row>
+
+            <Row gutter={16}>
+              {filteredSimulations.map((simulation) => (
+                <Col span={8} key={simulation.id}>
+                  <Card
+                    hoverable
+                    cover={
+                      <img
+                        alt={simulation.product.name}
+                        src={`http://localhost:3001/uploads/${simulation.product.image}`}
+                      />
+                    }
+                    onClick={() => navigate(`/simulations/${simulation.id}`)}
+                  >
+                    <Card.Meta
+                      title={simulation.name}
+                      description={
+                        <>
+                          <Tag>
+                            {simulation.product.productCategory?.name ??
+                              "No category"}
+                          </Tag>
+                          {/* <Button onClick={() => navigate(`/simulations/${simulation.id}/edit`)}>Edit Simulation</Button> */}
+                          <GeneratePdfButton
+                            id={simulation.id}
+                            simulationName={simulation.name}
+                          />
+                        </>
+                      }
+                    />
+                  </Card>
+                </Col>
+              ))}
+            </Row>
           </div>
         )}
-        </Content>
-      
+      </Content>
     </Layout>
   );
 };

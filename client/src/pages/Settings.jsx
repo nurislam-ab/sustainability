@@ -159,6 +159,7 @@ const SettingsPage = () => {
                 type="primary"
                 icon={<PlusOutlined />}
                 onClick={() => handleSelectCompany(null)}
+                style={{ marginBottom: "16px" }}
               >
                 Add New Company
               </Button>
