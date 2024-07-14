@@ -100,6 +100,7 @@ const CategoryList = ({ onSelectCategory }) => {
         type="primary"
         icon={<PlusOutlined />}
         onClick={handleAddCategory}
+        style={{ marginBottom: "16px" }}
       >
         Add New Category
       </Button>

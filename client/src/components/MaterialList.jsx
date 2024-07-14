@@ -100,6 +100,7 @@ const MaterialList = ({ onSelectMaterial }) => {
         type="primary"
         icon={<PlusOutlined />}
         onClick={handleAddMaterial}
+        style={{ marginBottom: "16px" }}
       >
         Add New Material
       </Button>
