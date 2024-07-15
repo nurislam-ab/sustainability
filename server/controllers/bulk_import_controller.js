@@ -2,12 +2,21 @@ import fs from "fs";
 import path from "path";
 import csv from "csv-parser";
 import xlsx from "xlsx";
+import CompanyProfile from "../models/CompanyProfile.js";
+import Supplier from "../models/Supplier.js";
+import Material from "../models/Material.js";
+import MaterialCategory from "../models/MaterialCategory.js";
+import ProductCategory from "../models/ProductCategory.js";
 
 const importData = async (req, res, model) => {
-  try {
-    const filePath = req.file.path;
-    const fileExt = path.extname(req.file.originalname).toLowerCase();
+  if (!req.file) {
+    return res.status(400).json({ error: "No file uploaded" });
+  }
 
+  const filePath = req.file.path;
+  const fileExt = path.extname(req.file.originalname).toLowerCase();
+
+  try {
     switch (fileExt) {
       case ".csv":
         await importFromCSV(filePath, model);
@@ -28,7 +37,7 @@ const importData = async (req, res, model) => {
     console.error(`Failed to import ${model.name}:`, error);
     res.status(500).json({ error: `Failed to import ${model.name}` });
   } finally {
-    fs.unlinkSync(req.file.path);
+    fs.unlinkSync(filePath);
   }
 };
 
@@ -70,4 +79,11 @@ const importFromJSON = async (filePath, model) => {
   });
 };
 
-export { importData };
+export const importCompanies = (req, res) =>
+  importData(req, res, CompanyProfile);
+export const importSuppliers = (req, res) => importData(req, res, Supplier);
+export const importMaterials = (req, res) => importData(req, res, Material);
+export const importMaterialCategories = (req, res) =>
+  importData(req, res, MaterialCategory);
+export const importProductCategories = (req, res) =>
+  importData(req, res, ProductCategory);

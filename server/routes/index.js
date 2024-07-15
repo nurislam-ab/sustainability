@@ -11,6 +11,7 @@ import {
   getComponentsGroupedByMaterials,
   fetchComponentsTree,
   deleteProductAndComponents,
+  bulkDeleteProducts,
 } from "../controllers/product_controller.js";
 
 import {
@@ -19,6 +20,7 @@ import {
   getProductCategoryById,
   updateProductCategory,
   deleteProductCategory,
+  bulkDeleteProductCategories,
 } from "../controllers/product_category_controller.js";
 
 import {
@@ -27,6 +29,7 @@ import {
   getMaterialCategoryById,
   updateMaterialCategory,
   deleteMaterialCategory,
+  bulkDeleteMaterialCategories,
 } from "../controllers/material_category_controller.js";
 
 import {
@@ -62,10 +65,20 @@ import {
   updateCompanyProfile,
   deleteCompanyProfile,
   checkCompanyName,
+  bulkDeleteCompanies,
 } from "../controllers/company_controller.js";
 
-import uploadImage from "../config/upload.js";
+import { uploadImage, uploadFiles } from "../config/upload.js";
 import { importProductsController } from "../controllers/import_controller.js";
+
+import {
+  importCompanies,
+  importSuppliers,
+  importMaterials,
+  importMaterialCategories,
+  importProductCategories,
+} from "../controllers/bulk_import_controller.js";
+
 import {
   createSupplier,
   getSuppliers,
@@ -80,8 +93,14 @@ import {
 const router = express.Router();
 
 const storage = multer.memoryStorage();
-const upload = multer({ storage });
+const uploadArchive = multer({ storage: multer.memoryStorage() });
+const upload = multer({ dest: "uploads/" });
 
+router.post(
+  "/products/import",
+  uploadArchive.single("file"),
+  importProductsController
+);
 // Product routes
 router.post("/products", uploadImage.single("image"), createProduct);
 router.get("/products", getProducts);
@@ -93,6 +112,7 @@ router.get(
 );
 router.put("/products/:id", upload.single("image"), updateProduct);
 router.post("/products/:productId/components", handleSaveComponents);
+router.post("/products/bulk-delete", bulkDeleteProducts);
 
 // Product Category Routes
 router.post("/product-categories", createProductCategory);
@@ -100,6 +120,7 @@ router.get("/product-categories", getProductCategories);
 router.get("/product-categories/:id", getProductCategoryById);
 router.put("/product-categories/:id", updateProductCategory);
 router.delete("/product-categories/:id", deleteProductCategory);
+router.post("/product-categories/bulk-delete", bulkDeleteProductCategories);
 
 // Material Category Routes
 router.post("/material-categories", createMaterialCategory);
@@ -107,6 +128,7 @@ router.get("/material-categories", getMaterialCategories);
 router.get("/material-categories/:id", getMaterialCategoryById);
 router.put("/material-categories/:id", updateMaterialCategory);
 router.delete("/material-categories/:id", deleteMaterialCategory);
+router.post("/material-categories/bulk-delete", bulkDeleteMaterialCategories);
 
 // Material Routes
 router.post("/materials", createMaterial);
@@ -138,8 +160,7 @@ router.get("/companies", getCompanyProfiles);
 router.post("/companies", createCompanyProfile);
 router.put("/companies/:id", updateCompanyProfile);
 router.delete("/companies/:id", deleteCompanyProfile);
-
-router.post("/import", upload.single("file"), importProductsController);
+router.post("/companies/bulk-delete", bulkDeleteCompanies);
 
 // Supplier routes
 router.post("/suppliers", createSupplier);
@@ -175,5 +196,24 @@ router.delete("/products/:productId", async (req, res) => {
     res.status(500).send(error.message);
   }
 });
+
+router.post(
+  "/products/import",
+  upload.single("file"),
+  importProductsController
+);
+router.post("/companies/import", upload.single("file"), importCompanies);
+router.post("/suppliers/import", upload.single("file"), importSuppliers);
+router.post("/materials/import", upload.single("file"), importMaterials);
+router.post(
+  "/material-categories/import",
+  upload.single("file"),
+  importMaterialCategories
+);
+router.post(
+  "/product-categories/import",
+  upload.single("file"),
+  importProductCategories
+);
 
 export default router;
