@@ -58,7 +58,7 @@ const SimulationPcfOverviewCard = ({
     <Card style={{ marginBottom: 16 }}>
       <Title level={4}>Overview</Title>
       <div>
-        <span>Product Carbon Footprint:</span>
+        <span>Product Carbon Footprint: </span>
         <span className={isAdjusted ? pcfClassName : ""}>
           {totalMCF.toFixed(2)} kg CO₂e
         </span>
@@ -73,7 +73,7 @@ const SimulationPcfOverviewCard = ({
         )}
       </div>
       <div>
-        <span>Product Carbon Footprint per kg:</span>
+        <span>Product Carbon Footprint per kg: </span>
         <span className={isAdjusted ? pcfPerKgClassName : ""}>
           {pcfPerKg} kg CO₂e
         </span>
