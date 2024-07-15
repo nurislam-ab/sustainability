@@ -6,14 +6,7 @@ import React, {
 } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Table, Button, Space, message, Checkbox } from "antd";
-import {
-  EditOutlined,
-  DeleteOutlined,
-  CloseOutlined,
-  ExportOutlined,
-  PrinterOutlined,
-  CopyOutlined,
-} from "@ant-design/icons";
+import { EditOutlined, DeleteOutlined, CloseOutlined } from "@ant-design/icons";
 import {
   fetchSuppliers,
   deleteSupplier,
@@ -143,20 +136,35 @@ const SupplierList = forwardRef((props, ref) => {
         dataSource={suppliers}
         rowKey="id"
         loading={loading}
-        pagination={false}
+        pagination={true}
       />
       {selectedRowKeys.length > 0 && (
         <FooterContainer expanded={isExpanded}>
           <FooterContent>
-            <Button
+            <FooterButton
               type="link"
               icon={<CloseOutlined />}
               onClick={handleClearSelection}
-            />
-            <span>Selected: {selectedRowKeys.length}</span>
-            <Button type="link" onClick={() => setIsExpanded(!isExpanded)}>
-              {isExpanded ? "Collapse" : "Expand"}
-            </Button>
+            >
+              Clear selection
+            </FooterButton>
+            <CollapseWrapper>
+              <span>Selected: {selectedRowKeys.length}</span>
+
+              <DeleteButton
+                type="danger"
+                icon={<DeleteOutlined />}
+                onClick={handleBulkDelete}
+              >
+                Delete selected items
+              </DeleteButton>
+              <ClpExpButton
+                type="link"
+                onClick={() => setIsExpanded(!isExpanded)}
+              >
+                {isExpanded ? "Collapse" : "Expand"}
+              </ClpExpButton>
+            </CollapseWrapper>
           </FooterContent>
           {isExpanded && (
             <ExpandedContent>
@@ -174,13 +182,6 @@ const SupplierList = forwardRef((props, ref) => {
                     </ExpandedItem>
                   ))}
               </ul>
-              <Button
-                type="danger"
-                icon={<DeleteOutlined />}
-                onClick={handleBulkDelete}
-              >
-                Delete selected items
-              </Button>
             </ExpandedContent>
           )}
         </FooterContainer>
@@ -191,35 +192,57 @@ const SupplierList = forwardRef((props, ref) => {
 
 export default SupplierList;
 
-// Styled Components
 const SupplierListContainer = styled.div`
   position: relative;
+  margin: 0 auto;
 `;
 
 const FooterContainer = styled.div`
   position: sticky;
-  bottom: 0;
-  background: #333;
   color: white;
-  padding: 10px;
+  padding: 18px 10px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   align-items: center;
   z-index: 1000;
   transition: height 0.3s;
-  height: ${(props) => (props.expanded ? "auto" : "60px")};
+  max-width: 768px;
+  margin: 0 auto;
+  bottom: 15px;
+  left: 0;
+  right: 0;
+  border-radius: 10px;
 `;
 
 const FooterContent = styled.div`
   display: flex;
   align-items: center;
+  justify-content: start;
+  width: 100%;
+`;
+
+const CollapseWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: #002766;
+  padding: 10px;
+  margin-left: 10px;
+  border-radius: 5px;
 `;
 
 const ExpandedContent = styled.div`
+  margin-top: 10px;
   display: block;
-  padding-top: 10px;
+  padding: 10px;
   width: 100%;
+  max-width: 768px;
+  max-height: 360px;
+  overflow-y: auto;
+  background: rgba(0, 39, 102, 0.062); // semi-transparent background
+  backdrop-filter: blur(10px); // blur effect
+  border-radius: 5px;
 `;
 
 const ExpandedItem = styled.li`
@@ -228,22 +251,55 @@ const ExpandedItem = styled.li`
   justify-content: space-between;
   margin-bottom: 5px;
   list-style: none;
+  color: #2c3e50;
+  border-bottom: 1px solid rgba(0, 39, 102, 0.1);
+  padding-bottom: 5px;
 `;
 
 const FooterButton = styled(Button)`
-  color: white !important;
+  background-color: #ffd700 !important;
+  color: #fff !important;
+  padding: 25px 10px;
+  display: flex;
+  align-items: center;
+  border: 2px solid transparent;
+
   &:hover {
-    color: #1890ff !important;
+    color: #ffd700 !important;
+    background-color: #fff !important;
+    border-color: #ffd700 !important;
+    border: 2px solid #ffd700;
   }
 `;
 
-const ActionButton = styled(Button)`
-  color: white !important;
+const DeleteButton = styled(Button)`
+  color: #ff4d4f !important;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  border: 2px solid transparent;
+  transition: 0.3s;
+  border-radius: 0;
+
   &:hover {
-    color: #1890ff !important;
+    color: #fff !important;
+    border-bottom: 2px solid #ff4d4f !important;
+    background-color: transparent !important;
   }
 `;
 
-const FooterText = styled.span`
-  margin: 0 10px;
+const ClpExpButton = styled(Button)`
+  color: #fff !important;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  border: 2px solid transparent;
+  transition: 0.3s;
+  border-radius: 0;
+
+  &:hover {
+    color: #fff !important;
+    border-bottom: 2px solid #fff !important;
+    background-color: transparent !important;
+  }
 `;

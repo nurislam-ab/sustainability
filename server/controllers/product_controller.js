@@ -3,7 +3,10 @@ import {
   ProductCategory,
   Material,
   Component,
+  Simulation,
+  CompanyProfile,
 } from "../models/index.js";
+import { Op } from "sequelize";
 
 export const getProductById = async (req, res) => {
   const { id } = req.params;
@@ -365,6 +368,37 @@ export const fetchComponentsTree = async (productId) => {
 
 export const deleteProductAndComponents = async (productId) => {
   try {
+    // Fetch or create the "Other" company
+    const [otherCompany] = await CompanyProfile.findOrCreate({
+      where: { name: "Other" },
+      defaults: {
+        logo: null,
+        website: "https://test.com",
+        address: "N/A",
+      },
+    });
+
+    // Fetch or create the "Deleted Product" entry
+    const [deletedProduct] = await Product.findOrCreate({
+      where: { name: "Deleted Product" },
+      defaults: {
+        category_id: null,
+        weight: 0,
+        total_quantity_weight: 0,
+        quantity: 0,
+        single_quantity_mcf: 0,
+        mcf: 0,
+        total_quantity_mcf: 0,
+        image: null,
+        is_lowest_hierarchy: false,
+        material_id: null,
+        company_id: otherCompany.id,
+        original_category: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    });
+
     // Fetch all components for the given productId
     const components = await Component.findAll({
       where: { product_id: productId },
@@ -373,6 +407,24 @@ export const deleteProductAndComponents = async (productId) => {
     // Delete components recursively
     await deleteComponentsRecursively(components);
 
+    // Fetch all simulations related to the productId
+    const simulations = await Simulation.findAll({
+      where: { product_id: productId },
+      include: [{ model: Product, as: "product" }],
+    });
+
+    // Update simulations to set the original_product and remove the product_id
+    await Promise.all(
+      simulations.map(async (simulation) => {
+        await simulation.update({
+          original_product: simulation.product
+            ? simulation.product.name
+            : "Unknown", // Assuming you have a product relationship in Simulation model
+          product_id: deletedProduct.id,
+        });
+      })
+    );
+
     // Delete the product
     await Product.destroy({ where: { id: productId } });
 
@@ -380,6 +432,90 @@ export const deleteProductAndComponents = async (productId) => {
   } catch (error) {
     console.error("Error deleting product and components:", error);
     throw new Error("Server error");
+  }
+};
+
+export const bulkDeleteProducts = async (req, res) => {
+  const productIds = req.body.ids;
+
+  try {
+    // Fetch or create the "Other" company
+    const [otherCompany] = await CompanyProfile.findOrCreate({
+      where: { name: "Other" },
+      defaults: {
+        logo: null,
+        website: "https://test.com",
+        address: "N/A",
+      },
+    });
+
+    // Fetch or create the "Deleted Product" entry
+    const [deletedProduct] = await Product.findOrCreate({
+      where: { name: "Deleted Product" },
+      defaults: {
+        category_id: null,
+        weight: 0,
+        total_quantity_weight: 0,
+        quantity: 0,
+        single_quantity_mcf: 0,
+        mcf: 0,
+        total_quantity_mcf: 0,
+        image: null,
+        is_lowest_hierarchy: false,
+        material_id: null,
+        company_id: otherCompany.id,
+        original_category: null,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      },
+    });
+
+    // Fetch all products to get their names
+    const products = await Product.findAll({
+      where: { id: { [Op.in]: productIds } },
+    });
+
+    // Create a map of productId to productName for easy lookup
+    const productIdToNameMap = products.reduce((map, product) => {
+      map[product.id] = product.name;
+      return map;
+    }, {});
+
+    // Fetch all simulations related to the given productIds
+    const simulations = await Simulation.findAll({
+      where: { product_id: { [Op.in]: productIds } },
+      include: [{ model: Product, as: "product" }],
+    });
+
+    // Update simulations to set their original_product to the product name
+    await Promise.all(
+      simulations.map(async (simulation) => {
+        await simulation.update({
+          original_product: simulation.product
+            ? simulation.product.name
+            : "Unknown",
+          product_id: deletedProduct.id,
+        });
+      })
+    );
+
+    // Fetch all components for the given productIds
+    const components = await Component.findAll({
+      where: { product_id: { [Op.in]: productIds } },
+    });
+
+    // Delete components recursively
+    await deleteComponentsRecursively(components);
+
+    // Delete the products
+    await Product.destroy({ where: { id: { [Op.in]: productIds } } });
+
+    res
+      .status(200)
+      .json({ message: "Products and their components deleted successfully." });
+  } catch (error) {
+    console.error("Error deleting products and components:", error);
+    res.status(500).json({ error: "Server error" });
   }
 };
 

@@ -75,3 +75,15 @@ export const deleteMaterialCategory = (id) => async (dispatch) => {
     dispatch({ type: DELETE_MATERIAL_CATEGORY_FAILURE, error });
   }
 };
+
+export const deleteCategoriesBulk = (ids) => async (dispatch) => {
+  console.log("ids", ids);
+  dispatch({ type: DELETE_MATERIAL_CATEGORY });
+  try {
+    await api.post("/material-categories/bulk-delete", { ids });
+    dispatch({ type: DELETE_MATERIAL_CATEGORY_SUCCESS, payload: ids });
+    dispatch(fetchMaterialCategories());
+  } catch (error) {
+    dispatch({ type: DELETE_MATERIAL_CATEGORY_FAILURE, error });
+  }
+};
