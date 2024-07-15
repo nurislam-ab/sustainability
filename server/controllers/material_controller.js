@@ -8,13 +8,14 @@ import { Op } from "sequelize";
 
 // Create a new material
 export const createMaterial = async (req, res) => {
-  const { name, factor_value, category_id } = req.body;
+  const { name, factor_value, category_id, supplier_id } = req.body;
 
   try {
     const newMaterial = await Material.create({
       name,
       factor_value,
       category_id,
+      supplier_id,
     });
     res.status(201).json(newMaterial);
   } catch (err) {
