@@ -153,8 +153,8 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
 
                   return (
                     <text
-                      x={x + 50}
-                      y={y - totalHeight - 10} // Adjust y to position above the top of the graph
+                      x={x + 30}
+                      y= {70} // Adjust y to position above the top of the graph
                       fill={fillColor}
                       fontSize={14}
                       textAnchor="middle"
