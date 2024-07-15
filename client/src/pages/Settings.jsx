@@ -158,6 +158,7 @@ const SettingsPage = () => {
           />
         </Space>
       ),
+      width: 120,
     },
   ];
 

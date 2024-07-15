@@ -122,19 +122,23 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
               <LabelList
                 dataKey="percentageChange"
                 position="top"
-                content={({ x, y, value, width }) => {
+                content={({ x, y, value, index }) => {
                   if (value === 0) return null;
                   const fillColor = value > 0 ? "#B22222" : "#228B22";
                   const formattedValue =
                     value > 0
                       ? `+${value.toFixed(2)}%`
                       : `${value.toFixed(2)}%`;
-                  // Adjust label position based on the value being positive or negative
-                  const labelY = value > 0 ? y - 10 : y - 10 - Math.abs(value);
+                  // Calculate the total height of the stacked bars
+                  const totalHeight =
+                    Math.abs(data[index].pv) +
+                    Math.abs(data[index].uv) +
+                    Math.abs(data[index].adjustment);
+
                   return (
                     <text
-                      x={x + width / 2} // Adjust x to center above the bar
-                      y={labelY} // Adjust y to position above the top of the graph
+                      x={x + 30}
+                      y= {70} // Adjust y to position above the top of the graph
                       fill={fillColor}
                       fontSize={14}
                       textAnchor="middle"

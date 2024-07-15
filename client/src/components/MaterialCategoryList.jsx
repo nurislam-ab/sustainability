@@ -157,6 +157,7 @@ const MaterialCategoryList = forwardRef(({ onSelectCategory }, ref) => {
           />
         </Space>
       ),
+      width: 120,
     },
   ];
 

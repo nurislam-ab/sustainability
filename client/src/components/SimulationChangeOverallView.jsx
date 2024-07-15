@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useContext } from "react";
 import axios from "axios";
 import PropTypes from "prop-types";
+import { AdminContext } from "../AdminContext.js";
+
 import {
   Tree,
   Button,
@@ -48,6 +50,8 @@ const { Header, Content } = Layout;
 const { Title } = Typography;
 
 const SimulationChangeOverallView = ({ product }) => {
+  const { selectedCompanyId } = useContext(AdminContext);
+
   const [components, setComponents] = useState([]); // Components of the product
   const [expandedKeys, setExpandedKeys] = useState([]); // Keys of the expanded tree nodes
   const [selectedView, setSelectedView] = useState("tableView"); // Selected view (table or chart)
@@ -58,8 +62,6 @@ const SimulationChangeOverallView = ({ product }) => {
   const [totalWeight, setTotalWeight] = useState(0); // Total weight of components
   const [originalData, setOriginalData] = useState([]); // Original data for chart
   const [adjustedData, setAdjustedData] = useState([]); // Adjusted data for chart
-  const [materialOriginalData, setMaterialOriginalData] = useState([]);
-  const [materialAdjustedData, setMaterialAdjustedData] = useState([]);
   const [componentOriginalData, setComponentOriginalData] = useState([]);
   const [componentAdjustedData, setComponentAdjustedData] = useState([]);
   const [productMaterials, setProductMaterials] = useState([]);
@@ -306,6 +308,40 @@ const SimulationChangeOverallView = ({ product }) => {
     setChooseModalOpen(false);
   };
 
+  const handleSaveSimulation = async () => {
+    const simulationData = {
+      company_id: selectedCompanyId,
+      product_id: product.id,
+      name: simulationName,
+      componentOriginalData,
+      componentAdjustedData,
+      materialOriginalData: originalData,
+      materialAdjustedData: adjustedData,
+      components: Object.keys(adjustedComponents).map((key) => {
+        const component = adjustedComponents[key];
+        console.log("component_id", component.id);
+        return {
+          component_id: component.id,
+          material_id: component.material_id,
+          emission_level: component.total_quantity_mcf,
+          weight: component.weight,
+          quantity: component.quantity,
+        };
+      }),
+    };
+    console.log("componentOriginalData", componentOriginalData);
+    console.log("cAd", componentAdjustedData);
+
+    try {
+      const response = await api.post("/simulations", simulationData);
+      message.success("Simulation saved successfully!");
+      console.log("Simulation saved successfully:", response.data);
+    } catch (error) {
+      message.error("Failed to save simulation");
+      console.error("Error saving simulation:", error);
+    }
+  };
+
   // Prepare data for the left tree (original components)
   const treeDataLeft = components.map((node) =>
     parseTreeData(
@@ -475,7 +511,7 @@ const SimulationChangeOverallView = ({ product }) => {
                       padding: "10px 0",
                     }}
                   >
-                    <Title level={2} style={{ margin: 0 }}>
+                    <Title level={4} style={{ margin: 0 }}>
                       {product.name}
                     </Title>
                     <Button
@@ -534,7 +570,7 @@ const SimulationChangeOverallView = ({ product }) => {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      <Title level={2} style={{ margin: 0 }}>
+                      <Title level={4} style={{ margin: 0 }}>
                         {simulationName}
                       </Title>
                       <Button
@@ -560,7 +596,7 @@ const SimulationChangeOverallView = ({ product }) => {
                         fontSize: "16px",
                       }}
                       // TBD: Add onClick handler
-                      //onClick={handleSaveSimulation}
+                      onClick={handleSaveSimulation}
                     >
                       Save Simulation
                     </Button>

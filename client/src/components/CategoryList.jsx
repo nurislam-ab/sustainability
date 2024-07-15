@@ -120,6 +120,7 @@ const CategoryList = forwardRef((props, ref) => {
           />
         </Space>
       ),
+      width: 120,
     },
   ];
 

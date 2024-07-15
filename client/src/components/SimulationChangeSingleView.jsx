@@ -226,7 +226,7 @@ const ComponentTree = ({ product }) => {
                       padding: "10px 0",
                     }}
                   >
-                    <Title level={2} style={{ margin: 0 }}>
+                    <Title level={4} style={{ margin: 0 }}>
                       {product.name}
                     </Title>
                     <Button
@@ -278,7 +278,7 @@ const ComponentTree = ({ product }) => {
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center" }}>
-                      <Title level={2} style={{ margin: 0 }}>
+                      <Title level={4} style={{ margin: 0 }}>
                         {simulationName}
                       </Title>
                       <Button

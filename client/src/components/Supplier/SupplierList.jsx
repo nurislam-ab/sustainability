@@ -126,6 +126,7 @@ const SupplierList = forwardRef((props, ref) => {
           />
         </Space>
       ),
+      width: 120,
     },
   ];
 
