@@ -37,6 +37,10 @@ const Material = sequelize.define(
       type: DataTypes.STRING,
       allowNull: true,
     },
+    original_category: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
   },
   {
     tableName: "Materials",

@@ -85,6 +85,10 @@ const Simulation = sequelize.define(
         this.setDataValue("materialAdjustedData", JSON.stringify(value));
       },
     },
+    original_product: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
   },
   {
     tableName: "Simulations",
