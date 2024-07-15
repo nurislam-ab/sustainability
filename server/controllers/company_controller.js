@@ -1,5 +1,6 @@
 import CompanyProfile from "../models/CompanyProfile.js";
-
+import { Op } from "sequelize";
+import Product from "../models/Product.js";
 // controllers/company_controller.js
 
 export const getCompanyById = async (req, res) => {
@@ -85,4 +86,72 @@ export const checkCompanyName = async (req, res) => {
     console.error("Error checking company name:", error);
     res.status(500).json({ message: error.message });
   }
+};
+
+// Bulk delete companies function
+export const bulkDeleteCompanies = async (req, res) => {
+  const companyIds = req.body.ids;
+
+  try {
+    // Find the "Other" company
+    const otherCompany = await CompanyProfile.findOne({
+      where: { name: "Other" },
+    });
+
+    if (!otherCompany) {
+      return res.status(400).json({ error: '"Other" company not found' });
+    }
+
+    // Filter out the "Other" company from the delete list
+    const filteredCompanyIds = companyIds.filter(
+      (id) => id !== otherCompany.id
+    );
+
+    if (filteredCompanyIds.length === 0) {
+      return res.status(400).json({ error: "No valid companies to delete" });
+    }
+
+    // Reassign any related records to the "Other" company before deleting
+    await reassignRelatedRecordsToOtherCompany(
+      filteredCompanyIds,
+      otherCompany.id
+    );
+
+    // Delete the filtered companies
+    const result = await CompanyProfile.destroy({
+      where: {
+        id: {
+          [Op.in]: filteredCompanyIds,
+        },
+      },
+    });
+
+    if (result) {
+      res.status(200).json({ message: "Companies deleted successfully" });
+    } else {
+      res.status(500).json({ error: "Failed to delete companies" });
+    }
+  } catch (error) {
+    console.error("Failed to delete companies:", error);
+    res.status(500).json({ error: "Failed to delete companies" });
+  }
+};
+
+const reassignRelatedRecordsToOtherCompany = async (
+  companyIds,
+  otherCompanyId
+) => {
+  // Example of reassigning related records, adjust according to your actual relationships
+  await Product.update(
+    { company_id: otherCompanyId },
+    {
+      where: {
+        company_id: {
+          [Op.in]: companyIds,
+        },
+      },
+    }
+  );
+
+  // Add more reassignments if necessary for other related models
 };
