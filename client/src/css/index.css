@@ -64,6 +64,28 @@ button {
   /* background-color: rgb(0, 39, 102) !important; */
 }
 
+button[disabled] {
+  background-color: transparent !important;
+  /* Grey background */
+  color: #666 !important;
+  /* Grey text color */
+  cursor: not-allowed;
+  /* Shows a not-allowed cursor */
+  opacity: 0.6;
+  /* Make it slightly transparent */
+}
+
+button[disabled]:hover {
+  background-color: transparent !important;
+  /* Grey background */
+  color: #666 !important;
+  /* Grey text color */
+  cursor: not-allowed;
+  /* Shows a not-allowed cursor */
+  opacity: 0.6;
+  /* Make it slightly transparent */
+}
+
 .ant-modal-footer {
   display: flex;
   justify-content: space-between
@@ -81,6 +103,7 @@ button {
   padding: 20px 15px;
   display: flex;
   align-items: center;
+  text-align: center;
 }
 
 .ant-pagination-item-active {

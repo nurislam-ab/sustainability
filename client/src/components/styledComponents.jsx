@@ -6,6 +6,16 @@ const ButtonsWrapper = styled.div`
   gap: 15px;
 `;
 
+const ChangeButton = styled(Button)`
+  background-color: transparent !important;
+  border: 2px solid #002766 !important;
+
+  &:hover {
+    background-color: #002766 !important;
+    color: #fff !important;
+  }
+`;
+
 const PageHeader = styled.div`
   display: flex;
   justify-content: space-between;
@@ -44,7 +54,7 @@ const FooterContent = styled.div`
 `;
 
 const FooterButton = styled(Button)`
-  background-color: #ffd700 !important;
+  background-color: #ff4d4f !important;
   color: #fff !important;
   padding: 25px 10px;
   display: flex;
@@ -52,10 +62,10 @@ const FooterButton = styled(Button)`
   border: 2px solid transparent;
 
   &:hover {
-    color: #ffd700 !important;
+    color: #ff4d4f !important;
     background-color: #fff !important;
-    border-color: #ffd700 !important;
-    border: 2px solid #ffd700;
+    border-color: #ff4d4f !important;
+    border: 2px solid #ff4d4f;
   }
 `;
 
@@ -126,9 +136,28 @@ const CollapseWrapper = styled.div`
   border-radius: 5px;
 `;
 
+const MaterialListContainer = styled.div`
+  position: relative;
+  margin: 0 auto;
+`;
+
+const CategoryListContainer = styled.div`
+  position: relative;
+  margin: 0 auto;
+`;
+
+const MaterialCategoryListContainer = styled.div`
+  position: relative;
+  margin: 0 auto;
+`;
+
 export {
+  CategoryListContainer,
+  MaterialListContainer,
+  MaterialCategoryListContainer,
   ButtonsWrapper,
   PageHeader,
+  ChangeButton,
   FooterContainer,
   FooterContent,
   FooterButton,

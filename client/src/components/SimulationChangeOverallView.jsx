@@ -45,6 +45,7 @@ import {
 
 import moment from "moment";
 import { api } from "../utils/api";
+import { ChangeButton } from "./styledComponents.jsx";
 
 const { Header, Content } = Layout;
 const { Title } = Typography;
@@ -514,7 +515,7 @@ const SimulationChangeOverallView = ({ product }) => {
                     <Title level={4} style={{ margin: 0 }}>
                       {product.name}
                     </Title>
-                    <Button
+                    <ChangeButton
                       onClick={() => window.location.reload()}
                       type="primary"
                       style={{
@@ -525,7 +526,7 @@ const SimulationChangeOverallView = ({ product }) => {
                       }}
                     >
                       Change product
-                    </Button>
+                    </ChangeButton>
                   </div>
 
                   <SimulationPcfOverviewCard

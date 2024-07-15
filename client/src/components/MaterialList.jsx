@@ -8,7 +8,18 @@ import { Table, Button, Space, message, Checkbox } from "antd";
 import { EditOutlined, DeleteOutlined, CloseOutlined } from "@ant-design/icons";
 import MaterialModal from "./MaterialModal";
 import { api } from "../utils/api";
-import styled from "styled-components";
+
+import {
+  FooterButton,
+  FooterContainer,
+  FooterContent,
+  CollapseWrapper,
+  ExpandedContent,
+  ExpandedItem,
+  DeleteButton,
+  ClpExpButton,
+  MaterialListContainer,
+} from "./styledComponents";
 
 const MaterialList = forwardRef(({ onSelectMaterial }, ref) => {
   const [materials, setMaterials] = useState([]);
@@ -220,115 +231,3 @@ const MaterialList = forwardRef(({ onSelectMaterial }, ref) => {
 });
 
 export default MaterialList;
-
-const MaterialListContainer = styled.div`
-  position: relative;
-  margin: 0 auto;
-`;
-
-const FooterContainer = styled.div`
-  position: sticky;
-  color: white;
-  padding: 18px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 1000;
-  transition: height 0.3s;
-  max-width: 768px;
-  margin: 0 auto;
-  bottom: 15px;
-  left: 0;
-  right: 0;
-  border-radius: 10px;
-`;
-
-const FooterContent = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: start;
-  width: 100%;
-`;
-
-const CollapseWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  background: #002766;
-  padding: 10px;
-  margin-left: 10px;
-  border-radius: 5px;
-`;
-
-const ExpandedContent = styled.div`
-  margin-top: 10px;
-  display: block;
-  padding: 10px;
-  width: 100%;
-  max-width: 768px;
-  max-height: 360px;
-  overflow-y: auto;
-  background: rgba(0, 39, 102, 0.062); // semi-transparent background
-  backdrop-filter: blur(10px); // blur effect
-  border-radius: 5px;
-`;
-
-const ExpandedItem = styled.li`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 5px;
-  list-style: none;
-  color: #2c3e50;
-  border-bottom: 1px solid rgba(0, 39, 102, 0.1);
-  padding-bottom: 5px;
-`;
-
-const FooterButton = styled(Button)`
-  background-color: #ffd700 !important;
-  color: #fff !important;
-  padding: 25px 10px;
-  display: flex;
-  align-items: center;
-  border: 2px solid transparent;
-
-  &:hover {
-    color: #ffd700 !important;
-    background-color: #fff !important;
-    border-color: #ffd700 !important;
-    border: 2px solid #ffd700;
-  }
-`;
-
-const DeleteButton = styled(Button)`
-  color: #ff4d4f !important;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  border: 2px solid transparent;
-  transition: 0.3s;
-  border-radius: 0;
-
-  &:hover {
-    color: #fff !important;
-    border-bottom: 2px solid #ff4d4f !important;
-    background-color: transparent !important;
-  }
-`;
-
-const ClpExpButton = styled(Button)`
-  color: #fff !important;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  border: 2px solid transparent;
-  transition: 0.3s;
-  border-radius: 0;
-
-  &:hover {
-    color: #fff !important;
-    border-bottom: 2px solid #fff !important;
-    background-color: transparent !important;
-  }
-`;

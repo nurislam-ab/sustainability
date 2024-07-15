@@ -13,7 +13,6 @@ import {
   fetchMaterialCategories,
   deleteCategoriesBulk,
 } from "../store/actions/materialCategoryActions";
-import styled from "styled-components";
 
 import {
   FooterContainer,
@@ -24,6 +23,7 @@ import {
   ExpandedContent,
   ExpandedItem,
   CollapseWrapper,
+  MaterialCategoryListContainer,
 } from "../components/styledComponents";
 
 const MaterialCategoryList = forwardRef(({ onSelectCategory }, ref) => {
@@ -230,8 +230,3 @@ const MaterialCategoryList = forwardRef(({ onSelectCategory }, ref) => {
 });
 
 export default MaterialCategoryList;
-
-const MaterialCategoryListContainer = styled.div`
-  position: relative;
-  margin: 0 auto;
-`;

@@ -17,7 +17,7 @@ import {
   deleteCompaniesBulk,
 } from "../store/actions/companyActions";
 import styled from "styled-components";
-import { PageHeader } from "../components/styledComponents";
+import { ButtonsWrapper, PageHeader } from "../components/styledComponents";
 
 const { Content } = Layout;
 
@@ -166,22 +166,24 @@ const SettingsPage = () => {
     <Layout>
       <PageHeader>
         <h1>Settings</h1>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => handleSelectCompany(null)}
-          style={{ marginBottom: "16px" }}
-        >
-          Add New Company
-        </Button>
-        <Button
-          type="primary"
-          icon={<UploadOutlined />}
-          onClick={() => setIsImportModalVisible(true)}
-          style={{ marginBottom: "16px", marginLeft: "10px" }}
-        >
-          Import Companies
-        </Button>
+        <ButtonsWrapper>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => handleSelectCompany(null)}
+            style={{ marginBottom: "16px" }}
+          >
+            Add New Company
+          </Button>
+          <Button
+            type="primary"
+            icon={<UploadOutlined />}
+            onClick={() => setIsImportModalVisible(true)}
+            style={{ marginBottom: "16px", marginLeft: "10px" }}
+          >
+            Import Companies
+          </Button>
+        </ButtonsWrapper>
       </PageHeader>
       <Content>
         <div>

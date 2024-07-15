@@ -13,6 +13,7 @@ import {
   Checkbox,
   message,
   Tag,
+  Layout,
 } from "antd";
 import {
   EditOutlined,
@@ -31,7 +32,18 @@ import { fetchProductCategories } from "../store/actions/productCategoryActions"
 import { AdminContext } from "../AdminContext";
 import ImagePlaceholder from "../assets/Placeholder.svg";
 import { api } from "../utils/api";
-import { PageHeader } from "../components/styledComponents";
+import {
+  ButtonsWrapper,
+  PageHeader,
+  DeleteButton,
+  FooterButton,
+  FooterContainer,
+  FooterContent,
+  CollapseWrapper,
+  ExpandedContent,
+  ExpandedItem,
+  ClpExpButton,
+} from "../components/styledComponents";
 import ImportModal from "../components/ImportModal";
 
 const { Option } = Select;
@@ -53,7 +65,6 @@ const FiltersContainer = styled.div`
   display: flex;
   gap: 20px;
   align-items: center;
-
   background: #fff;
   padding: 15px 20px;
   color: #002766;
@@ -82,7 +93,7 @@ const ProductImage = styled.img`
   object-fit: cover;
 `;
 
-const DeleteButton = styled(Button)`
+const ProductDeleteBtn = styled(Button)`
   background-color: #ff4d4f !important;
   color: #fff !important;
 
@@ -108,102 +119,6 @@ const StyledRow = styled(Row)`
   margin-top: 30px;
 `;
 
-const ProductListContainer = styled.div`
-  position: relative;
-  margin: 0 auto;
-`;
-
-const FooterContainer = styled.div`
-  position: sticky;
-  color: white;
-  padding: 18px 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  z-index: 1000;
-  transition: height 0.3s;
-  max-width: 768px;
-  margin: 0 auto;
-  bottom: 15px;
-  left: 0;
-  right: 0;
-  border-radius: 10px;
-`;
-
-const FooterContent = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: start;
-  width: 100%;
-`;
-
-const CollapseWrapper = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  background: #002766;
-  padding: 10px;
-  margin-left: 10px;
-  border-radius: 5px;
-`;
-
-const ExpandedContent = styled.div`
-  margin-top: 10px;
-  display: block;
-  padding: 10px;
-  width: 100%;
-  max-width: 768px;
-  max-height: 360px;
-  overflow-y: auto;
-  background: rgba(0, 39, 102, 0.062); // semi-transparent background
-  backdrop-filter: blur(10px); // blur effect
-  border-radius: 5px;
-`;
-
-const ExpandedItem = styled.li`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 5px;
-  list-style: none;
-  color: #2c3e50;
-  border-bottom: 1px solid rgba(0, 39, 102, 0.1);
-  padding-bottom: 5px;
-`;
-
-const FooterButton = styled(Button)`
-  background-color: #ffd700 !important;
-  color: #fff !important;
-  padding: 25px 10px;
-  display: flex;
-  align-items: center;
-  border: 2px solid transparent;
-
-  &:hover {
-    color: #ffd700 !important;
-    background-color: #fff !important;
-    border-color: #ffd700 !important;
-    border: 2px solid #ffd700;
-  }
-`;
-
-const ClpExpButton = styled(Button)`
-  color: #fff !important;
-  padding: 0;
-  display: flex;
-  align-items: center;
-  border: 2px solid transparent;
-  transition: 0.3s;
-  border-radius: 0;
-
-  &:hover {
-    color: #fff !important;
-    border-bottom: 2px solid #fff !important;
-    background-color: transparent !important;
-  }
-`;
-
 const ProductList = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -226,7 +141,6 @@ const ProductList = () => {
   const [isListView, setIsListView] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [isExpanded, setIsExpanded] = useState(false);
-  const materialListRef = useRef();
 
   useEffect(() => {
     dispatch(fetchProducts());
@@ -383,31 +297,31 @@ const ProductList = () => {
           >
             View
           </Button>
-          <DeleteButton
+          <ProductDeleteBtn
             type="danger"
             icon={<DeleteOutlined />}
             onClick={() => handleDelete(record.id)}
           >
             Delete
-          </DeleteButton>
+          </ProductDeleteBtn>
         </Space>
       ),
     },
   ];
 
   return (
-    <>
+    <Layout>
       <PageHeader>
         <h1>Products</h1>
-        <div>
+        <ButtonsWrapper>
           <Button
             type="primary"
             icon={<UploadOutlined />}
             onClick={() => setImportModalVisible(true)}
           >
-            Import Categories
+            Import Products
           </Button>
-        </div>
+        </ButtonsWrapper>
       </PageHeader>
 
       <FiltersContainer>
@@ -495,13 +409,13 @@ const ProductList = () => {
                     >
                       View
                     </Button>,
-                    <DeleteButton
+                    <ProductDeleteBtn
                       type="danger"
                       icon={<DeleteOutlined />}
                       onClick={() => handleDelete(product.id)}
                     >
                       Delete
-                    </DeleteButton>,
+                    </ProductDeleteBtn>,
                   ]}
                 >
                   <StyledTag>
@@ -570,7 +484,7 @@ const ProductList = () => {
           </FooterContainer>
         )}
       </Container>
-    </>
+    </Layout>
   );
 };
 

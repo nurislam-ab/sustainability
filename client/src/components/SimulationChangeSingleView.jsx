@@ -21,6 +21,7 @@ import {
   setMaterialChartData,
   setComponentChartData,
 } from "../utils/SimulationUtils";
+import { ChangeButton } from "./styledComponents.jsx";
 
 const { Content } = Layout;
 const { Title } = Typography;
@@ -229,7 +230,7 @@ const ComponentTree = ({ product }) => {
                     <Title level={4} style={{ margin: 0 }}>
                       {product.name}
                     </Title>
-                    <Button
+                    <ChangeButton
                       onClick={() => window.location.reload()}
                       type="primary"
                       style={{
@@ -240,7 +241,7 @@ const ComponentTree = ({ product }) => {
                       }}
                     >
                       Change product
-                    </Button>
+                    </ChangeButton>
                   </div>
                   <SimulationPcfOverviewCard
                     product={product}
