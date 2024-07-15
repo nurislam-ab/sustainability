@@ -93,7 +93,7 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
           >
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="name" tick={{ fontSize: 12 }}>
-              <Label value="Materials" offset={0} position="insideBottom" />
+              <Label value="Components" offset={0} position="insideBottom" />
               {data.map((entry, index) => (
                 <text
                   key={`tick-${index}`}
@@ -154,7 +154,7 @@ const WaterfallChartComponents = ({ originalData, adjustedData }) => {
                   return (
                     <text
                       x={x + 30}
-                      y= {70} // Adjust y to position above the top of the graph
+                      y={70} // Adjust y to position above the top of the graph
                       fill={fillColor}
                       fontSize={14}
                       textAnchor="middle"
