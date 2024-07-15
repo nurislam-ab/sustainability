@@ -2,10 +2,10 @@ import multer from "multer";
 import path from "path";
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
+  destination: function (req, file, cb) {
     cb(null, "uploads/");
   },
-  filename: (req, file, cb) => {
+  filename: function (req, file, cb) {
     cb(null, `${Date.now()}-${file.originalname}`);
   },
 });
@@ -27,4 +27,21 @@ const uploadImage = multer({
   },
 });
 
-export default uploadImage;
+const uploadFiles = multer({
+  storage: storage,
+  fileFilter: (req, file, cb) => {
+    const fileTypes = /csv|excel|json|xlsx/;
+    const extname = fileTypes.test(
+      path.extname(file.originalname).toLowerCase()
+    );
+    const mimetype = fileTypes.test(file.mimetype);
+
+    if (extname && mimetype) {
+      return cb(null, true);
+    } else {
+      cb(new Error("Only .csv, .xlsx, and .json files are allowed!"));
+    }
+  },
+});
+
+export { uploadFiles, uploadImage };
