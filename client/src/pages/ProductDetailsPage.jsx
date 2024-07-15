@@ -37,16 +37,6 @@ const ProductDetailsPage = () => {
     }
   };
 
-  const handleGlobalSave = async () => {
-    try {
-      // Here you can include the logic to handle saving product details if needed
-      setIsChanged(false);
-      message.success("Product and components saved successfully");
-    } catch (error) {
-      message.error("Failed to save product and components");
-    }
-  };
-
   const [components, setComponents] = useState([]); // Components of the product
   const [expandedKeys, setExpandedKeys] = useState([]); // Keys of the expanded tree nodes
 

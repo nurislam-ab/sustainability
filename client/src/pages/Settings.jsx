@@ -5,9 +5,11 @@ import {
   DeleteOutlined,
   PlusOutlined,
   CloseOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import { AdminContext } from "../AdminContext";
 import CompanyModal from "../components/CompanyModal";
+import ImportModal from "../components/ImportModal"; // Make sure ImportModal is imported
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchCompanies,
@@ -27,6 +29,7 @@ const SettingsPage = () => {
   const [selectedCompany, setSelectedCompany] = useState(null);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isImportModalVisible, setIsImportModalVisible] = useState(false); // State for ImportModal visibility
 
   useEffect(() => {
     if (isAdmin) {
@@ -170,6 +173,14 @@ const SettingsPage = () => {
         >
           Add New Company
         </Button>
+        <Button
+          type="primary"
+          icon={<UploadOutlined />}
+          onClick={() => setIsImportModalVisible(true)}
+          style={{ marginBottom: "16px", marginLeft: "10px" }}
+        >
+          Import Companies
+        </Button>
       </PageHeader>
       <Content>
         <div>
@@ -244,6 +255,12 @@ const SettingsPage = () => {
                 visible={modalVisible}
                 onClose={handleCloseModal}
                 company={selectedCompany}
+              />
+              <ImportModal
+                visible={isImportModalVisible}
+                onClose={() => setIsImportModalVisible(false)}
+                model="companies"
+                onUploadSuccess={() => dispatch(fetchCompanies())}
               />
             </div>
           )}

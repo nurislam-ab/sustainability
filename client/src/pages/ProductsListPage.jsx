@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from "react";
+import React, { useState, useEffect, useContext, useRef } from "react";
 import styled from "styled-components";
 import {
   Button,
@@ -21,7 +21,7 @@ import {
   CloseOutlined,
   AppstoreOutlined,
   UnorderedListOutlined,
-  FilterOutlined,
+  UploadOutlined,
 } from "@ant-design/icons";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
@@ -31,6 +31,8 @@ import { fetchProductCategories } from "../store/actions/productCategoryActions"
 import { AdminContext } from "../AdminContext";
 import ImagePlaceholder from "../assets/Placeholder.svg";
 import { api } from "../utils/api";
+import { PageHeader } from "../components/styledComponents";
+import ImportModal from "../components/ImportModal";
 
 const { Option } = Select;
 const { Search } = Input;
@@ -44,35 +46,19 @@ const ViewSwitcher = styled.div`
 
 const Container = styled.div`
   padding: 20px;
-  background-color: #f9f9f9;
-`;
-
-const PageHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-
-  background: #fff;
-  padding: 0;
-  align-items: center;
-  color: #002766;
-
-  border-radius: 5px;
-`;
-
-const RowContainer = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  margin-top: 10px;
+  background-color: #fff;
 `;
 
 const FiltersContainer = styled.div`
   display: flex;
   gap: 20px;
   align-items: center;
+
+  background: #fff;
+  padding: 15px 20px;
+  color: #002766;
+  border-radius: 5px;
+  margin-bottom: 10px;
 `;
 
 const SortLabel = styled.span`
@@ -83,10 +69,28 @@ const FilterLabel = styled.span`
   margin-right: 5px;
 `;
 
+const ProductCard = styled(Card)`
+  .ant-card-cover {
+    margin-top: 0px;
+    margin-inline-start: 0px;
+    margin-inline-end: 0px;
+  }
+`;
 const ProductImage = styled.img`
   width: 100%;
   height: 200px;
   object-fit: cover;
+`;
+
+const DeleteButton = styled(Button)`
+  background-color: #ff4d4f !important;
+  color: #fff !important;
+
+  &:hover {
+    background-color: #fff !important;
+    color: #ff4d4f !important;
+    border-color: #ff4d4f !important;
+  }
 `;
 
 const StyledTag = styled(Tag)`
@@ -104,10 +108,107 @@ const StyledRow = styled(Row)`
   margin-top: 30px;
 `;
 
+const ProductListContainer = styled.div`
+  position: relative;
+  margin: 0 auto;
+`;
+
+const FooterContainer = styled.div`
+  position: sticky;
+  color: white;
+  padding: 18px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 1000;
+  transition: height 0.3s;
+  max-width: 768px;
+  margin: 0 auto;
+  bottom: 15px;
+  left: 0;
+  right: 0;
+  border-radius: 10px;
+`;
+
+const FooterContent = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: start;
+  width: 100%;
+`;
+
+const CollapseWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: #002766;
+  padding: 10px;
+  margin-left: 10px;
+  border-radius: 5px;
+`;
+
+const ExpandedContent = styled.div`
+  margin-top: 10px;
+  display: block;
+  padding: 10px;
+  width: 100%;
+  max-width: 768px;
+  max-height: 360px;
+  overflow-y: auto;
+  background: rgba(0, 39, 102, 0.062); // semi-transparent background
+  backdrop-filter: blur(10px); // blur effect
+  border-radius: 5px;
+`;
+
+const ExpandedItem = styled.li`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  list-style: none;
+  color: #2c3e50;
+  border-bottom: 1px solid rgba(0, 39, 102, 0.1);
+  padding-bottom: 5px;
+`;
+
+const FooterButton = styled(Button)`
+  background-color: #ffd700 !important;
+  color: #fff !important;
+  padding: 25px 10px;
+  display: flex;
+  align-items: center;
+  border: 2px solid transparent;
+
+  &:hover {
+    color: #ffd700 !important;
+    background-color: #fff !important;
+    border-color: #ffd700 !important;
+    border: 2px solid #ffd700;
+  }
+`;
+
+const ClpExpButton = styled(Button)`
+  color: #fff !important;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  border: 2px solid transparent;
+  transition: 0.3s;
+  border-radius: 0;
+
+  &:hover {
+    color: #fff !important;
+    border-bottom: 2px solid #fff !important;
+    background-color: transparent !important;
+  }
+`;
+
 const ProductList = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { selectedCompanyId } = useContext(AdminContext);
+  const [importModalVisible, setImportModalVisible] = useState(false);
 
   const { products: allProducts, loading: productsLoading } = useSelector(
     (state) => state.products
@@ -122,9 +223,10 @@ const ProductList = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [sortOrder, setSortOrder] = useState("date_modified_desc");
   const [dateRange, setDateRange] = useState([]);
-  const [isListView, setIsListView] = useState(true);
+  const [isListView, setIsListView] = useState(false);
   const [selectedRowKeys, setSelectedRowKeys] = useState([]);
   const [isExpanded, setIsExpanded] = useState(false);
+  const materialListRef = useRef();
 
   useEffect(() => {
     dispatch(fetchProducts());
@@ -232,13 +334,15 @@ const ProductList = () => {
     setSelectedRowKeys(selectedRowKeys.filter((key) => key !== id));
   };
 
-  const handleBulkDelete = () => {
-    const updatedProducts = allProducts.filter(
-      (product) => !selectedRowKeys.includes(product.id)
-    );
-    dispatch({ type: "SET_PRODUCTS", payload: updatedProducts });
-    setSelectedRowKeys([]);
-    message.success("Selected products deleted successfully");
+  const handleBulkDelete = async () => {
+    try {
+      await api.post("/products/bulk-delete", { ids: selectedRowKeys });
+      message.success("Selected products deleted successfully");
+      dispatch(fetchProducts()); // Refresh the product list
+      setSelectedRowKeys([]);
+    } catch (error) {
+      message.error("Failed to delete selected products");
+    }
   };
 
   const handleDelete = async (productId) => {
@@ -246,6 +350,7 @@ const ProductList = () => {
     try {
       await api.delete(`/products/${productId}`);
       message.success("Product and its components deleted successfully!");
+      dispatch(fetchProducts());
     } catch (error) {
       message.error("Deletion failed.");
       console.error("Deletion Error:", error);
@@ -265,9 +370,6 @@ const ProductList = () => {
     },
     { title: "Product Name", dataIndex: "name", key: "name" },
     { title: "Product Category", dataIndex: "category", key: "category" },
-    { title: "Quantity", dataIndex: "quantity", key: "quantity" },
-    { title: "Views", dataIndex: "views", key: "views" },
-    { title: "Status", dataIndex: "status", key: "status" },
     {
       title: "Action",
       key: "action",
@@ -277,16 +379,17 @@ const ProductList = () => {
             type="primary"
             icon={<EditOutlined />}
             style={{ marginRight: 10 }}
+            onClick={() => navigate(`/products/${record.id}`)}
           >
-            Edit
+            View
           </Button>
-          <Button
+          <DeleteButton
             type="danger"
             icon={<DeleteOutlined />}
-            onClick={() => handleRemoveSelection(record.id)}
+            onClick={() => handleDelete(record.id)}
           >
             Delete
-          </Button>
+          </DeleteButton>
         </Space>
       ),
     },
@@ -296,16 +399,18 @@ const ProductList = () => {
     <>
       <PageHeader>
         <h1>Products</h1>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={() => navigate("/add-product")}
-        >
-          Add Product
-        </Button>
+        <div>
+          <Button
+            type="primary"
+            icon={<UploadOutlined />}
+            onClick={() => setImportModalVisible(true)}
+          >
+            Import Categories
+          </Button>
+        </div>
       </PageHeader>
 
-      <RowContainer>
+      <FiltersContainer>
         <ViewSwitcher>
           <Button
             icon={<UnorderedListOutlined />}
@@ -316,14 +421,12 @@ const ProductList = () => {
             onClick={() => setIsListView(false)}
           />
         </ViewSwitcher>
+
         <Search
           placeholder="Search products"
           onSearch={handleSearch}
-          style={{ width: 200 }}
+          style={{ width: 300 }}
         />
-      </RowContainer>
-
-      <FiltersContainer>
         <div>
           <FilterLabel>Category:</FilterLabel>
           <Select
@@ -372,7 +475,7 @@ const ProductList = () => {
           <StyledRow gutter={[16, 16]}>
             {filteredProducts.map((product) => (
               <Col key={product.id} span={8}>
-                <Card
+                <ProductCard
                   cover={
                     <ProductImage
                       src={
@@ -388,67 +491,83 @@ const ProductList = () => {
                       type="primary"
                       icon={<EditOutlined />}
                       style={{ marginRight: 10 }}
-                      onClick={() => navigate(`/edit-product/${product.id}`)}
+                      onClick={() => navigate(`/products/${product.id}`)}
                     >
-                      Edit
+                      View
                     </Button>,
-                    <Button
+                    <DeleteButton
                       type="danger"
                       icon={<DeleteOutlined />}
                       onClick={() => handleDelete(product.id)}
                     >
                       Delete
-                    </Button>,
+                    </DeleteButton>,
                   ]}
                 >
                   <StyledTag>
                     {product.productCategory?.name ?? "No category"}{" "}
                   </StyledTag>
                   <Card.Meta title={product.name} />
-                </Card>
+                </ProductCard>
               </Col>
             ))}
           </StyledRow>
         )}
+        <ImportModal
+          visible={importModalVisible}
+          onClose={() => setImportModalVisible(false)}
+          model="products"
+          companyId={selectedCompanyId}
+          onUploadSuccess={() => dispatch(fetchProducts())}
+        />
 
         {selectedRowKeys.length > 0 && (
-          <div className="footer">
-            <p>
-              {selectedRowKeys.length} item
-              {selectedRowKeys.length > 1 ? "s" : ""} selected
-              <Button type="link" onClick={() => setIsExpanded(!isExpanded)}>
-                {isExpanded ? "Collapse" : "Expand"}
-              </Button>
-              <Button type="link" onClick={handleClearSelection}>
-                Clear Selection
-              </Button>
-            </p>
-            {isExpanded && (
-              <div>
-                <ul>
-                  {products
-                    .filter((product) => selectedRowKeys.includes(product.id))
-                    .map((product) => (
-                      <li key={product.id}>
-                        {product.name}
-                        <Button
-                          type="link"
-                          icon={<CloseOutlined />}
-                          onClick={() => handleDelete(product.id)}
-                        />
-                      </li>
-                    ))}
-                </ul>
-                <Button
+          <FooterContainer expanded={isExpanded}>
+            <FooterContent>
+              <FooterButton
+                type="link"
+                icon={<CloseOutlined />}
+                onClick={handleClearSelection}
+              >
+                Clear selection
+              </FooterButton>
+              <CollapseWrapper>
+                <span>Selected: {selectedRowKeys.length}</span>
+
+                <DeleteButton
                   type="danger"
                   icon={<DeleteOutlined />}
                   onClick={handleBulkDelete}
                 >
                   Delete selected items
-                </Button>
-              </div>
+                </DeleteButton>
+                <ClpExpButton
+                  type="link"
+                  onClick={() => setIsExpanded(!isExpanded)}
+                >
+                  {isExpanded ? "Collapse" : "Expand"}
+                </ClpExpButton>
+              </CollapseWrapper>
+            </FooterContent>
+            {isExpanded && (
+              <ExpandedContent>
+                <ul>
+                  {filteredProducts
+                    .filter((product) => selectedRowKeys.includes(product.id))
+                    .map((product) => (
+                      <ExpandedItem key={product.id}>
+                        {product.name}
+                        <Button
+                          type="link"
+                          icon={<CloseOutlined />}
+                          onClick={() => handleRemoveSelection(product.id)}
+                        />
+                      </ExpandedItem>
+                    ))}
+                </ul>
+              </ExpandedContent>
             )}
-          </div>
+          </FooterContainer>
         )}
       </Container>
     </>

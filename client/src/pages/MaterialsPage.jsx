@@ -2,16 +2,19 @@ import React, { useState, useRef } from "react";
 import { Layout, Button } from "antd";
 import MaterialList from "../components/MaterialList";
 import MaterialView from "../components/MaterialView";
-import { PlusOutlined } from "@ant-design/icons";
+import { PlusOutlined, UploadOutlined } from "@ant-design/icons";
 import MaterialModal from "../components/MaterialModal";
 import { PageHeader } from "../components/styledComponents";
+import ImportModal from "../components/ImportModal";
+import { ButtonsWrapper } from "../components/styledComponents";
 
-const { Header, Content } = Layout;
+const { Content } = Layout;
 
 const MaterialsPage = () => {
   const [selectedMaterial, setSelectedMaterial] = useState(null);
   const [isModalVisible, setIsModalVisible] = useState(false);
   const materialListRef = useRef();
+  const [importModalVisible, setImportModalVisible] = useState(false);
 
   const handleAddMaterial = () => {
     setSelectedMaterial(null);
@@ -30,13 +33,22 @@ const MaterialsPage = () => {
     <Layout>
       <PageHeader>
         <h1>Materials</h1>
-        <Button
-          type="primary"
-          icon={<PlusOutlined />}
-          onClick={handleAddMaterial}
-        >
-          Add New Material
-        </Button>
+        <ButtonsWrapper>
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={handleAddMaterial}
+          >
+            Add New Material
+          </Button>
+          <Button
+            type="primary"
+            icon={<UploadOutlined />}
+            onClick={() => setImportModalVisible(true)}
+          >
+            Import Materials
+          </Button>
+        </ButtonsWrapper>
       </PageHeader>
       <Content style={{ padding: "20px" }}>
         {!selectedMaterial ? (
@@ -51,6 +63,12 @@ const MaterialsPage = () => {
           />
         )}
       </Content>
+      <ImportModal
+        visible={importModalVisible}
+        onClose={() => setImportModalVisible(false)}
+        model="materials"
+        onUploadSuccess={() => materialListRef.current.fetchMaterials()}
+      />
       {isModalVisible && (
         <MaterialModal
           visible={isModalVisible}
