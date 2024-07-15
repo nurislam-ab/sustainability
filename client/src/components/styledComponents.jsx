@@ -1,6 +1,11 @@
 import { Button } from "antd";
 import styled from "styled-components";
 
+const ButtonsWrapper = styled.div`
+  display: flex;
+  gap: 15px;
+`;
+
 const PageHeader = styled.div`
   display: flex;
   justify-content: space-between;
@@ -122,6 +127,7 @@ const CollapseWrapper = styled.div`
 `;
 
 export {
+  ButtonsWrapper,
   PageHeader,
   FooterContainer,
   FooterContent,
