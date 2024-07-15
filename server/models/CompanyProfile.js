@@ -1,5 +1,4 @@
-//CompanyProfile.js
-import { DataTypes } from "sequelize";
+import { Sequelize, DataTypes } from "sequelize";
 import sequelize from "../config/database.js";
 
 const CompanyProfile = sequelize.define(
@@ -13,7 +12,7 @@ const CompanyProfile = sequelize.define(
     name: {
       type: DataTypes.STRING,
       allowNull: false,
-      unique: true,
+      unique: true, // Ensure unique constraint
     },
     logo: {
       type: DataTypes.BLOB,
@@ -38,11 +37,33 @@ const CompanyProfile = sequelize.define(
         fields: ["name"],
       },
     ],
-
-    // Optionen
-    timestamps: false, // Deaktiviert createdAt und updatedAt Spalten
-    tableName: "Companies", // Gibt den Tabellennamen explizit an
+    timestamps: true,
+    tableName: "Companies",
   }
 );
+
+async function manageIndexes() {
+  try {
+    // Sync the model to ensure the table structure
+    await CompanyProfile.sync();
+
+    // Check existing indexes
+    const [indexes] = await sequelize.query("SHOW INDEX FROM Companies;");
+
+    // Drop unnecessary indexes
+    for (const index of indexes) {
+      if (index.Key_name !== "PRIMARY" && index.Key_name !== "name") {
+        await sequelize.query(`DROP INDEX ${index.Key_name} ON Companies;`);
+      }
+    }
+
+    // Re-apply unique constraint on the name column if needed
+    await sequelize.query("ALTER TABLE Companies ADD UNIQUE (name);");
+  } catch (error) {
+    console.error("Failed to manage indexes:", error);
+  }
+}
+
+manageIndexes();
 
 export default CompanyProfile;
