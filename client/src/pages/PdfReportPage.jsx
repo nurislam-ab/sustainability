@@ -194,12 +194,12 @@ const PdfReportPage = () => {
         <Row>
           <Col span={24}>
             <div className="centered-big-text">
-              {simulation.total_emissions} kgCO2e
+              {simulation.total_emissions}7246.50 kgCO2e saved
             </div>
             <div className="subheading-container">
               <Title level={5}>
-                corresponds to {simulation.emissions_per_unit} kgCO2e / kg of
-                the product
+                corresponds to {simulation.emissions_per_unit}8.72 kgCO2e / kg
+                of the product
               </Title>
             </div>
           </Col>
