@@ -401,12 +401,18 @@ export const parseTreeData = (
           )}
           {node.is_lowest_hierarchy && showAdjustButton && singleView && (
             <Button
-              size="small"
+              
               className="adjust-button"
               onClick={(e) => {
                 e.stopPropagation();
                 handleAdjustClick(node);
               }}
+              style={{
+                marginLeft: "10px",
+                padding: "5px",
+                display: "inline-block",
+              }}
+
             >
               Adjust
             </Button>
