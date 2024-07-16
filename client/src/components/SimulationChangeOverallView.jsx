@@ -443,7 +443,11 @@ const SimulationChangeOverallView = ({ product }) => {
               </span>
               {!isRightTable ? (
                 <Button
-                  style={{ marginLeft: "10px" }}
+                  style={{
+                    marginLeft: "10px",
+                    padding: "5px",
+                    display: "inline-block",
+                  }}
                   onClick={() => {
                     setChooseModalOpen(true);
                     handleAdjustClick(material);

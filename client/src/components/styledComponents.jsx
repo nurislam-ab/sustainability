@@ -151,7 +151,13 @@ const MaterialCategoryListContainer = styled.div`
   margin: 0 auto;
 `;
 
+const SupplierListContainer = styled.div`
+  position: relative;
+  margin: 0 auto;
+`;
+
 export {
+  SupplierListContainer,
   CategoryListContainer,
   MaterialListContainer,
   MaterialCategoryListContainer,
