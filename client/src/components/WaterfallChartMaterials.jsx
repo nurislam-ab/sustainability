@@ -1,3 +1,10 @@
+/**
+ * WaterfallChartMaterials.jsx
+ * 
+ * This file defines the WaterfallChartMaterials component which renders a waterfall chart
+ * showing CO₂e emissions per material, with adjustments visualized for each material.
+ */
+
 import React from "react";
 import { Card } from "antd";
 import {
@@ -13,7 +20,15 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
-// Helper function to process the data
+/**
+ * processData
+ * 
+ * Processes the original and adjusted data to calculate the necessary values for the waterfall chart.
+ * 
+ * @param {Array} originalData - The original data array.
+ * @param {Array} adjustedData - The adjusted data array.
+ * @returns {Array} The processed data array.
+ */
 const processData = (originalData, adjustedData) => {
   let cumulativeAdjusted = 0;
 
@@ -54,6 +69,17 @@ const processData = (originalData, adjustedData) => {
   });
 };
 
+/**
+ * CustomTooltip
+ * 
+ * Renders a custom tooltip for the chart, showing the original and adjusted CO₂e emissions.
+ * 
+ * @param {Object} props - The component props.
+ * @param {boolean} props.active - Whether the tooltip is active.
+ * @param {Array} props.payload - The data payload for the tooltip.
+ * @param {string} props.label - The label for the tooltip.
+ * @returns {JSX.Element|null} The custom tooltip element or null if not active.
+ */
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     const original = payload.find((item) => item.dataKey === "uv")?.payload
@@ -80,6 +106,16 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
+/**
+ * WaterfallChartMaterials
+ * 
+ * Renders a waterfall chart showing CO₂e emissions per material, with adjustments visualized.
+ * 
+ * @param {Object} props - The component props.
+ * @param {Array} props.originalData - The original data array.
+ * @param {Array} props.adjustedData - The adjusted data array.
+ * @returns {JSX.Element} The WaterfallChartMaterials component.
+ */
 const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
   const data = processData(originalData, adjustedData);
 
@@ -138,7 +174,7 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
                   return (
                     <text
                       x={x + 30}
-                      y= {70} // Adjust y to position above the top of the graph
+                      y={70} // Adjust y to position above the top of the graph
                       fill={fillColor}
                       fontSize={14}
                       textAnchor="middle"

@@ -1,3 +1,10 @@
+/**
+ * WaterfallChartComponents.jsx
+ * 
+ * This file defines the WaterfallChartComponents component which renders a waterfall chart
+ * showing CO₂e emissions per component, with adjustments visualized for each component.
+ */
+
 import React from "react";
 import { Card } from "antd";
 import {
@@ -13,6 +20,15 @@ import {
   ResponsiveContainer,
 } from "recharts";
 
+/**
+ * processData
+ * 
+ * Processes the original and adjusted data to calculate the necessary values for the waterfall chart.
+ * 
+ * @param {Array} originalData - The original data array.
+ * @param {Array} adjustedData - The adjusted data array.
+ * @returns {Array} The processed data array.
+ */
 const processData = (originalData, adjustedData) => {
   let cumulativeAdjusted = 0;
 
@@ -53,6 +69,17 @@ const processData = (originalData, adjustedData) => {
   });
 };
 
+/**
+ * CustomTooltip
+ * 
+ * Renders a custom tooltip for the chart, showing the original and adjusted CO₂e emissions.
+ * 
+ * @param {Object} props - The component props.
+ * @param {boolean} props.active - Whether the tooltip is active.
+ * @param {Array} props.payload - The data payload for the tooltip.
+ * @param {string} props.label - The label for the tooltip.
+ * @returns {JSX.Element|null} The custom tooltip element or null if not active.
+ */
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
     const original = payload.find((item) => item.dataKey === "uv")?.payload
@@ -79,6 +106,16 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
+/**
+ * WaterfallChartComponents
+ * 
+ * Renders a waterfall chart showing CO₂e emissions per component, with adjustments visualized.
+ * 
+ * @param {Object} props - The component props.
+ * @param {Array} props.originalData - The original data array.
+ * @param {Array} props.adjustedData - The adjusted data array.
+ * @returns {JSX.Element} The WaterfallChartComponents component.
+ */
 const WaterfallChartComponents = ({ originalData, adjustedData }) => {
   const data = processData(originalData, adjustedData);
 

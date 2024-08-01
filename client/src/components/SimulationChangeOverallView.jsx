@@ -1,3 +1,10 @@
+/**
+ * SimulationChangeOverallView.jsx
+ * 
+ * This file defines the SimulationChangeOverallView component which handles the simulation of 
+ * changes to the overall product materials, displays the component tree, and shows the Product Carbon Footprint (PCF).
+ */
+
 import React, { useEffect, useState, useContext } from "react";
 import axios from "axios";
 import PropTypes from "prop-types";
@@ -19,7 +26,6 @@ import {
 import {
   DownOutlined,
   UpOutlined,
-  MinusOutlined,
   ArrowUpOutlined,
   ArrowDownOutlined,
   EditOutlined,
@@ -50,6 +56,16 @@ import { ChangeButton } from "./styledComponents.jsx";
 const { Header, Content } = Layout;
 const { Title } = Typography;
 
+/**
+ * SimulationChangeOverallView
+ * 
+ * Handles the simulation of changes to the overall product materials, displays the component tree,
+ * and shows the Product Carbon Footprint (PCF).
+ * 
+ * @param {Object} props - The component props.
+ * @param {Object} props.product - The product object containing id and name.
+ * @returns {JSX.Element} The SimulationChangeOverallView component.
+ */
 const SimulationChangeOverallView = ({ product }) => {
   const { selectedCompanyId } = useContext(AdminContext);
 
@@ -101,7 +117,7 @@ const SimulationChangeOverallView = ({ product }) => {
     console.log("totalMCFValues", totalMCFValues);
     console.log("TotalMCFOriginal", totalMCFOriginal);
     console.log("TotalMCFAdjusted", totalMCFAdjusted);
-    //setMaterialChartData(totalMCFValues, setTotalMCFOriginal, setTotalMCFAdjusted, setMaterialOriginalData, setMaterialAdjustedData);
+
     setComponentChartData(
       components,
       adjustedComponents,
@@ -111,6 +127,13 @@ const SimulationChangeOverallView = ({ product }) => {
     calculateTotalWeight(components, setTotalWeight);
   }, [components, adjustedComponents]);
 
+  /**
+   * fetchProductMaterials
+   * 
+   * Fetches the product materials from the API.
+   * 
+   * @param {string} productId - The ID of the product.
+   */
   const fetchProductMaterials = async (productId) => {
     try {
       const response = await api.get(
@@ -131,24 +154,41 @@ const SimulationChangeOverallView = ({ product }) => {
       // Set the initial state with fetched data without MCF calculation
       setProductMaterials(fetchedProductMaterials);
       setAdjustedProductMaterials(fetchedProductMaterials);
-
-      // Now calculate the MCF
-      // updateMCFForProductMaterials(fetchedProductMaterials);
     } catch (error) {
       message.error("Failed to fetch product materials");
     }
   };
 
-  // Handle tree node expand/collapse
+  /**
+   * handleExpand
+   * 
+   * Handles tree node expand/collapse.
+   * 
+   * @param {Array} keys - Array of expanded keys.
+   */
   const handleExpand = (keys) => {
     setExpandedKeys(keys);
   };
 
+  /**
+   * handleAdjustClick
+   * 
+   * Handles the click event for the adjust button.
+   * 
+   * @param {Object} material - The selected material.
+   */
   const handleAdjustClick = (material) => {
     setSelectedMaterial(material);
     setChooseModalOpen(true);
   };
 
+  /**
+   * handleMaterialSelect
+   * 
+   * Handles the selection of a new material from the modal.
+   * 
+   * @param {Object} newMaterial - The new material object.
+   */
   const handleMaterialSelect = (newMaterial) => {
     const updateComponents = (components) => {
       return components.map((component) => {
@@ -309,6 +349,13 @@ const SimulationChangeOverallView = ({ product }) => {
     setChooseModalOpen(false);
   };
 
+  /**
+   * handleSaveSimulation
+   * 
+   * Handles the saving of the simulation data.
+   * 
+   * @returns {Promise<void>}
+   */
   const handleSaveSimulation = async () => {
     const simulationData = {
       company_id: selectedCompanyId,
@@ -371,6 +418,17 @@ const SimulationChangeOverallView = ({ product }) => {
     )
   );
 
+  /**
+   * SimulationMcfOverviewCard
+   * 
+   * Displays an overview of the Material Carbon Footprint (MCF) for materials, 
+   * including indicators for changes.
+   * 
+   * @param {Object} props - The component props.
+   * @param {Array} props.adjustedProductMaterials - The array of adjusted product materials.
+   * @param {boolean} [props.isRightTable=false] - Flag indicating if the table is on the right side.
+   * @returns {JSX.Element} The SimulationMcfOverviewCard component.
+   */
   const SimulationMcfOverviewCard = ({
     adjustedProductMaterials,
     isRightTable = false,
@@ -478,18 +536,32 @@ const SimulationChangeOverallView = ({ product }) => {
     );
   };
 
-  // Handle name change modal visibility
+  /**
+   * handleNameChangeModal
+   * 
+   * Handles the visibility of the name change modal.
+   */
   const handleNameChangeModal = () => {
     setTempSimulationName(simulationName);
     setIsNameChangeModalOpen(true);
   };
 
-  // Handle name change input
+  /**
+   * handleTempNameChange
+   * 
+   * Handles the change event for the temporary name input.
+   * 
+   * @param {Event} e - The input change event.
+   */
   const handleTempNameChange = (e) => {
     setTempSimulationName(e.target.value);
   };
 
-  // Handle saving the new simulation name
+  /**
+   * handleSaveNewName
+   * 
+   * Handles saving the new simulation name.
+   */
   const handleSaveNewName = () => {
     setSimulationName(tempSimulationName);
     setIsNameChangeModalOpen(false);
@@ -600,7 +672,6 @@ const SimulationChangeOverallView = ({ product }) => {
                         borderRadius: "4px",
                         fontSize: "16px",
                       }}
-                      // TBD: Add onClick handler
                       onClick={handleSaveSimulation}
                     >
                       Save Simulation
@@ -671,8 +742,9 @@ const SimulationChangeOverallView = ({ product }) => {
     </Layout>
   );
 };
-// Prop types for ComponentTree
-ComponentTree.propTypes = {
+
+// Prop types for SimulationChangeOverallView
+SimulationChangeOverallView.propTypes = {
   product: PropTypes.shape({
     id: PropTypes.string.isRequired,
     name: PropTypes.string.isRequired,

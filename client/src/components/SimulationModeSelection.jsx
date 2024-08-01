@@ -1,3 +1,10 @@
+/**
+ * SimulationModeSelection.jsx
+ * 
+ * This file defines the SimulationModeSelection component which allows the user to select a product
+ * and choose a simulation mode (overall or component-by-component adjustment) before starting the simulation.
+ */
+
 import React, { useEffect, useState, useContext } from "react";
 import { Select, Button, Typography, Radio, Card, Row, Col } from "antd";
 import "../css/SimulationPage.css";
@@ -7,6 +14,20 @@ import { AdminContext } from "../AdminContext";
 const { Option } = Select;
 const { Title, Paragraph } = Typography;
 
+/**
+ * SimulationModeSelection
+ * 
+ * Allows the user to select a product and choose a simulation mode.
+ * 
+ * @param {Object} props - The component props.
+ * @param {Object} props.selectedProduct - The currently selected product.
+ * @param {function} props.setSelectedProduct - Function to set the selected product.
+ * @param {string} props.simulationMode - The currently selected simulation mode.
+ * @param {function} props.setSimulationMode - Function to set the simulation mode.
+ * @param {boolean} props.showContent - Flag to show/hide the content.
+ * @param {function} props.setShowContent - Function to set the show content flag.
+ * @returns {JSX.Element} The SimulationModeSelection component.
+ */
 const SimulationModeSelection = ({
   selectedProduct,
   setSelectedProduct,
@@ -18,10 +39,14 @@ const SimulationModeSelection = ({
   const [products, setProducts] = useState([]);
   const { selectedCompanyId } = useContext(AdminContext);
 
+  // Fetch products when the component mounts or selectedCompanyId changes
   useEffect(() => {
     fetchProducts();
   }, [selectedCompanyId]);
 
+  /**
+   * Fetch products from the API and filter by selected company ID.
+   */
   const fetchProducts = async () => {
     try {
       const response = await api.get("/products");

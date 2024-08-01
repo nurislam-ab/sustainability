@@ -1,3 +1,10 @@
+/**
+ * SimulationOverviewPage.jsx
+ * 
+ * This file defines the SimulationOverviewPage component which displays an overview of all simulations.
+ * It allows searching, filtering by category, sorting, and date range filtering of the simulations.
+ */
+
 import React, { useState, useEffect, useContext } from "react";
 import {
   Layout,
@@ -24,6 +31,13 @@ const { RangePicker } = DatePicker;
 const { Header, Content } = Layout;
 const { Title } = Typography;
 
+/**
+ * SimulationOverviewPage
+ * 
+ * Displays an overview of all simulations with functionalities for searching, filtering, sorting, and date range filtering.
+ * 
+ * @returns {JSX.Element} The SimulationOverviewPage component.
+ */
 const SimulationOverviewPage = () => {
   const [simulations, setSimulations] = useState([]);
   const [filteredSimulations, setFilteredSimulations] = useState([]);
@@ -54,6 +68,11 @@ const SimulationOverviewPage = () => {
     selectedCompanyId,
   ]);
 
+  /**
+   * fetchSimulations
+   * 
+   * Fetches the simulations from the API.
+   */
   const fetchSimulations = async () => {
     setLoading(true);
     try {
@@ -67,6 +86,11 @@ const SimulationOverviewPage = () => {
     }
   };
 
+  /**
+   * fetchCategories
+   * 
+   * Fetches the product categories from the API.
+   */
   const fetchCategories = async () => {
     setLoading(true);
     try {
@@ -79,6 +103,11 @@ const SimulationOverviewPage = () => {
     }
   };
 
+  /**
+   * filterAndSortSimulations
+   * 
+   * Filters and sorts the simulations based on search term, selected category, sort order, and date range.
+   */
   const filterAndSortSimulations = () => {
     let result = [...simulations];
 
@@ -132,18 +161,46 @@ const SimulationOverviewPage = () => {
     setFilteredSimulations(result);
   };
 
+  /**
+   * handleSearch
+   * 
+   * Handles the search input change.
+   * 
+   * @param {string} value - The search input value.
+   */
   const handleSearch = (value) => {
     setSearchTerm(value);
   };
 
+  /**
+   * handleCategoryChange
+   * 
+   * Handles the category change.
+   * 
+   * @param {string} value - The selected category value.
+   */
   const handleCategoryChange = (value) => {
     setSelectedCategory(value);
   };
 
+  /**
+   * handleSortOrderChange
+   * 
+   * Handles the sort order change.
+   * 
+   * @param {string} value - The selected sort order value.
+   */
   const handleSortOrderChange = (value) => {
     setSortOrder(value);
   };
 
+  /**
+   * handleDateRangeChange
+   * 
+   * Handles the date range change.
+   * 
+   * @param {Array} dates - The selected date range.
+   */
   const handleDateRangeChange = (dates) => {
     setDateRange(dates);
   };
@@ -248,7 +305,6 @@ const SimulationOverviewPage = () => {
                             {simulation.product.productCategory?.name ??
                               "No category"}
                           </Tag>
-                          {/* <Button onClick={() => navigate(`/simulations/${simulation.id}/edit`)}>Edit Simulation</Button> */}
                           <GeneratePdfButton
                             id={simulation.id}
                             simulationName={simulation.name}

@@ -1,3 +1,10 @@
+/**
+ * ComponentTree.jsx
+ * 
+ * This file defines the ComponentTree component which displays a tree view of product components,
+ * allows adjustments of materials, calculates Material Carbon Footprint (MCF), and handles the saving of simulation data.
+ */
+
 import React, { useEffect, useState, useContext } from "react";
 import PropTypes from "prop-types";
 import { AdminContext } from "../AdminContext.js";
@@ -26,7 +33,14 @@ import { ChangeButton } from "./styledComponents.jsx";
 const { Content } = Layout;
 const { Title } = Typography;
 
-// Main component to display the component tree of a product
+/**
+ * ComponentTree
+ * 
+ * Displays a tree view of product components and allows material adjustments.
+ * 
+ * @param {Object} product - The product object containing id and name.
+ * @returns {JSX.Element} The ComponentTree component.
+ */
 const ComponentTree = ({ product }) => {
   const { selectedCompanyId } = useContext(AdminContext);
 
@@ -78,18 +92,30 @@ const ComponentTree = ({ product }) => {
     calculateTotalWeight(components, setTotalWeight);
   }, [components, adjustedComponents]);
 
-  // Handle tree node expand/collapse
+  /**
+   * Handle tree node expand/collapse
+   * 
+   * @param {Array} keys - Array of expanded keys.
+   */
   const handleExpand = (keys) => {
     setExpandedKeys(keys);
   };
 
-  // Handle click on the adjust button
+  /**
+   * Handle click on the adjust button
+   * 
+   * @param {Object} node - The selected tree node.
+   */
   const handleAdjustClick = (node) => {
     setSelectedNode(node);
     setChooseModalOpen(true);
   };
 
-  // Handle material selection from the modal
+  /**
+   * Handle material selection from the modal
+   * 
+   * @param {Object} material - The selected material object.
+   */
   const handleMaterialSelect = (material) => {
     if (selectedNode) {
       const newWeight = material.adjustedWeight || selectedNode.weight;
@@ -125,6 +151,11 @@ const ComponentTree = ({ product }) => {
     }
   };
 
+  /**
+   * Handle saving the simulation data
+   * 
+   * @returns {Promise<void>}
+   */
   const handleSaveSimulation = async () => {
     const simulationData = {
       company_id: selectedCompanyId,
@@ -157,7 +188,9 @@ const ComponentTree = ({ product }) => {
     }
   };
 
-  // Handle name change modal visibility
+  /**
+   * Handle name change modal visibility
+   */
   const handleNameChangeModal = () => {
     console.log(adjustedComponents);
     console.log(componentOriginalData);
@@ -168,12 +201,18 @@ const ComponentTree = ({ product }) => {
     setIsNameChangeModalOpen(true);
   };
 
-  // Handle name change input
+  /**
+   * Handle name change input
+   * 
+   * @param {Event} e - The input change event.
+   */
   const handleTempNameChange = (e) => {
     setTempSimulationName(e.target.value);
   };
 
-  // Handle saving the new simulation name
+  /**
+   * Handle saving the new simulation name
+   */
   const handleSaveNewName = () => {
     setSimulationName(tempSimulationName);
     setIsNameChangeModalOpen(false);
