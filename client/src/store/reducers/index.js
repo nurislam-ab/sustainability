@@ -10,6 +10,7 @@ import productCategoriesReducer from "./productCategoriesReducer";
 import materialCategoriesReducer from "./materialCategoriesReducer";
 import productComponentsReducer from "./productComponentsReducer";
 import supplierReducer from "./supplierReducer";
+import companyReducer from "./companyReducer";
 
 const rootReducer = combineReducers({
   products: productReducer,
@@ -23,6 +24,7 @@ const rootReducer = combineReducers({
   materialCategory: materialCategoryReducer,
   productComponents: productComponentsReducer,
   suppliers: supplierReducer,
+  companies: companyReducer,
 });
 
 export default rootReducer;

@@ -16,11 +16,12 @@ export const importProductsAndComponents = async (products) => {
         total_quantity_weight: product.total_quantity_weight,
         single_quantity_mcf: product.single_quantity_mcf,
         mcf: product.mcf,
+        company_id: product.company_id,
       });
 
-      console.log(
-        `Product saved: ${savedProduct.name} (ID: ${savedProduct.id})`
-      );
+      // console.log(
+      //   `Product saved: ${savedProduct.name} (ID: ${savedProduct.id})`
+      // );
 
       await saveComponentsRecursively(product.children, savedProduct.id);
     }
@@ -36,11 +37,10 @@ const saveComponentsRecursively = async (
   parentId = null
 ) => {
   for (const component of components) {
-    console.log(
-      `Saving component: ${component.name} under parent ID: ${parentId}`
-    );
+    // console.log(
+    //   `Saving component: ${component.name} under parent ID: ${parentId}`
+    // );
 
-    console.log("component", component);
     const savedComponent = await Component.create({
       product_id: productId,
       parent_id: parentId,
@@ -56,9 +56,9 @@ const saveComponentsRecursively = async (
       mcf: component.mcf,
     });
 
-    console.log(
-      `Component saved: ${savedComponent.name} (ID: ${savedComponent.id})`
-    );
+    // console.log(
+    //   `Component saved: ${savedComponent.name} (ID: ${savedComponent.id})`
+    // );
 
     if (component.children && component.children.length > 0) {
       await saveComponentsRecursively(

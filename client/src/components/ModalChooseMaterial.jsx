@@ -1,8 +1,30 @@
+/**
+ * ModalChooseMaterial.jsx
+ * 
+ * This file defines the ModalChooseMaterial component which renders a modal for choosing an alternative material
+ * for a selected component. The component allows searching, sorting, and filtering materials, and handles the selection
+ * of a new material with optional weight and quantity adjustments.
+ */
+
 import React, { useState, useEffect } from 'react';
 import { Modal, Button, Input, Radio, List, message, Tooltip } from 'antd';
-import axios from 'axios';
 import '../css/SimulationModal.css';
+import { api } from '../utils/api';
 
+/**
+ * ModalChooseMaterial
+ * 
+ * Renders a modal for choosing an alternative material for a selected component.
+ * 
+ * @param {Object} props - The component props.
+ * @param {boolean} props.isOpen - Whether the modal is open.
+ * @param {function} props.onClose - Function to close the modal.
+ * @param {function} props.onSelectMaterial - Function to handle the selection of a new material.
+ * @param {Object} props.selectedNode - The selected component node.
+ * @param {Object} props.selectedOriginalMaterial - The originally selected material.
+ * @param {boolean} props.singleView - Flag indicating if the view is single or overall.
+ * @returns {JSX.Element} The ModalChooseMaterial component.
+ */
 const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, selectedOriginalMaterial, singleView }) => {
     const [selectedMaterial, setSelectedMaterial] = useState(null);
     const [materials, setMaterials] = useState([]);
@@ -12,10 +34,12 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
     const [quantity, setQuantity] = useState("");
     const [searchTerm, setSearchTerm] = useState("");
 
+    // Fetch materials when the component mounts
     useEffect(() => {
         fetchMaterials();
     }, []);
     
+    // Update weight and quantity when selectedNode or selectedOriginalMaterial changes
     useEffect(() => {
         if (selectedNode || selectedOriginalMaterial) {
             setWeight(selectedNode ? selectedNode.weight : '');
@@ -24,19 +48,32 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
         } 
     }, [selectedNode, selectedOriginalMaterial, materials]);
 
+    // Filter materials when the search term changes
     useEffect(() => {
         filterMaterials(searchTerm);
     }, [searchTerm, sortedMaterials]);
 
+    /**
+     * fetchMaterials
+     * 
+     * Fetches the materials from the API.
+     */
     const fetchMaterials = async () => {
         try {
-            const response = await axios.get("http://localhost:3001/api/materials");
+            const response = await api.get("/materials");
             setMaterials(response.data);
         } catch (error) {
             message.error("Failed to fetch materials");
         }
     };
 
+    /**
+     * sortMaterials
+     * 
+     * Sorts the materials based on the selected node or original material.
+     * 
+     * @param {Array} materials - The array of materials to be sorted.
+     */
     const sortMaterials = (materials) => {
         if (selectedNode && selectedNode.componentMaterial) {
             const sameCategory = [];
@@ -44,7 +81,10 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
             const selectedCategoryId = selectedNode.componentMaterial.category_id;
 
             materials.forEach(material => {
-                if (material.materialCategory.id === selectedCategoryId) {
+                // Exclude the material that is the same as the selectedNode
+                if (material.name === selectedNode.componentMaterial.name) {
+                    return;
+                } else if (material.materialCategory.id === selectedCategoryId) {
                     sameCategory.push(material);
                 } else {
                     otherCategory.push(material);
@@ -60,7 +100,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
             const selectedCategoryId = selectedOriginalMaterial.category_id;
 
             materials.forEach(material => {
-                // Exclude the material that is the same as the selectedNode
+                // Exclude the material that is the same as the selectedMaterial
                 if (material.name === selectedOriginalMaterial.materialName) {
                     return;
                 }  else if (material.materialCategory.id === selectedCategoryId) {
@@ -73,12 +113,19 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
             const sorted = [...sameCategory, ...otherCategory];
             setSortedMaterials(sorted);
             setFilteredMaterials(sorted);
-        }else{
+        } else {
             setSortedMaterials(materials);
             setFilteredMaterials(materials);
         }
     };
 
+    /**
+     * filterMaterials
+     * 
+     * Filters the materials based on the search term.
+     * 
+     * @param {string} searchTerm - The search term to filter materials.
+     */
     const filterMaterials = (searchTerm) => {
         if (searchTerm) {
             const filtered = sortedMaterials.filter(material =>
@@ -90,10 +137,22 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
         }
     };
 
+    /**
+     * handleSearch
+     * 
+     * Handles the search input change.
+     * 
+     * @param {string} value - The search input value.
+     */
     const handleSearch = (value) => {
         setSearchTerm(value);
     };
 
+    /**
+     * handleOk
+     * 
+     * Handles the confirmation of material selection.
+     */
     const handleOk = () => {
         if (selectedMaterial) {
             const adjustedMaterial = {
@@ -110,9 +169,9 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
     return (
         <Modal
             title={<div style={{ textAlign: 'center' }}>Choose an alternative material</div>}
-            visible={isOpen}
+            open={isOpen}
             onCancel={onClose}
-            bodyStyle={{ maxHeight: '70vh', overflowY: 'auto' }}
+            styles={{ maxHeight: '70vh', overflowY: 'auto' }}
             footer={[
                 <Button key="cancel" onClick={onClose}>
                     Cancel
@@ -132,6 +191,7 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                 />
                 <div className="material-list-header">
                     <div>Material</div>
+                    <div>Supplier</div>
                     <div>Emission category</div>
                     <div>Mcf (kg CO₂e per kg)</div>
                     <div>Choose</div>
@@ -145,13 +205,14 @@ const ModalChooseMaterial = ({ isOpen, onClose, onSelectMaterial, selectedNode, 
                                 className={`material-list-item ${selectedMaterial?.id === item.id ? 'selected' : ''}`}
                             >
                                 <div>{item.name}</div>
+                                <div>{item.supplier?.name || 'Not defined'}</div>
                                 <div>{item.materialCategory.name}</div>
                                 <div>{item.factor_value}</div>
                                 <div>
                                     <Radio checked={selectedMaterial?.id === item.id} />
-                                   {(item.materialCategory.id === selectedNode?.componentMaterial.category_id || item.materialCategory.id === selectedOriginalMaterial?.category_id) && (
-                                      <span className="material-category-label">Fit</span>
-                                   )}
+                                    {(item.materialCategory.id === selectedNode?.componentMaterial.category_id || item.materialCategory.id === selectedOriginalMaterial?.category_id) && (
+                                        <span className="material-category-label">Fit</span>
+                                    )}
                                 </div>
                             </List.Item>
                         )}

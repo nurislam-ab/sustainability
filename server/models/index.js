@@ -23,6 +23,7 @@ Product.belongsTo(Material, {
   as: "productMaterial",
 });
 Product.hasMany(Component, { foreignKey: "product_id", as: "components" });
+Product.belongsTo(CompanyProfile, { foreignKey: "company_id", as: "company" });
 
 Simulation.belongsTo(Product, { foreignKey: "product_id", as: "product" });
 Simulation.belongsTo(Component, {
@@ -60,6 +61,11 @@ Component.hasMany(Component, { foreignKey: "parent_id", as: "children" });
 CompanyProfile.hasMany(Simulation, {
   foreignKey: "company_id",
   as: "simulations",
+});
+
+CompanyProfile.hasMany(Product, {
+  foreignKey: "company_id",
+  as: "products",
 });
 
 //not sure about this ones

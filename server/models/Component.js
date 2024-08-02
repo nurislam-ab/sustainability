@@ -66,6 +66,10 @@ const Component = sequelize.define(
       type: DataTypes.INTEGER,
       allowNull: false,
     },
+    original_material: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
     createdAt: {
       type: DataTypes.DATE,
       allowNull: false,

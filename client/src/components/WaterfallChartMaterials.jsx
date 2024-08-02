@@ -1,15 +1,43 @@
-import React from 'react';
-import { Card } from 'antd';
-import { BarChart, Label,Bar, Cell, XAxis, YAxis, CartesianGrid, Tooltip, LabelList, ResponsiveContainer } from 'recharts';
+/**
+ * WaterfallChartMaterials.jsx
+ * 
+ * This file defines the WaterfallChartMaterials component which renders a waterfall chart
+ * showing CO₂e emissions per material, with adjustments visualized for each material.
+ */
 
-// Helper function to process the data
+import React from "react";
+import { Card } from "antd";
+import {
+  BarChart,
+  Label,
+  Bar,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  LabelList,
+  ResponsiveContainer,
+} from "recharts";
+
+/**
+ * processData
+ * 
+ * Processes the original and adjusted data to calculate the necessary values for the waterfall chart.
+ * 
+ * @param {Array} originalData - The original data array.
+ * @param {Array} adjustedData - The adjusted data array.
+ * @returns {Array} The processed data array.
+ */
 const processData = (originalData, adjustedData) => {
   let cumulativeAdjusted = 0;
 
   return originalData.map((entry, index) => {
-    const adjustedEntry = adjustedData.find(adj => adj.name === entry.name) || {};
+    const adjustedEntry =
+      adjustedData.find((adj) => adj.name === entry.name) || {};
     const adjustment = adjustedEntry.y - entry.y;
-    const percentageChange = entry.y !== 0 ? ((adjustedEntry.y - entry.y) / entry.y) * 100 : 0;
+    const percentageChange =
+      entry.y !== 0 ? ((adjustedEntry.y - entry.y) / entry.y) * 100 : 0;
     const adjustedY = adjustedEntry.y || entry.y;
 
     if (entry.isSum) {
@@ -21,7 +49,7 @@ const processData = (originalData, adjustedData) => {
         isSum: true,
         percentageChange,
         original: entry.y,
-        adjusted: adjustedY
+        adjusted: adjustedY,
       };
     } else {
       const prevCumulativeAdjusted = cumulativeAdjusted;
@@ -35,19 +63,39 @@ const processData = (originalData, adjustedData) => {
         adjustmentPv: prevCumulativeAdjusted,
         percentageChange,
         original: entry.y,
-        adjusted: adjustedY
+        adjusted: adjustedY,
       };
     }
   });
 };
 
+/**
+ * CustomTooltip
+ * 
+ * Renders a custom tooltip for the chart, showing the original and adjusted CO₂e emissions.
+ * 
+ * @param {Object} props - The component props.
+ * @param {boolean} props.active - Whether the tooltip is active.
+ * @param {Array} props.payload - The data payload for the tooltip.
+ * @param {string} props.label - The label for the tooltip.
+ * @returns {JSX.Element|null} The custom tooltip element or null if not active.
+ */
 const CustomTooltip = ({ active, payload, label }) => {
   if (active && payload && payload.length) {
-    const original = payload.find(item => item.dataKey === 'uv')?.payload.original;
-    const adjusted = payload.find(item => item.dataKey === 'adjustment')?.payload.adjusted;
+    const original = payload.find((item) => item.dataKey === "uv")?.payload
+      .original;
+    const adjusted = payload.find((item) => item.dataKey === "adjustment")
+      ?.payload.adjusted;
 
     return (
-      <div className="custom-tooltip" style={{ backgroundColor: '#fff', padding: '10px', border: '1px solid #ccc' }}>
+      <div
+        className="custom-tooltip"
+        style={{
+          backgroundColor: "#fff",
+          padding: "10px",
+          border: "1px solid #ccc",
+        }}
+      >
         <p className="label">{`Name: ${label}`}</p>
         <p className="intro">{`Original: ${original.toFixed(2)} kg CO₂e`}</p>
         <p className="desc">{`Adjusted: ${adjusted.toFixed(2)} kg CO₂e`}</p>
@@ -58,32 +106,30 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
+/**
+ * WaterfallChartMaterials
+ * 
+ * Renders a waterfall chart showing CO₂e emissions per material, with adjustments visualized.
+ * 
+ * @param {Object} props - The component props.
+ * @param {Array} props.originalData - The original data array.
+ * @param {Array} props.adjustedData - The adjusted data array.
+ * @returns {JSX.Element} The WaterfallChartMaterials component.
+ */
 const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
   const data = processData(originalData, adjustedData);
 
   return (
     <div>
-      <Card style={{ marginBottom: 20 }}>
+      <Card style={{ marginBottom: 10 }}>
         <h1>CO₂e Emission per Material</h1>
         <ResponsiveContainer width="100%" height={400}>
           <BarChart
             data={data}
-            margin={{ top: 50, right: 50, left: 50, bottom: 5 }}
+            margin={{ top: 50, right: 20, left: 20, bottom: 5 }}
           >
-            <defs>
-              <pattern id="diagonalHatchGreen" patternUnits="userSpaceOnUse" width="10" height="12">
-                <rect width="10" height="12" style={{ fill: "white" }} />
-                <path d="M0,0 L50,50" style={{ stroke: '#228B22', strokeWidth: 2 }} />
-              </pattern>
-            </defs>
-            <defs>
-              <pattern id="diagonalHatchRed" patternUnits="userSpaceOnUse" width="10" height="12">
-                <rect width="10" height="12" style={{ fill: "white" }} />
-                <path d="M0,0 L50,50" style={{ stroke: '#B22222', strokeWidth: 2, fill: "blue" }} />
-              </pattern>
-            </defs>
             <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" >
+            <XAxis dataKey="name">
               <Label value="Materials" offset={0} position="insideBottom" />
             </XAxis>
             <YAxis>
@@ -93,35 +139,42 @@ const WaterfallChartMaterials = ({ originalData, adjustedData }) => {
             <Bar dataKey="pv" stackId="a" fill="transparent" />
             <Bar dataKey="uv" stackId="a">
               {data.map((item, index) => (
-                <Cell 
-                  key={index} 
-                  fill={item.name === 'Total' ? '#589BD3' : '#4172C2'} // Different color for Total bar
+                <Cell
+                  key={index}
+                  fill={item.name === "Total" ? "#589BD3" : "#4172C2"} // Different color for Total bar
                 /> // Dark blue for original data, gold for Total
               ))}
             </Bar>
             <Bar dataKey="adjustment" stackId="a">
               {data.map((item, index) => {
                 if (item.adjustment < 0) {
-                  return <Cell key={index} fill="url(#diagonalHatchGreen)" />; // Green for negative adjustments
+                  return <Cell key={index} fill="#228B22" />; // Green for negative adjustments
                 }
                 if (item.adjustment > 0) {
-                  return <Cell key={index} fill="url(#diagonalHatchRed)" />; // Red for positive adjustments
+                  return <Cell key={index} fill="#B22222" />; // Red for positive adjustments
                 }
                 return <Cell key={index} fill="transparent" />; // Transparent if no adjustment
               })}
               <LabelList
                 dataKey="percentageChange"
                 position="top"
-                content={({ x, y, value }) => {
+                content={({ x, y, value, index }) => {
                   if (value === 0) return null;
-                  const fillColor = value > 0 ? '#B22222' : '#228B22';
-                  const formattedValue = value > 0 ? `+${value.toFixed(2)}%` : `${value.toFixed(2)}%`;
+                  const fillColor = value > 0 ? "#B22222" : "#228B22";
+                  const formattedValue =
+                    value > 0
+                      ? `+${value.toFixed(2)}%`
+                      : `${value.toFixed(2)}%`;
+                  // Calculate the total height of the stacked bars
+                  const totalHeight =
+                    Math.abs(data[index].pv) +
+                    Math.abs(data[index].uv) +
+                    Math.abs(data[index].adjustment);
+
                   return (
                     <text
-                      x={x}
-                      y={y}
-                      dy="-10%" // Adjusted for better positioning
-                      dx="8%" // Adjusted for better positioning
+                      x={x + 30}
+                      y={70} // Adjust y to position above the top of the graph
                       fill={fillColor}
                       fontSize={14}
                       textAnchor="middle"

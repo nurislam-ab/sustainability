@@ -1,14 +1,21 @@
-import { Material, MaterialCategory, Supplier } from "../models/index.js";
+import {
+  Material,
+  MaterialCategory,
+  Supplier,
+  Component,
+} from "../models/index.js";
+import { Op } from "sequelize";
 
 // Create a new material
 export const createMaterial = async (req, res) => {
-  const { name, factor_value, category_id } = req.body;
+  const { name, factor_value, category_id, supplier_id } = req.body;
 
   try {
     const newMaterial = await Material.create({
       name,
       factor_value,
       category_id,
+      supplier_id,
     });
     res.status(201).json(newMaterial);
   } catch (err) {
@@ -105,5 +112,103 @@ export const deleteMaterial = async (req, res) => {
   } catch (err) {
     console.error("Error deleting material:", err);
     res.status(500).send("Server error");
+  }
+};
+
+export const bulkDeleteMaterials = async (req, res) => {
+  const materialIds = req.body.ids;
+
+  try {
+    // Get the "Other" material ID to exclude it from deletion
+    const otherMaterialId = await getOtherMaterialId();
+
+    // Filter out the "Other" material ID from the list of IDs to delete
+    const filteredMaterialIds = materialIds.filter(
+      (id) => id !== otherMaterialId
+    );
+
+    // Reassign components to a placeholder or null
+    await reassignComponentsToPlaceholder(filteredMaterialIds);
+
+    // Delete materials, excluding the "Other" material
+    const deleteResult = await Material.destroy({
+      where: {
+        id: {
+          [Op.in]: filteredMaterialIds,
+        },
+      },
+    });
+
+    res
+      .status(200)
+      .json({ message: "Materials deleted successfully", deleteResult });
+  } catch (error) {
+    console.error("Failed to delete materials:", error);
+    res.status(500).json({ error: "Failed to delete materials" });
+  }
+};
+
+const reassignComponentsToPlaceholder = async (materialIds) => {
+  try {
+    const otherMaterial = await getOrCreateOtherMaterial();
+
+    // Find all components related to the materials to be deleted where is_lowest_hierarchy is true
+    const components = await Component.findAll({
+      where: {
+        material_id: {
+          [Op.in]: materialIds,
+        },
+        is_lowest_hierarchy: true,
+      },
+      include: [{ model: Material, as: "componentMaterial" }], // Ensure the material is loaded
+    });
+
+    // Update components to set their material to 'Other'
+    await Promise.all(
+      components.map(async (component) => {
+        await component.update({
+          material_id: otherMaterial.id,
+          original_material: component.material?.name || "Unknown", // Save the original material name
+        });
+      })
+    );
+  } catch (error) {
+    console.error("Failed to reassign components to 'Other' material:", error);
+    throw new Error("Failed to reassign components to 'Other' material");
+  }
+};
+
+const getOrCreateOtherMaterial = async () => {
+  try {
+    // Check if "Other" material exists
+    let otherMaterial = await Material.findOne({
+      where: {
+        name: "Other",
+      },
+    });
+
+    // If "Other" material does not exist, create it
+    if (!otherMaterial) {
+      otherMaterial = await Material.create({
+        name: "Other",
+        factor_value: 0,
+        // Add any other necessary fields here
+      });
+    }
+
+    return otherMaterial;
+  } catch (error) {
+    console.error("Failed to get or create 'Other' material:", error);
+    throw new Error("Failed to get or create 'Other' material");
+  }
+};
+
+const getOtherMaterialId = async () => {
+  try {
+    const otherMaterial = await getOrCreateOtherMaterial();
+    return otherMaterial.id;
+  } catch (error) {
+    console.error("Failed to get 'Other' material ID:", error);
+    throw new Error("Failed to get 'Other' material ID");
   }
 };

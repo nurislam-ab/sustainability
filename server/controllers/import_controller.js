@@ -6,60 +6,124 @@ import path from "path";
 import fs from "fs";
 import { fileURLToPath } from "url";
 
-// Fix for __dirname in ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export const importProductsController = async (req, res) => {
-  const { file } = req;
+  const { file, body } = req;
+
+  const { company_id } = body;
 
   if (!file) {
+    console.log("No file provided.");
     return res.status(400).send("No file provided.");
   }
 
-  try {
-    const zip = await JSZip.loadAsync(file.buffer);
-    const xlsxFile = zip.file(/.*\.xlsx$/i)[0];
+  if (!company_id) {
+    console.log("No company ID provided.");
+    return res.status(400).send("No company ID provided.");
+  }
 
-    if (!xlsxFile) {
-      return res.status(400).send("ZIP file does not contain an XLSX file.");
+  console.log("File received:", file.mimetype, file.originalname);
+  console.log("Company ID:", company_id);
+
+  if (!file.buffer) {
+    console.log("File buffer is not present.");
+    return res.status(400).send("File buffer is not present.");
+  }
+
+  console.log("File buffer type:", typeof file.buffer);
+  console.log("Buffer.isBuffer(file.buffer):", Buffer.isBuffer(file.buffer));
+
+  if (!Buffer.isBuffer(file.buffer)) {
+    console.log("File buffer is not a Buffer.");
+    return res.status(400).send("Invalid file format.");
+  }
+
+  try {
+    let rows;
+    let imageFiles = [];
+
+    if (
+      file.mimetype === "application/zip" ||
+      file.mimetype === "application/x-zip-compressed"
+    ) {
+      const zip = await JSZip.loadAsync(file.buffer);
+      const xlsxFiles = zip.file(/.*\.xlsx$/i);
+      if (xlsxFiles.length === 0) {
+        console.log("ZIP file does not contain an XLSX file.");
+        return res.status(400).send("ZIP file does not contain an XLSX file.");
+      }
+      const xlsxFile = xlsxFiles[0];
+
+      if (!xlsxFile) {
+        console.log("ZIP file does not contain an XLSX file.");
+        return res.status(400).send("ZIP file does not contain an XLSX file.");
+      }
+
+      const xlsxData = await xlsxFile.async("arraybuffer");
+      const workbook = read(xlsxData, { type: "array" });
+      const sheetName = workbook.SheetNames[0];
+      const sheet = workbook.Sheets[sheetName];
+      rows = utils.sheet_to_json(sheet, { header: 1 });
+
+      const images = [];
+      zip.folder("images").forEach((relativePath, file) => {
+        images.push(
+          file.async("nodebuffer").then((data) => ({
+            relativePath,
+            data,
+          }))
+        );
+      });
+
+      imageFiles = await Promise.all(images);
+    } else if (
+      file.mimetype ===
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" ||
+      file.mimetype === "text/csv"
+    ) {
+      const buffer = file.buffer;
+
+      if (
+        file.mimetype ===
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ) {
+        const workbook = read(buffer, { type: "buffer" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+        rows = utils.sheet_to_json(sheet, { header: 1 });
+      } else if (file.mimetype === "text/csv") {
+        rows = await new Promise((resolve, reject) => {
+          const results = [];
+          file.stream
+            .pipe(csv())
+            .on("data", (data) => results.push(data))
+            .on("end", () => {
+              resolve(results);
+            })
+            .on("error", (error) => {
+              reject(error);
+            });
+        });
+      }
+    } else {
+      console.log("Unsupported file type:", file.mimetype);
+      return res.status(400).send("Unsupported file type.");
     }
 
-    const xlsxData = await xlsxFile.async("arraybuffer");
-    const workbook = read(xlsxData, { type: "array" });
-    const sheetName = workbook.SheetNames[0];
-    const sheet = workbook.Sheets[sheetName];
-    const rows = utils.sheet_to_json(sheet, { header: 1 });
-
-    console.log("Rows parsed from XLSX:", rows);
-
-    const images = [];
-    zip.folder("images").forEach((relativePath, file) => {
-      images.push(
-        file.async("nodebuffer").then((data) => ({
-          relativePath,
-          data,
-        }))
-      );
-    });
-
-    const imageFiles = await Promise.all(images);
-
-    const products = await processRows(rows, imageFiles);
-
-    console.log("Processed Products:", JSON.stringify(products, null, 2));
+    const products = await processRows(rows, imageFiles, company_id);
 
     await importProductsAndComponents(products);
     res.send("Products and components imported successfully.");
   } catch (error) {
-    console.error(error);
+    console.error("Error processing file:", error);
     res.status(500).send("Server error");
   }
 };
 
-const processRows = async (rows, images) => {
+const processRows = async (rows, images, company_id) => {
   const headerRow = rows[0].map((col) => col.toLowerCase());
-  console.log("headerRow", headerRow);
   const columnIndices = getColumnIndices(headerRow);
 
   const products = [];
@@ -85,14 +149,11 @@ const processRows = async (rows, images) => {
       continue;
     }
 
-    console.log("material name", materialName);
-
     const categoryID = await getCategoryID(productCategory); // Convert category name to ID
     let materialID = null;
 
     if (isLowestHierarchy === "ja") {
       materialID = await getMaterialID(materialName, factorValue); // Convert material name to ID with factor value
-      console.log("MaterialID", materialID);
     }
 
     const component = {
@@ -110,6 +171,7 @@ const processRows = async (rows, images) => {
       total_quantity_weight: totalQuantityWeight,
       single_quantity_mcf: singleQuantityMcf,
       mcf: mcf,
+      company_id: company_id,
     };
 
     if (component.level === 1) {
@@ -140,6 +202,8 @@ const processRows = async (rows, images) => {
       if (imageFile) {
         const imagePath = path.join(__dirname, "../uploads", product.image);
         await fs.promises.writeFile(imagePath, imageFile.data);
+        console.log("Image saved to:", imagePath);
+        console.log(product.image);
         product.image;
       }
     }

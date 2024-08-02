@@ -70,3 +70,14 @@ export const deleteProductCategory = (id) => async (dispatch) => {
     dispatch({ type: DELETE_PRODUCT_CATEGORY_FAILURE, error });
   }
 };
+
+export const deleteCategoriesBulk = (ids) => async (dispatch) => {
+  dispatch({ type: DELETE_PRODUCT_CATEGORY });
+  try {
+    await api.post("/product-categories/bulk-delete", { ids });
+    dispatch({ type: DELETE_PRODUCT_CATEGORY_SUCCESS, payload: ids });
+    dispatch(fetchProductCategories()); // Refresh the list
+  } catch (error) {
+    dispatch({ type: DELETE_PRODUCT_CATEGORY_FAILURE, error });
+  }
+};

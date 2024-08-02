@@ -86,20 +86,37 @@ CREATE TABLE Components (
     FOREIGN KEY (material_id) REFERENCES Materials(id)
 );
 
--- Create Simulations table with company_id
+-- -- Create Simulations table with company_id
+-- CREATE TABLE Simulations (
+--     id INT AUTO_INCREMENT PRIMARY KEY,
+--     name VARCHAR(255) NOT NULL,
+--     product_id INT,
+--     component_id INT,
+--     material_id INT,
+--     -- company_id INT,
+--     emission_level FLOAT,
+--     FOREIGN KEY (product_id) REFERENCES Products(id),
+--     FOREIGN KEY (component_id) REFERENCES Components(id),
+--     FOREIGN KEY (material_id) REFERENCES Materials(id),
+--     -- FOREIGN KEY (company_id) REFERENCES Companies(id)
+-- );
+
+-- Create Simulations table with the necessary fields
 CREATE TABLE Simulations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
     product_id INT,
-    component_id INT,
-    material_id INT,
-    -- company_id INT,
-    emission_level FLOAT,
+    company_id INT,
+    componentOriginalData JSON NOT NULL,
+    componentAdjustedData JSON NOT NULL,
+    materialOriginalData JSON NOT NULL,
+    materialAdjustedData JSON NOT NULL,
+    components JSON NOT NULL,
     FOREIGN KEY (product_id) REFERENCES Products(id),
-    FOREIGN KEY (component_id) REFERENCES Components(id),
-    FOREIGN KEY (material_id) REFERENCES Materials(id),
-    -- FOREIGN KEY (company_id) REFERENCES Companies(id)
+    FOREIGN KEY (company_id) REFERENCES CompanyProfiles(id)
 );
+-- adding more foreign keys?
+
 
 CREATE TABLE Companies (
     id INT AUTO_INCREMENT PRIMARY KEY,

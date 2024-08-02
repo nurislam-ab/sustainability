@@ -1,4 +1,5 @@
-import { ProductCategory } from "../models/index.js";
+import { Product, ProductCategory } from "../models/index.js";
+import { Op } from "sequelize";
 
 // Create a new product category
 export const createProductCategory = async (req, res) => {
@@ -76,5 +77,94 @@ export const deleteProductCategory = async (req, res) => {
   } catch (err) {
     console.error("Error deleting product category:", err);
     res.status(500).send("Server error");
+  }
+};
+
+export const bulkDeleteProductCategories = async (req, res) => {
+  const categoryIds = req.body.ids;
+
+  try {
+    // Reassign products to "Other" category
+    await reassignProductsToOtherCategory(categoryIds);
+
+    // Delete product categories, excluding the "Other" category
+    const deleteResult = await ProductCategory.destroy({
+      where: {
+        id: {
+          [Op.in]: categoryIds,
+          [Op.ne]: await getOtherCategoryId(), // Exclude "Other" category from deletion
+        },
+      },
+    });
+
+    res.status(200).json({
+      message: "Product categories deleted successfully",
+      deleteResult,
+    });
+  } catch (error) {
+    console.error("Failed to delete product categories:", error);
+    res.status(500).json({ error: "Failed to delete product categories" });
+  }
+};
+
+const reassignProductsToOtherCategory = async (categoryIds) => {
+  try {
+    const otherCategory = await getOrCreateOtherCategory();
+
+    // Find all products related to the categories to be deleted, including their category details
+    const products = await Product.findAll({
+      where: {
+        category_id: {
+          [Op.in]: categoryIds,
+        },
+      },
+      include: [{ model: ProductCategory, as: "productCategory" }], // Ensure the productCategory is loaded
+    });
+
+    // Update products to set their category to 'Other' and store the original category name
+    await Promise.all(
+      products.map(async (product) => {
+        await product.update({
+          category_id: otherCategory.id,
+          original_category: product.productCategory?.name || "Unknown", // Safely access the name
+        });
+      })
+    );
+  } catch (error) {
+    console.error("Failed to reassign products to 'Other' category:", error);
+    throw new Error("Failed to reassign products to 'Other' category");
+  }
+};
+
+const getOrCreateOtherCategory = async () => {
+  try {
+    // Check if "Other" category exists
+    let otherCategory = await ProductCategory.findOne({
+      where: {
+        name: "Other",
+      },
+    });
+
+    // If "Other" category does not exist, create it
+    if (!otherCategory) {
+      otherCategory = await ProductCategory.create({
+        name: "Other",
+      });
+    }
+
+    return otherCategory;
+  } catch (error) {
+    console.error("Failed to get or create 'Other' category:", error);
+    throw new Error("Failed to get or create 'Other' category");
+  }
+};
+
+const getOtherCategoryId = async () => {
+  try {
+    const otherCategory = await getOrCreateOtherCategory();
+    return otherCategory.id;
+  } catch (error) {
+    console.error("Failed to get 'Other' category ID:", error);
+    throw new Error("Failed to get 'Other' category ID");
   }
 };
